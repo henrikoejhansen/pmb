@@ -1,38 +1,22 @@
 #!/usr/bin/env bash
 
+create_task() {
+	echo "Create something"
+	exit 0
+}
 
-function create_task {
-	read -rp "Name of task: " task_name
-	read -rp "Description of task: " task_description
+open_task() {
+	echo "Open something"
+	exit 0
+}
 
-	local task_priority priority_label
-	while true; do
-		echo "Select task priority"
-		echo " 1. Low"
-		echo " 2. Medium"
-		echo " 3. High"
-		read -rp "Choose priority [1-3]: " task_priority
-
-		case $task_priority in
-			1) priority_label="Low" ;;
-			2) priority_label="Medium" ;;
-			3) priority_label="High" ;;
-			*) echo "Invalid priority."; continue ;;
-		esac
-		break
-	done
-
-	local count id new_task
-	count=$(ls TASK*.txt 2>/dev/null | wc -l)
-	id=$(printf "TASK%05d" $((count + 1)))
-
-	new_task="$id - $task_name - Priority: $priority_label.txt"
-	echo "$task_description" > "$new_task"
-	echo "Created $new_task"
+see_tasks() {
+	echo "See something"
+	exit 0
 }
 
 
-function main_menu {
+main_menu() {
 	local choice
 	while true; do
 		echo "=== Bash Task ==="
@@ -44,23 +28,25 @@ function main_menu {
 
 		case $choice in
 			1) 
-				create_task
+				create_task 
 				;;
-			2)
-				echo "TODO: open"
+			2) 
+				open_task 
 				;;
-			3)
-				echo "TODO: list"
+			3) 
+				see_tasks 
 				;;
-			4|q)
+			4) 
 				echo "Goodbye!"
-				exit 0
+				exit 0 
 				;;
-			*)
-				echo "Invalid option."
+			*) 
+				echo "Invalid option." 
 				;;
 		esac
 	done
 }
 
-main_menu
+	mkdir -p ~/.taskman
+
+	main_menu
