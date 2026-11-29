@@ -103,8 +103,15 @@ deadline_level() {
 #   priority: Medium
 #   created: 2026-11-29 14:05:00
 #   deadline: 2026-12-20
+#   parent: TASK00002          (optional)
+#   assignee: Henrik           (optional)
+#   project: PROJ0001          (optional)
 #
 #   Free-form description below the blank line.
+#
+# The optional fields are only written when they have a value, and a missing
+# field means "none", so v1 files stay valid and unchanged. Header lines with a
+# key this version does not know are kept as they are when a task is rewritten.
 #
 # Event log: ~/.taskman/.history, append-only, one event per line, tab-separated:
 #
@@ -116,27 +123,110 @@ deadline_level() {
 # status is always Open and is not logged. Tasks that pre-date the log have no
 # events, and migration does not invent any.
 
-generate_task_id() {
+# ---------- Locking ----------
+#
+# The menu, and later the daemon, can run at the same time, so anything that
+# reads, changes and writes back shared state (the ID counter) holds a lock.
+# flock where available; otherwise (macOS) a lock directory, since mkdir is
+# atomic. A lock directory left behind by a process that died is removed.
+# TASKMAN_LOCK=mkdir forces the fallback, so the tests can cover it on Linux.
+
+LOCK_TIMEOUT=10 # seconds
+
+# with_lock LOCKFILE COMMAND [ARG...]: run COMMAND while holding the lock.
+# Returns COMMAND's status, or 1 if the lock could not be taken in time.
+with_lock() {
+	local lock="$1"
+	shift
+	if [[ ${TASKMAN_LOCK:-} != "mkdir" ]] && command -v flock >/dev/null 2>&1; then
+		(
+			flock -w "$LOCK_TIMEOUT" 9 || exit 1
+			"$@"
+		) 9>"$lock"
+		return
+	fi
+
+	local dir="$lock.d" tries=$((LOCK_TIMEOUT * 20)) owner rc
+	until mkdir "$dir" 2>/dev/null; do
+		owner=$(cat "$dir/pid" 2>/dev/null)
+		if [[ -n $owner ]] && ! kill -0 "$owner" 2>/dev/null; then
+			rm -rf "$dir" # stale: its owner is gone
+			continue
+		fi
+		((--tries > 0)) || return 1
+		sleep 0.05
+	done
+	echo "$$" > "$dir/pid"
+	"$@"
+	rc=$?
+	rm -rf "$dir"
+	return "$rc"
+}
+
+# next_id: the counter step itself; call it only through with_lock.
+# Skips any ID whose file already exists, so a damaged or reset counter can
+# never overwrite a task.
+next_id() {
 	local id
-	id=$(cat "$COUNTER_FILE" 2>/dev/null || echo 0)
-	id=$((id + 1))
-	echo "$id" > "$COUNTER_FILE"
+	id=$(cat "$COUNTER_FILE" 2>/dev/null)
+	[[ $id =~ ^[0-9]+$ ]] || id=0
+	id=$((10#$id + 1))
+	while [[ -e $TASK_DIR/$(printf 'TASK%05d' "$id").txt ]]; do
+		id=$((id + 1))
+	done
+	echo "$id" > "$COUNTER_FILE.tmp" && mv "$COUNTER_FILE.tmp" "$COUNTER_FILE" || return 1
 	printf 'TASK%05d' "$id"
 }
 
-# write_task FILE NAME STATUS PRIORITY CREATED DEADLINE BODY
-write_task() {
-	{
-		printf 'name: %s\n' "$2"
-		printf 'status: %s\n' "$3"
-		printf 'priority: %s\n' "$4"
-		printf 'created: %s\n' "$5"
-		printf 'deadline:%s\n' "${6:+ $6}"
-		printf '\n%s\n' "$7"
-	} > "$1.tmp" && mv "$1.tmp" "$1"
+# generate_task_id: print the next free task ID (safe to call from parallel processes)
+generate_task_id() {
+	with_lock "$COUNTER_FILE.lock" next_id
 }
 
-# load_task FILE: reads the header into T_ID, T_NAME, T_STATUS, ...
+# ---------- Task files ----------
+
+# save_task FILE BODY: write the header from T_NAME, T_STATUS, ... (and T_EXTRA),
+# then BODY. Written to a temporary file and moved into place, so a reader never
+# sees half a task.
+save_task() {
+	local file="$1" body="$2" tmp="$1.$$.$RANDOM.tmp"
+	{
+		header_line name "$T_NAME"
+		header_line status "$T_STATUS"
+		header_line priority "$T_PRIORITY"
+		header_line created "$T_CREATED"
+		printf 'deadline:%s\n' "${T_DEADLINE:+ $(one_line "$T_DEADLINE")}"
+		[[ -n $T_PARENT ]] && header_line parent "$T_PARENT"
+		[[ -n $T_ASSIGNEE ]] && header_line assignee "$T_ASSIGNEE"
+		[[ -n $T_PROJECT ]] && header_line project "$T_PROJECT"
+		[[ -n $T_EXTRA ]] && printf '%s\n' "$T_EXTRA"
+		printf '\n%s\n' "$body"
+	} > "$tmp" && mv "$tmp" "$file" || {
+		rm -f "$tmp"
+		return 1
+	}
+}
+
+# one_line TEXT: newlines and carriage returns become spaces (header values are one line)
+one_line() {
+	local s=${1//[$'\n\r']/ }
+	printf '%s' "$s"
+}
+
+header_line() {
+	printf '%s: %s\n' "$1" "$(one_line "$2")"
+}
+
+# write_task FILE NAME STATUS PRIORITY CREATED DEADLINE BODY [PARENT ASSIGNEE PROJECT]
+write_task() {
+	T_NAME=$2 T_STATUS=$3 T_PRIORITY=$4 T_CREATED=$5 T_DEADLINE=$6
+	T_PARENT=${8:-} T_ASSIGNEE=${9:-} T_PROJECT=${10:-} T_EXTRA=""
+	save_task "$1" "$7"
+}
+
+# load_task FILE: reads the header into T_ID, T_NAME, T_STATUS, T_PRIORITY,
+# T_CREATED, T_DEADLINE, T_PARENT, T_ASSIGNEE and T_PROJECT. A missing field is
+# empty (or the default state and priority). Unknown header lines go to T_EXTRA.
 load_task() {
 	local file="$1" line key val
 	T_ID=${file##*/}
@@ -146,6 +236,10 @@ load_task() {
 	T_PRIORITY="Medium"
 	T_CREATED=""
 	T_DEADLINE=""
+	T_PARENT=""
+	T_ASSIGNEE=""
+	T_PROJECT=""
+	T_EXTRA=""
 
 	while IFS= read -r line || [[ -n $line ]]; do
 		[[ -z $line ]] && break
@@ -158,6 +252,10 @@ load_task() {
 			priority) T_PRIORITY=$val ;;
 			created)  T_CREATED=$val ;;
 			deadline) T_DEADLINE=$val ;;
+			parent)   T_PARENT=$val ;;
+			assignee) T_ASSIGNEE=$val ;;
+			project)  T_PROJECT=$val ;;
+			*)        T_EXTRA+=${T_EXTRA:+$'\n'}$line ;;
 		esac
 	done < "$file"
 }
@@ -167,19 +265,26 @@ task_body() {
 	sed '1,/^$/d' "$1"
 }
 
-# update_task FILE KEY VALUE (key: status | priority | deadline)
-# Writes the change and logs it. Setting the value a task already has does nothing.
+# update_task FILE KEY VALUE
+# KEY: status | priority | deadline | parent | assignee | project (empty VALUE clears it).
+# Writes the change and logs it; every other field, and the body, is kept.
+# Setting the value a task already has does nothing.
 update_task() {
-	local file="$1" key="$2" value="$3" body old=""
+	local file="$1" key="$2" value body old=""
+	value=$(one_line "$3")
 	load_task "$file"
 	body=$(task_body "$file")
 	case $key in
 		status)   old=$T_STATUS;   T_STATUS=$value ;;
 		priority) old=$T_PRIORITY; T_PRIORITY=$value ;;
 		deadline) old=$T_DEADLINE; T_DEADLINE=$value ;;
+		parent)   old=$T_PARENT;   T_PARENT=$value ;;
+		assignee) old=$T_ASSIGNEE; T_ASSIGNEE=$value ;;
+		project)  old=$T_PROJECT;  T_PROJECT=$value ;;
+		*) return 1 ;;
 	esac
 	[[ $old == "$value" ]] && return 0
-	write_task "$file" "$T_NAME" "$T_STATUS" "$T_PRIORITY" "$T_CREATED" "$T_DEADLINE" "$body" || return 1
+	save_task "$file" "$body" || return 1
 	log_event "$T_ID" "$key" "$old" "$value"
 }
 
@@ -207,6 +312,7 @@ migrate_old_tasks() {
 # Read every task into parallel arrays R_ID, R_NAME, ...
 load_rows() {
 	R_ID=() R_NAME=() R_STATUS=() R_PRIO=() R_DEADLINE=() R_CREATED=()
+	R_PARENT=() R_ASSIGNEE=() R_PROJECT=()
 	local f
 	for f in "$TASK_DIR"/TASK*.txt; do
 		[[ -f $f ]] || continue
@@ -217,6 +323,9 @@ load_rows() {
 		R_PRIO+=("$T_PRIORITY")
 		R_DEADLINE+=("$T_DEADLINE")
 		R_CREATED+=("${T_CREATED:0:10}")
+		R_PARENT+=("$T_PARENT")
+		R_ASSIGNEE+=("$T_ASSIGNEE")
+		R_PROJECT+=("$T_PROJECT")
 	done
 }
 
@@ -250,18 +359,21 @@ parse_event() {
 	EV_OLD=${rest%%$'\t'*};   EV_NEW=${rest#*$'\t'}
 }
 
-# add_task NAME DESCRIPTION PRIORITY DEADLINE: create a task and log it.
-# Sets NEW_TASK_ID. The state is always Open.
+# add_task NAME DESCRIPTION PRIORITY DEADLINE [PARENT ASSIGNEE PROJECT]: create a
+# task and log it. Sets NEW_TASK_ID. The state is always Open. Optional fields
+# that are set are logged like the deadline (OLD empty).
 add_task() {
-	local name="$1" description="$2" priority="$3" deadline="$4" created
-	NEW_TASK_ID=$(generate_task_id)
+	local name="$1" description="$2" priority="$3" deadline="$4" created key
+	local parent=${5:-} assignee=${6:-} project=${7:-}
+	NEW_TASK_ID=$(generate_task_id) || return 1
 	created=$(date '+%Y-%m-%d %H:%M:%S')
-	write_task "$TASK_DIR/$NEW_TASK_ID.txt" "$name" "Open" "$priority" "$created" "$deadline" "$description" || return 1
+	write_task "$TASK_DIR/$NEW_TASK_ID.txt" "$name" "Open" "$priority" "$created" "$deadline" "$description" \
+		"$parent" "$assignee" "$project" || return 1
 	log_event "$NEW_TASK_ID" created "" "$name" "$created"
 	log_event "$NEW_TASK_ID" priority "" "$priority" "$created"
-	if [[ -n $deadline ]]; then
-		log_event "$NEW_TASK_ID" deadline "" "$deadline" "$created"
-	fi
+	for key in deadline parent assignee project; do
+		[[ -n ${!key} ]] && log_event "$NEW_TASK_ID" "$key" "" "${!key}" "$created"
+	done
 	return 0
 }
 

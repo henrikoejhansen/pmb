@@ -52,17 +52,23 @@ The daemon and the report both need the same storage code as the menu, and the a
 - [x] Split `taskman.sh` into a storage library (`lib/storage.sh`) and the menu, so the daemon and report can reuse it (pulled forward from v3)
   - [x] The deadline rule now lives in the library as `deadline_level`; the menu only maps levels to colors, and the daemon will reuse the same rule
   - [x] The library only defines functions; `storage_init` does the setup, so it can be sourced without side effects
-- [ ] New optional header fields, all backward compatible (a missing field means "none"): `parent`, `assignee`, `project`
+- [x] New optional header fields, all backward compatible (a missing field means "none"): `parent`, `assignee`, `project`
+  - [x] Only written when set, so v1 files are rewritten byte for byte as before
+  - [x] Read, changed, cleared and logged through the library (`load_task`, `update_task`, `add_task`, `load_rows`); not shown in the menu yet, that comes with sections 1, 2 and 5
+  - [x] Header lines with an unknown key are kept when a task is rewritten, so a later version or the project tool can add fields safely
 - [x] Append-only event log `~/.taskman/.history`: timestamp, task ID, event, old value, new value. Written on create and on every change. The report view depends on it.
   - [x] `[h] History` in the open-task screen shows a task's timeline
   - [x] Changes that don't change anything are not logged; migrated tasks get no invented history
-- [ ] Locking around the ID counter: `flock` where available, with a `mkdir`-based lock as fallback (macOS has no `flock`)
+- [x] Locking around the ID counter: `flock` where available, with a `mkdir`-based lock as fallback (macOS has no `flock`)
+  - [x] A lock left behind by a process that died is taken over; a lock that is held gives up after 10 seconds and the task is not created
+  - [x] The counter skips IDs whose file already exists, so a reset or damaged counter can never overwrite a task
+  - [x] Checked with 30 parallel creates, with both lock types
 - [x] Existing v1 tasks open, list and migrate without the new fields (checked by `tests/regression.sh`)
   - [x] Expected output recorded from the V1 release (`d9c672b`), so the split is checked against real V1 behavior: a full session at 100 and 60 columns, and migration of old-format tasks
   - [ ] Expected output for the color test (`color-pty`): needs the `script` command, and must be recorded from the current code, since the open-task prompt now includes `[h] History`
 - [x] `tests/events.sh`: event log and library tests, including 40 parallel log appends with no interleaved lines
 
-Still open in the groundwork: the new header fields (`parent`, `assignee`, `project`) and locking around the ID counter. Appending a single log line is safe without a lock (covered by `tests/events.sh`); the counter is the one real race.
+The groundwork is done, apart from the color test's expected output. Appending a single log line is safe without a lock (covered by `tests/events.sh`). Two processes changing the *same task* at the same moment can still lose one of the changes; that is acceptable while the daemon only reads tasks, and should be revisited if it ever writes them.
 
 ### 1. Tasks and subtasks
 A task with subtasks can only be completed when every subtask is `Complete` or `Cancelled`.

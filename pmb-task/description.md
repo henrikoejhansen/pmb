@@ -64,8 +64,9 @@ deadline: 2026-12-20
 The whole living room must be tidied so we can decorate.
 ```
 
-- `.history` is an append-only event log, one tab-separated line per event: `timestamp, task ID, event, old value, new value`. Events are `created`, `status`, `priority` and `deadline`. Changes that don't change anything are not logged, and tasks that pre-date the log show "No history recorded".
-- IDs come from a counter in `~/.taskman/.counter`. They only go up, so an ID is never reused.
+- `.history` is an append-only event log, one tab-separated line per event: `timestamp, task ID, event, old value, new value`. Events are `created`, `status`, `priority` and `deadline`, plus `parent`, `assignee` and `project` once those are used. Changes that don't change anything are not logged, and tasks that pre-date the log show "No history recorded".
+- Three optional header lines, `parent:`, `assignee:` and `project:`, are prepared for subtasks, users and projects. They are only written when set; a missing line means "none". Header lines the app doesn't know are kept when a task is saved.
+- IDs come from a counter in `~/.taskman/.counter`. They only go up, so an ID is never reused. The counter is locked while it is updated, so tasks created at the same moment (for example from two terminals) always get different IDs.
 - Task names live in the header, so they can contain any characters.
 - The format is plain text, so it works with `grep`, `cat` and any editor.
 - Tasks from the earlier format (`TASK00001 - name.txt`) are migrated automatically on startup.

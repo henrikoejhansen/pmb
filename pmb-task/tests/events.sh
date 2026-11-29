@@ -207,7 +207,129 @@ assert_eq "40 parallel appends: 40 intact lines" "40" "$(wc -l < "$dir/.history"
 assert_eq "40 parallel appends: none interleaved" "0" "$(awk -F'\t' 'NF != 5' "$dir/.history" | wc -l | tr -d ' ')"
 rm -rf "$dir"
 
-# ---------- 7. Launching ----------
+# ---------- 7. Optional header fields: parent, assignee, project ----------
+
+dir=$(mktemp -d)
+printf 'name: Old task\nstatus: Open\npriority: Low\ncreated: 2026-01-01 10:00:00\ndeadline:\n\nBody text\n' > "$dir/TASK00001.txt"
+cp "$dir/TASK00001.txt" "$dir/v1-copy"
+echo 1 > "$dir/.counter"
+res=$(TASKMAN_DIR=$dir bash -c '
+	source "$1"; storage_init
+	load_task "$TASK_DIR/TASK00001.txt"
+	echo "[$T_PARENT][$T_ASSIGNEE][$T_PROJECT][$T_EXTRA]"
+	update_task "$TASK_DIR/TASK00001.txt" priority High
+' _ "$LIB" 2>&1)
+assert_eq "v1 file: new fields read as empty" "[][][][]" "$res"
+assert_eq "v1 file: rewriting it adds no new header lines" \
+	"$(sed 's/^priority: Low$/priority: High/' "$dir/v1-copy")" "$(cat "$dir/TASK00001.txt")"
+rm -rf "$dir"
+
+dir=$(mktemp -d)
+res=$(TASKMAN_DIR=$dir bash -c '
+	source "$1"; storage_init
+	add_task "Parent" "p" Medium ""
+	add_task "Child" "c" Low "" TASK00001 "Henrik" PROJ0001
+	f=$TASK_DIR/TASK00002.txt
+	sed -n "6,8p" "$f"
+	update_task "$f" status "In progress"
+	update_task "$f" assignee "Anna"
+	update_task "$f" assignee "Anna"
+	update_task "$f" project ""
+	load_task "$f"
+	echo "[$T_STATUS][$T_PARENT][$T_ASSIGNEE][$T_PROJECT][$(task_body "$f")]"
+	task_history TASK00002 | cut -f3-5
+	update_task "$f" bogus x; echo "unknown key: $?"
+' _ "$LIB" 2>&1)
+assert_eq "new fields: written, kept through other changes, changed, cleared and logged" \
+	"parent: TASK00001
+assignee: Henrik
+project: PROJ0001
+[In progress][TASK00001][Anna][][c]
+created${TAB}${TAB}Child
+priority${TAB}${TAB}Low
+parent${TAB}${TAB}TASK00001
+assignee${TAB}${TAB}Henrik
+project${TAB}${TAB}PROJ0001
+status${TAB}Open${TAB}In progress
+assignee${TAB}Henrik${TAB}Anna
+project${TAB}PROJ0001${TAB}
+unknown key: 1" "$res"
+rm -rf "$dir"
+
+dir=$(mktemp -d)
+printf 'name: From the future\nstatus: Open\npriority: Low\ncreated: 2026-01-01 10:00:00\ndeadline:\ncolor: teal\n\nBody\n' > "$dir/TASK00001.txt"
+echo 1 > "$dir/.counter"
+TASKMAN_DIR=$dir bash -c 'source "$1"; storage_init; update_task "$TASK_DIR/TASK00001.txt" assignee "Anna"' _ "$LIB"
+assert_contains "unknown header lines are kept when a task is rewritten" "$(cat "$dir/TASK00001.txt")" "color: teal"
+rm -rf "$dir"
+
+dir=$(mktemp -d)
+res=$(TASKMAN_DIR=$dir bash -c '
+	source "$1"; storage_init
+	add_task "Name" "d" Low "" "" $'"'"'Two\nlines'"'"' ""
+	load_task "$TASK_DIR/TASK00001.txt"; echo "[$T_ASSIGNEE]"
+	task_body "$TASK_DIR/TASK00001.txt"
+' _ "$LIB" 2>&1)
+assert_eq "a newline in a header value cannot break the header" "[Two lines]
+d" "$res"
+rm -rf "$dir"
+
+dir=$(mktemp -d)
+TASKMAN_DIR=$dir bash -c 'source "$1"; storage_init
+	add_task "A" d Low "" TASK00009 "Anna" PROJ0002; add_task "B" d Low ""
+	load_rows; printf "%s|%s|%s\n" "${R_PARENT[0]}" "${R_ASSIGNEE[0]}" "${R_PROJECT[0]}" "${R_PARENT[1]}" "${R_ASSIGNEE[1]}" "${R_PROJECT[1]}"
+' _ "$LIB" > "$dir/out" 2>&1
+assert_eq "load_rows: R_PARENT, R_ASSIGNEE and R_PROJECT line up with R_ID" "TASK00009|Anna|PROJ0002
+||" "$(cat "$dir/out")"
+rm -rf "$dir"
+
+# ---------- 8. Locking around the ID counter ----------
+
+for mode in flock mkdir; do
+	if [[ $mode == flock ]] && ! command -v flock >/dev/null; then
+		echo "SKIP  30 parallel creates with flock (flock is not available)"
+		continue
+	fi
+	dir=$(mktemp -d)
+	TASKMAN_LOCK=$([[ $mode == mkdir ]] && echo mkdir) TASKMAN_DIR=$dir bash -c '
+		source "$1"; storage_init
+		for i in $(seq 1 30); do add_task "Task $i" d Low "" & done
+		wait
+	' _ "$LIB" 2>&1
+	assert_eq "30 parallel creates ($mode): 30 task files, counter 30, 30 created events" "30 30 30" \
+		"$(ls "$dir"/TASK*.txt | wc -l | tr -d ' ') $(cat "$dir/.counter") $(grep -c "${TAB}created${TAB}" "$dir/.history")"
+	assert_eq "30 parallel creates ($mode): no temporary or lock files left" "" \
+		"$(ls -A "$dir" | grep -v -e '^TASK[0-9]*\.txt$' -e '^\.counter$' -e '^\.history$' -e '^\.counter\.lock$')"
+	rm -rf "$dir"
+done
+
+dir=$(mktemp -d)
+mkdir "$dir/.counter.lock.d"
+echo 999999 > "$dir/.counter.lock.d/pid" # a process that no longer exists
+res=$(TASKMAN_LOCK=mkdir TASKMAN_DIR=$dir timeout 10 bash -c 'source "$1"; storage_init; generate_task_id' _ "$LIB" 2>&1)
+assert_eq "mkdir lock: a lock left by a dead process is taken over" "TASK00001" "$res"
+rm -rf "$dir"
+
+dir=$(mktemp -d)
+mkdir "$dir/.counter.lock.d"
+echo $$ > "$dir/.counter.lock.d/pid" # held by a live process (this test)
+res=$(TASKMAN_LOCK=mkdir TASKMAN_DIR=$dir timeout 10 bash -c 'source "$1"; LOCK_TIMEOUT=1; storage_init
+	add_task "Blocked" d Low ""; echo "status=$?"; ls "$TASK_DIR"' _ "$LIB" 2>&1)
+assert_eq "mkdir lock: a held lock times out, and add_task fails without writing a task" "status=1" "$res"
+rm -rf "$dir"
+
+dir=$(mktemp -d)
+printf 'name: Existing\nstatus: Open\npriority: Low\ncreated: 2026-01-01 10:00:00\ndeadline:\n\nKeep me\n' > "$dir/TASK00001.txt"
+echo 0 > "$dir/.counter" # counter reset or damaged
+res=$(TASKMAN_DIR=$dir bash -c 'source "$1"; storage_init; add_task "New" d Low ""; echo "$NEW_TASK_ID"' _ "$LIB" 2>&1)
+assert_eq "a reset counter skips IDs that are taken" "TASK00002" "$res"
+assert_contains "a reset counter never overwrites a task" "$(cat "$dir/TASK00001.txt")" "Keep me"
+echo "garbage" > "$dir/.counter"
+res=$(TASKMAN_DIR=$dir bash -c 'source "$1"; storage_init; generate_task_id' _ "$LIB" 2>&1)
+assert_eq "a damaged counter still gives a free ID" "TASK00003" "$res"
+rm -rf "$dir"
+
+# ---------- 9. Launching ----------
 
 dir=$(mktemp -d)
 out=$(cd / && printf '3\n' | TASKMAN_DIR=$dir bash "$BIN" 2>&1)
