@@ -3,7 +3,7 @@ attached: plan-my-bash
 
 # Roadmap
 
-Where Plan my Bash is heading. The detailed, checklist-level plan for pmb-task lives in [pmb-task/roadmap.md](../pmb-task/roadmap.md).
+Where Plan my Bash is heading. When work on an item starts, it becomes a [feature](features/README.md), with its scope and steps. The detailed, checklist-level plan for pmb-task lives in [pmb-task/roadmap.md](../pmb-task/roadmap.md).
 
 ## The family
 

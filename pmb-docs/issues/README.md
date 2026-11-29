@@ -3,7 +3,9 @@ attached: plan-my-bash
 
 # Issues
 
-Known bugs and wishes for Plan my Bash. Each issue is a record in the shared Plan my Bash format, in this folder: `ISSUE00001.md`, `ISSUE00002.md`, ...
+Errors found in Plan my Bash: anything that crashes, gives the wrong result, or does not do what the docs say. New things and changes to how something works are [Features](../features/README.md), not issues.
+
+Each issue is a record in the shared Plan my Bash format, in this folder: `ISSUE00001.md`, `ISSUE00002.md`, ...
 
 ## Open
 
@@ -42,7 +44,7 @@ created: 2026-11-29
 |------------|---------------------------------------------------------------|
 | `title`    | One line                                                      |
 | `attached` | The products it concerns, separated by commas (as for all docs) |
-| `type`     | `Bug` or `Wish`                                               |
+| `type`     | `Bug`. Wishes are [features](../features/README.md) now       |
 | `status`   | `Open` or `Closed`                                            |
 | `priority` | `Low`, `Medium` or `High`, as for tasks                       |
 | `created`  | `YYYY-MM-DD`                                                  |

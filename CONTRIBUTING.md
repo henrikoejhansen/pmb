@@ -6,9 +6,9 @@ How we work on Plan my Bash. The short version: **one thing at a time**, each wi
 Work on a single fix or change until it is done, committed and the tests pass. Then pick the next one.
 
 - **One thing** is one bug fixed, one feature added, or one refactor, small enough to describe in a single sentence without "and".
-- **Found something else along the way?** Don't fix it alongside. File an [issue](pmb-docs/issues/README.md) and get back to what you were doing.
+- **Found something else along the way?** Don't fix it alongside. File an [issue](pmb-docs/issues/README.md) for an error, or a [feature](pmb-docs/features/README.md) for an idea, and get back to what you were doing.
 - **Refactors go on their own.** Moving or renaming code is a separate commit from changing what it does, so the tests can prove the move changed nothing.
-- **Big features are a series** of small steps, each one working, tested and committed before the next.
+- **Big features are a series** of small steps, each one working, tested and committed before the next. The feature lists its steps.
 
 ### Is it one thing?
 It is probably too big when:
@@ -30,14 +30,21 @@ It is probably too big when:
 Compare "Fix launching pmb-task through a symlink" (`d613183`): one fix, its tests, one commit.
 
 ## The workflow
+Every piece of work starts from a record in pmb-docs:
 
-1. **Start from an issue.** Bugs and wishes live in [pmb-docs/issues](pmb-docs/issues/README.md). Small, obvious fixes can skip this, but anything worth discussing gets an issue first.
+- **An issue** (`ISSUE00001`) for an error: something crashes, gives the wrong result, or does not do what the docs say. See [Issues](pmb-docs/issues/README.md).
+- **A feature** (`FEAT00001`) for a change or an addition: something new, or something that works but should work differently, refactors included. See [Features](pmb-docs/features/README.md).
+
+Tiny, obvious fixes (a typo, a broken link) can skip the record. Anything worth discussing gets one first.
+
+### Fixing an issue
+1. **File the issue**, or pick an open one.
 2. **Agree on the scope** before starting: what is in, what is out.
-3. **Make the change.**
-4. **Test it.** Add or update a test that fails without the change, and run every suite (see [Tests](#tests)).
-5. **Update the docs** in the same commit: the pages in [pmb-docs](pmb-docs/README.md) the change affects, and an entry under *Unreleased* in the [changelog](pmb-docs/changelog.md).
+3. **Make the fix.**
+4. **Test it.** Add or update a test that fails without the fix, and run every suite (see [Tests](#tests)).
+5. **Update the docs** in the same commit: the pages in [pmb-docs](pmb-docs/README.md) the fix affects, and an entry under *Unreleased* in the [changelog](pmb-docs/changelog.md).
 6. **Close the issue** in the same commit: `status: Closed`, a `closed:` date, its row moved to Closed in the issue list, and a **Fix** section in the issue (see [Closing an issue](#closing-an-issue)).
-7. **Commit** (see [Commits](#commits)).
+7. **Commit** (see [Commits](#commits)). The message ends with "Closes ISSUE0000N".
 8. **Record the commit** in the issue, in a second small commit (see below).
 
 ### Closing an issue
@@ -54,6 +61,24 @@ A commit can't contain its own hash, so this takes two commits:
 2. **"Record the fix commit for ISSUE0000N"**, right after, which only replaces `PENDING` with the fix commit's short hash and subject.
 
 [ISSUE00001](pmb-docs/issues/ISSUE00001.md) (`1b7d2fd` and `9074bbb`) is the example to follow.
+
+### Building a feature
+1. **Write the feature**, or pick an open one: what, why, and the scope.
+2. **Agree on the scope** before starting: what is in, what is out.
+3. **Split it into steps**, one thing each (see [One thing at a time](#one-thing-at-a-time)). A small feature is one step. Set `status: In progress`.
+4. **For each step:** make the change, test it (run every suite, see [Tests](#tests)), update the docs and the changelog, tick the step off in the feature, and commit. The message ends with "Part of FEAT0000N".
+5. **Finish the feature** in the last step's commit, whose message ends with "Completes FEAT0000N" (see [Finishing a feature](#finishing-a-feature)).
+6. **Record the commits** in the feature, in a second small commit.
+
+### Finishing a feature
+A finished feature documents itself, so anyone can later see what was built, why, and where. Its **Done** section says:
+
+- **What we built:** what the feature does now, and anything that turned out different from the plan, and why.
+- **Left out:** what was in the scope but not built, and where it went (a new feature, the roadmap, or dropped).
+- **Tests:** what now checks it.
+- **Built in:** every commit of the feature.
+
+The last step's commit sets `status: Done`, adds a `done:` date, moves the row to Done in the feature list and adds the **Done** section, with "Built in" still saying `PENDING`. Right after, **"Record the commits for FEAT0000N"** replaces `PENDING` with the short hash and subject of each commit, and does nothing else.
 
 ## Tests
 Every commit leaves every suite passing:
@@ -74,7 +99,7 @@ See [Testing](pmb-docs/developer/testing.md) for writing tests.
 ## Commits
 - **Subject:** what the commit does, in the imperative, under about 72 characters: "Fix launching pmb-task through a symlink".
 - **Body:** why, and anything a reader would not see from the diff. Wrap at about 72 characters.
-- **Issues:** name the issue the commit closes: "Closes ISSUE00001". The follow-up that records the hash is the one commit allowed to do nothing else.
+- **Issues and features:** name the record the commit belongs to: "Closes ISSUE00001", "Part of FEAT00001" or "Completes FEAT00001". The follow-ups that record hashes are the only commits allowed to do nothing else.
 - One thing per commit (see above). If the body needs a bullet list of unrelated changes, split the commit.
 
 ## Conventions
@@ -84,7 +109,7 @@ These hold across all of Plan my Bash. The [architecture](pmb-docs/developer/arc
 - **Tabs** for indentation, as in the existing code.
 - **Libraries only define functions:** sourcing them prints nothing, asks nothing, changes nothing. They never print and never exit; results come back in return codes and variables.
 - **The shared record format** for every file: `key: value` header lines, a blank line, the body. Keep header lines you don't know when you write a record.
-- **IDs** are a prefix in capitals and five digits: `TASK00001`, `PROJ00001`, `ISSUE00001`. Never reused.
+- **IDs** are a prefix in capitals and five digits: `TASK00001`, `PROJ00001`, `ISSUE00001`, `FEAT00001`. Never reused.
 - **Data** goes in `$PMB_HOME/<tool>` (`~/.pmb/<tool>`). A tool only writes in its own folder, except where the [data format](pmb-docs/reference/data-format.md) says otherwise.
 - **Never break existing data.** Old files keep working; when a format or location changes, migrate automatically and tell the user.
 - **Colors** follow the [color design manual](pmb-docs/reference/colors.md); `NO_COLOR` turns them off, and color is never the only signal.
@@ -94,4 +119,4 @@ These hold across all of Plan my Bash. The [architecture](pmb-docs/developer/arc
 ## Docs
 - Every page in `pmb-docs` starts with a header in the shared format: `title:` and `attached:` (the products it belongs to).
 - Write for everyone: plain words, short sentences, examples taken from real output.
-- The docs describe what the code does now. Plans go in the [roadmap](pmb-docs/roadmap.md), not on the product pages.
+- The docs describe what the code does now. Plans go in the [roadmap](pmb-docs/roadmap.md), not on the product pages. When work on a roadmap item starts, it becomes a [feature](pmb-docs/features/README.md).

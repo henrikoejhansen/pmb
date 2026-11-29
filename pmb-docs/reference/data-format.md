@@ -177,6 +177,7 @@ Every Plan my Bash ID has the same shape: a prefix in capitals naming the record
 | User     | `USER` | `USER00001` (planned, if users get IDs) |
 | Doc      | `DOC`  | `DOC00001` (planned, if docs get IDs) |
 | Issue    | `ISSUE`| `ISSUE00001` (see [Issues](../issues/README.md)) |
+| Feature  | `FEAT` | `FEAT00001` (see [Features](../features/README.md)) |
 
 Past 99999 the number simply grows (`TASK100000`); IDs are never cut or reused. Typing an ID is forgiving where a tool reads it from you: pmb-task accepts `task3` for `TASK00003`.
 
