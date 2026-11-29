@@ -96,7 +96,7 @@ deadline_level() {
 
 # ---------- Storage ----------
 #
-# One file per task: ~/.pmb-task/TASK00001.txt
+# One file per task: ~/.pmb/task/TASK00001.txt
 #
 #   name: Clean the living room
 #   status: Open
@@ -113,7 +113,7 @@ deadline_level() {
 # field means "none", so v1 files stay valid and unchanged. Header lines with a
 # key this version does not know are kept as they are when a task is rewritten.
 #
-# Event log: ~/.pmb-task/.history, append-only, one event per line, tab-separated:
+# Event log: ~/.pmb/task/.history, append-only, one event per line, tab-separated:
 #
 #   TIMESTAMP  TASK_ID  EVENT  OLD  NEW
 #   2026-11-29 14:05:12  TASK00003  status  Open  In progress
@@ -454,7 +454,7 @@ add_subtask() {
 # ---------- Users ----------
 #
 # Assignees are plain names, not OS accounts. Known names live in
-# ~/.pmb-task/users, one per line, so they can be picked instead of typed.
+# ~/.pmb/task/users, one per line, so they can be picked instead of typed.
 
 # current_user: PMB_TASK_USER (or the old name TASKMAN_USER), else the login name
 current_user() {
@@ -506,25 +506,34 @@ deadline_after() {
 # storage_init: set the paths, make sure the directory and counter exist, and
 # migrate old-format tasks (MIGRATED_COUNT says how many). Prints nothing.
 #
-# The directory is PMB_TASK_DIR, else TASKMAN_DIR (the name before the rename
-# to pmb-task), else ~/.pmb-task. If ~/.pmb-task does not exist yet but the old
-# ~/.taskman does, it is moved over once (DIR_MOVED_FROM is then set). If both
-# exist, the new one is used and OLD_DIR_LEFT names the old one.
+# Plan my Bash keeps all its data in one folder, PMB_HOME (default ~/.pmb),
+# with a subfolder per tool. Tasks live in $PMB_HOME/task.
+#
+# The task directory is PMB_TASK_DIR, else TASKMAN_DIR (the name before the
+# rename to pmb-task), else $PMB_HOME/task. In that last case, tasks from an
+# older location are moved there once: ~/.pmb-task (v1.5) or ~/.taskman (before
+# the rename), newest first. DIR_MOVED_FROM then names the folder that moved.
+# An older folder that is not moved, because tasks already exist in the new
+# place, is named in OLD_DIR_LEFT (the first one found).
 storage_init() {
+	local old
 	DIR_MOVED_FROM=""
 	OLD_DIR_LEFT=""
+	PMB_HOME=${PMB_HOME:-$HOME/.pmb}
 	TASK_DIR=${PMB_TASK_DIR:-${TASKMAN_DIR:-}}
 	if [[ -z $TASK_DIR ]]; then
-		TASK_DIR=$HOME/.pmb-task
-		if [[ -d $HOME/.taskman && ! -L $HOME/.taskman ]]; then
-			if [[ -e $TASK_DIR || -L $TASK_DIR ]]; then
-				OLD_DIR_LEFT=$HOME/.taskman
-			elif mv "$HOME/.taskman" "$TASK_DIR" 2>/dev/null; then
-				DIR_MOVED_FROM=$HOME/.taskman
+		TASK_DIR=$PMB_HOME/task
+		for old in "$HOME/.pmb-task" "$HOME/.taskman"; do
+			[[ -d $old && ! -L $old ]] || continue
+			if [[ -n $DIR_MOVED_FROM || -e $TASK_DIR || -L $TASK_DIR ]]; then
+				[[ -n $OLD_DIR_LEFT ]] || OLD_DIR_LEFT=$old
+			elif mkdir -p "$PMB_HOME" 2>/dev/null && mv "$old" "$TASK_DIR" 2>/dev/null; then
+				DIR_MOVED_FROM=$old
 			else
-				TASK_DIR=$HOME/.taskman # could not move it: keep using it where it is
+				TASK_DIR=$old # could not move it: keep using it where it is
+				break
 			fi
-		fi
+		done
 	fi
 	COUNTER_FILE="$TASK_DIR/.counter"
 	HISTORY_FILE="$TASK_DIR/.history"

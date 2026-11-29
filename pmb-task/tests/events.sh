@@ -378,30 +378,55 @@ Bob
 Old
 New" "$res"
 
-# ---------- 9b. The rename from taskman to pmb-task ----------
+# ---------- 9b. Older locations move to the shared ~/.pmb folder ----------
+
+# old_tasks DIR NAME: a folder holding one task, as an older version left it
+old_tasks() {
+	mkdir "$1"
+	printf 'name: %s\nstatus: Open\npriority: Low\ncreated: 2026-01-01 10:00:00\ndeadline:\n\nBody\n' "$2" > "$1/TASK00001.txt"
+	echo 1 > "$1/.counter"
+}
+# start_in HOME INPUT: run the app with a given HOME and no folder variables set
+start_in() {
+	(cd / && printf "$2" | env -u PMB_TASK_DIR -u TASKMAN_DIR -u PMB_HOME HOME=$1 bash "$BIN" 2>&1)
+}
 
 home=$(mktemp -d)
+old_tasks "$home/.taskman" Kept
+out=$(start_in "$home" '2\n\n3\n')
+assert_contains "move: ~/.taskman is moved to ~/.pmb/task, and the app says so" "$out" "Moved your tasks from $home/.taskman to $home/.pmb/task"
+assert_contains "move: the moved tasks are listed" "$out" "TASK00001 | Kept"
+assert_eq "move: only ~/.pmb is left" ".pmb" "$(ls -A "$home")"
+out=$(start_in "$home" '3\n')
+assert_not_contains "move: the move happens only once" "$out" "Moved your tasks"
 mkdir "$home/.taskman"
-printf 'name: Kept\nstatus: Open\npriority: Low\ncreated: 2026-01-01 10:00:00\ndeadline:\n\nBody\n' > "$home/.taskman/TASK00001.txt"
-echo 1 > "$home/.taskman/.counter"
-out=$(cd / && printf '2\n\n3\n' | env -u PMB_TASK_DIR -u TASKMAN_DIR HOME=$home bash "$BIN" 2>&1)
-assert_contains "rename: the old ~/.taskman is moved to ~/.pmb-task, and the app says so" "$out" "Moved your tasks from $home/.taskman to $home/.pmb-task"
-assert_contains "rename: the moved tasks are listed" "$out" "TASK00001 | Kept"
-assert_eq "rename: only ~/.pmb-task is left" ".pmb-task" "$(ls -A "$home")"
-out=$(cd / && printf '3\n' | env -u PMB_TASK_DIR -u TASKMAN_DIR HOME=$home bash "$BIN" 2>&1)
-assert_not_contains "rename: the move happens only once" "$out" "Moved your tasks"
-mkdir "$home/.taskman"
-out=$(cd / && printf '3\n' | env -u PMB_TASK_DIR -u TASKMAN_DIR HOME=$home bash "$BIN" 2>&1)
-assert_contains "rename: with both folders present, the new one is used and the old one mentioned" "$out" "$home/.taskman still exists but is not used"
+out=$(start_in "$home" '3\n')
+assert_contains "move: with an old folder still present, the new one is used and the old one mentioned" "$out" "$home/.taskman still exists but is not used"
+rm -rf "$home"
+
+home=$(mktemp -d)
+old_tasks "$home/.pmb-task" Newer
+old_tasks "$home/.taskman" Older
+out=$(start_in "$home" '2\n\n3\n')
+assert_contains "move: ~/.pmb-task is preferred over ~/.taskman" "$out" "Moved your tasks from $home/.pmb-task to $home/.pmb/task"
+assert_contains "move: the tasks from ~/.pmb-task are listed" "$out" "TASK00001 | Newer"
+assert_contains "move: ~/.taskman is left and mentioned" "$out" "$home/.taskman still exists but is not used"
+rm -rf "$home"
+
+home=$(mktemp -d)
+old_tasks "$home/.pmb-task" Moved
+res=$(env -u PMB_TASK_DIR -u TASKMAN_DIR PMB_HOME=$home/elsewhere HOME=$home bash -c 'source "$1"; storage_init; echo "$TASK_DIR"' _ "$LIB" 2>&1)
+assert_eq "move: PMB_HOME moves the whole data folder" "$home/elsewhere/task" "$res"
+assert_eq "move: old tasks follow PMB_HOME" "name: Moved" "$(head -1 "$home/elsewhere/task/TASK00001.txt")"
 rm -rf "$home"
 
 home=$(mktemp -d)
 dir=$(mktemp -d)
-res=$(env -u PMB_TASK_DIR TASKMAN_DIR=$dir HOME=$home bash -c 'source "$1"; storage_init; echo "$TASK_DIR"' _ "$LIB" 2>&1)
-assert_eq "rename: the old TASKMAN_DIR still works" "$dir" "$res"
+res=$(env -u PMB_TASK_DIR -u PMB_HOME TASKMAN_DIR=$dir HOME=$home bash -c 'source "$1"; storage_init; echo "$TASK_DIR"' _ "$LIB" 2>&1)
+assert_eq "move: the old TASKMAN_DIR still works" "$dir" "$res"
 res=$(PMB_TASK_DIR=$dir TASKMAN_DIR=/nonexistent HOME=$home bash -c 'source "$1"; storage_init; echo "$TASK_DIR"' _ "$LIB" 2>&1)
-assert_eq "rename: PMB_TASK_DIR wins over TASKMAN_DIR" "$dir" "$res"
-assert_eq "rename: a set directory never moves or creates anything in HOME" "" "$(ls -A "$home")"
+assert_eq "move: PMB_TASK_DIR wins over TASKMAN_DIR" "$dir" "$res"
+assert_eq "move: a set directory never moves or creates anything in HOME" "" "$(ls -A "$home")"
 rm -rf "$home" "$dir"
 
 dir=$(mktemp -d)
