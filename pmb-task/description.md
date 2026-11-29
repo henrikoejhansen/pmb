@@ -122,9 +122,11 @@ See `roadmap.md` for the plan.
 ## Plan my Bash
 pmb-task is one tool in the Plan my Bash family:
 
-| Tool          | Purpose                                         | Repository           |
+| Tool          | Purpose                                         | Folder               |
 |---------------|-------------------------------------------------|----------------------|
-| pmb-task      | Tasks, subtasks, assignees, history             | this one             |
-| pmb-project   | Projects that group tasks (milestones, plans)   | separate, planned    |
+| pmb-task      | Tasks, subtasks, assignees, history             | `pmb-task/` (this one) |
+| pmb-project   | Projects that group tasks (milestones, plans)   | `pmb-project/`, planned |
+
+All tools live in one repository, one folder each. The full documentation is in `../pmb-docs/`.
 
 The tools share data only through files. pmb-task owns the task files; pmb-project will own its project records and link tasks to projects through the `project:` header line. pmb-task keeps any header line it doesn't know, so pmb-project can add fields without breaking it.

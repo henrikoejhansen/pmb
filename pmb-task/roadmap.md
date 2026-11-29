@@ -141,7 +141,7 @@ A historical overview of all tasks. Unlike the normal list, it includes `Complet
 - [ ] Tasks that pre-date the event log are included from their `created` date and current state, marked as "no history"
 
 ### 5. Projects: moved to pmb-project
-Projects become their own tool, **pmb-project** (Plan my Bash - Project), in a separate git repository. pmb-task keeps only the task side of the link. The two tools share data through files, so neither depends on the other's code.
+Projects become their own tool, **pmb-project** (Plan my Bash - Project), in its own folder, `pmb-project/`, of the Plan my Bash repository. pmb-task keeps only the task side of the link. The two tools share data through files, so neither depends on the other's code.
 
 Done here:
 - [x] Optional `project:` field on tasks holding a project ID, e.g. `PROJ0001`
