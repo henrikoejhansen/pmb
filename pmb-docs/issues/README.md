@@ -11,6 +11,7 @@ Each issue is a record in the shared Plan my Bash format, in this folder: `ISSUE
 
 | ID                                | Title                                         | Product            | Type | Priority |
 |-----------------------------------|-----------------------------------------------|--------------------|------|----------|
+| [ISSUE00006](ISSUE00006.md)       | The color regression test has no recording, so it fails wherever it can run | pmb-task | Bug  | Medium   |
 
 ## Closed
 
