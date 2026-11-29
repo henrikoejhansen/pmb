@@ -5,7 +5,15 @@
 # This file is the menu and every screen. Reading and writing tasks lives in
 # lib/storage.sh.
 
-SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+# Find the real script, following symlinks (e.g. ~/bin/pmb-task), so lib/ is
+# found next to it. Plain readlink, since macOS has no readlink -f.
+SCRIPT_PATH=${BASH_SOURCE[0]}
+while [[ -L $SCRIPT_PATH ]]; do
+	SCRIPT_DIR=$(cd -P "$(dirname "$SCRIPT_PATH")" && pwd)
+	SCRIPT_PATH=$(readlink "$SCRIPT_PATH")
+	[[ $SCRIPT_PATH == /* ]] || SCRIPT_PATH=$SCRIPT_DIR/$SCRIPT_PATH
+done
+SCRIPT_DIR=$(cd -P "$(dirname "$SCRIPT_PATH")" && pwd)
 # shellcheck source=lib/storage.sh
 source "$SCRIPT_DIR/lib/storage.sh" || {
 	echo "Cannot load $SCRIPT_DIR/lib/storage.sh" >&2

@@ -525,7 +525,19 @@ assert_contains "works when started from another directory" "$out" "Goodbye!"
 
 printf '1\nHalf-typed task\n' | PMB_TASK_DIR=$dir timeout 10 bash "$BIN" >/dev/null 2>&1
 assert_eq "end of input (Ctrl-D) exits cleanly, no hang" "0" "$?"
-rm -rf "$dir"
+
+# Started through a symlink (e.g. ~/bin/pmb-task), lib/ is still found next to
+# the real script: an absolute link, and a chain of relative links
+bindir=$(mktemp -d)
+ln -s "$BIN" "$bindir/pmb-task"
+out=$(cd / && printf '3\n' | PMB_TASK_DIR=$dir bash "$bindir/pmb-task" 2>&1)
+assert_contains "works when started through a symlink" "$out" "Goodbye!"
+mkdir "$bindir/sub"
+ln -s ../pmb-task "$bindir/sub/hop"
+(cd "$bindir" && ln -s sub/hop chained)
+out=$(cd / && printf '3\n' | PMB_TASK_DIR=$dir bash "$bindir/chained" 2>&1)
+assert_contains "works through a chain of relative symlinks" "$out" "Goodbye!"
+rm -rf "$dir" "$bindir"
 
 # ---------- Result ----------
 
