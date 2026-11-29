@@ -1,13 +1,22 @@
----
 title: Changelog
 attached: plan-my-bash
----
 
 # Changelog
+
+## Plan my Bash
+
+### Unreleased
+- **The `pmb` command** opens pmb-tui, the full-screen ASCII home of Plan my Bash. It lists every product, opens the available ones and explains the planned ones. `pmb PRODUCT` starts a product directly and `pmb --list` lists them.
+- **Products describe themselves** in a `product.txt` in their folder, so new products appear in the TUI by themselves.
+- **All data in `~/.pmb`,** one subfolder per tool. `PMB_HOME` moves it.
+- **One record format** for every file, docs included: `key: value` header lines, a blank line, a body.
+- **One repository** for the whole family, with pmb-task's history kept.
+- **Documentation** for the whole family in `pmb-docs`.
 
 ## pmb-task
 
 ### Unreleased
+- Tasks now live in `~/.pmb/task`. Tasks in `~/.pmb-task`, or in `~/.taskman` from before the rename, are moved there on the first start.
 - Fixed: starting pmb-task through a symlink (e.g. `~/.local/bin/pmb-task`) failed with `Cannot load .../lib/storage.sh`. The script now follows symlinks to find its library.
 
 ### Renamed to pmb-task (2026-11-29)
@@ -38,7 +47,7 @@ attached: plan-my-bash
 
 ### v1 (2026-11-29)
 - Menu: Create, List, Exit.
-- One file per task with a header, in `~/.pmb-task` (then `~/.taskman`).
+- One file per task with a header, in `~/.taskman`.
 - States, priorities, validated deadlines with overdue and due-soon highlighting.
 - Row numbers, filter and sort in the list. The table fits the terminal.
 - Colors following the design manual; `NO_COLOR` support.

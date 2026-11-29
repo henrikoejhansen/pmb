@@ -1,7 +1,5 @@
----
 title: Color design manual
 attached: plan-my-bash
----
 
 # Color design manual
 
@@ -24,6 +22,7 @@ Every Plan my Bash tool uses color the same way, so a color means the same thing
 5. **Deadlines only warn on open work.** Red and yellow deadlines apply to `Open` and `In progress` tasks only.
 6. **Context is grey.** A row shown only to give context, such as a parent that doesn't match the filter, is grey all the way across.
 7. **Plain text is the default.** Normal text, `Open` tasks and `Low` priority have no color.
+8. **Selection is reverse video,** not a color, and is always also marked with `>`. On the pmb home screen, available products are green and planned ones grey.
 
 ## For developers
 - Define colors once, in one place, as variables (`C_RED`, `C_YELLOW`, ...), and set them all to empty strings when color is off. Then the rest of the code never has to check.

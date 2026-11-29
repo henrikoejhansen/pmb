@@ -1,19 +1,56 @@
----
 title: Data format
-attached: pmb-task
----
+attached: plan-my-bash
 
 # Data format
 
-This page describes the files pmb-task writes. It is the contract between Plan my Bash tools: pmb-project, pmb-calendar and any script of your own can rely on it.
+This page describes the files Plan my Bash writes. It is the contract between Plan my Bash tools: pmb-tui, pmb-task, pmb-project, pmb-calendar and any script of your own can rely on it.
 
-> **Stability.** The task file format and the event log are stable as described here. New optional header fields may be added; existing fields will not change meaning. Anything marked *internal* may change.
+> **Stability.** The record format, the task files and the event log are stable as described here. New optional header fields may be added; existing fields will not change meaning. Anything marked *internal* may change.
 
-## The data directory
-By default `~/.pmb-task`, or the folder in `PMB_TASK_DIR` (see [Configuration](configuration.md)).
+## The record format
+Every Plan my Bash file uses one format: a **header** of `key: value` lines, a **blank line**, and a free-form **body**.
 
 ```
-~/.pmb-task/
+name: Decorate the Christmas tree
+status: Open
+
+Anything below the blank line is the body.
+```
+
+Tasks, product descriptions and docs all follow it, and so will projects and users.
+
+### Reading
+- The header ends at the **first empty line**. Everything after it is the body.
+- The key is everything before the first `:`. One space after the colon is removed; the rest is the value, so values may contain colons.
+- A missing key means "none" (or the default the record type defines).
+- Ignore header lines you don't know.
+
+### Writing
+- Write the known keys first, in the order the record type defines.
+- **Keep header lines you don't know**, after the known ones, exactly as they were. This is how tools add their own fields without breaking each other.
+- Values are a single line. Replace newlines and carriage returns with spaces.
+- Write to a temporary file in the same folder and `mv` it into place, so no reader ever sees half a file.
+
+The shell code for reading is in `pmb-tui/lib/records.sh` (`read_record`, `header_value`) and, for tasks, in pmb-task's [storage library](../developer/storage-api.md).
+
+## The data folder
+All Plan my Bash data lives in one folder, `~/.pmb` by default, or the folder in `PMB_HOME` (see [Configuration](configuration.md)). Each tool has a subfolder named after it:
+
+```
+~/.pmb/
+├── task/          pmb-task
+├── project/       pmb-project (planned)
+├── calendar/      pmb-calendar (planned, if it needs any)
+├── user/          pmb-user (planned)
+└── docs/          pmb-docs (planned)
+```
+
+A tool only writes inside its own subfolder, except where this page says otherwise (pmb-project writing the `project:` line of tasks).
+
+### The task folder
+
+```
+~/.pmb/task/
 ├── TASK00001.txt      one file per task
 ├── TASK00002.txt
 ├── .counter           the last ID handed out
@@ -22,10 +59,35 @@ By default `~/.pmb-task`, or the folder in `PMB_TASK_DIR` (see [Configuration](c
 └── users              known people, one name per line
 ```
 
+`PMB_TASK_DIR` points pmb-task at another folder directly.
+
+## Product descriptions
+Each product folder in the repository (`pmb-task/`, `pmb-project/`, ...) has a `product.txt` describing it. [pmb-tui](../products/pmb-tui.md) builds its home screen from these files.
+
+```
+name: pmb-task
+title: Task
+summary: Tasks, subtasks, priorities, deadlines, assignees and history
+status: available
+entry: pmb-task.sh
+order: 1
+
+Break your work into tasks and subtasks. ...
+```
+
+| Field     | Meaning                                                    | Default when missing   |
+|-----------|------------------------------------------------------------|------------------------|
+| `name`    | The product's name, `pmb-<name>`                           | the folder name        |
+| `title`   | The short name shown on the home screen                    | the name               |
+| `summary` | One line about the product                                 | empty                  |
+| `status`  | `available` or `planned`                                   | `planned`              |
+| `entry`   | The script that starts it, relative to the product folder  | none                   |
+| `order`   | Its position in lists, lowest first                        | after the numbered ones|
+
+The body is the longer description shown in the details pane. A product is available when `status` is `available` and the `entry` script exists.
+
 ## Task files
 One file per task, named after its ID: `TASK00001.txt`.
-
-A file has a **header**, a **blank line**, and a **body**:
 
 ```
 name: Decorate the Christmas tree
@@ -53,25 +115,18 @@ Lights are in the attic.
 | `assignee` | no       | A person's name                                            | unassigned           |
 | `project`  | no       | A project ID from pmb-project, e.g. `PROJ0001`             | no project           |
 
-### Rules for reading
-- The header ends at the **first empty line**. Everything after it is the body.
-- Each header line is `key: value`. The key is everything before the first `:`. One space after the colon is removed; the rest is the value, so values may contain colons.
-- A missing field takes the default in the table above.
-- Ignore header lines you don't know.
+Task files follow the [record format](#the-record-format), plus:
 
-### Rules for writing
-- Write the fields in the order above: `name`, `status`, `priority`, `created`, `deadline`, then `parent`, `assignee`, `project` if set.
+- Write the fields in the order above: `name`, `status`, `priority`, `created`, `deadline`, then `parent`, `assignee`, `project` if set, then unknown lines.
 - `deadline:` is always written, with an empty value when there is no deadline. `parent`, `assignee` and `project` are only written when they have a value.
-- **Keep header lines you don't know**, after the known ones, exactly as they were. This is how tools add their own fields without breaking each other.
-- Values are a single line. Replace newlines and carriage returns with spaces.
-- Write to a temporary file in the same folder and `mv` it into place, so no reader ever sees half a file.
 - When you change a field, add an event to the [event log](#the-event-log).
 
 ### Subtasks
 A subtask is a task with a `parent:` line. Subtasks are one level deep: a parent never has a `parent:` line itself. When reading, treat a task whose parent is missing, or is itself a subtask, as a top-level task.
 
-### Older formats
-The first version stored tasks as `TASK00001 - name.txt` with only a body. pmb-task converts these on startup: the name comes from the file name, the creation time from the file's modification time, and the state and priority are set to `Open` and `Medium`.
+### Older formats and locations
+- The first version stored tasks as `TASK00001 - name.txt` with only a body. pmb-task converts these on startup: the name comes from the file name, the creation time from the file's modification time, and the state and priority are set to `Open` and `Medium`.
+- Tasks used to live in `~/.pmb-task`, and before that in `~/.taskman`. pmb-task moves them to `~/.pmb/task` on its first start.
 
 ## The event log
 `.history` records every change to every task. It is **append-only**: lines are added, never changed or removed.
@@ -107,7 +162,7 @@ TIMESTAMP            TASK_ID    EVENT     OLD   NEW
 Find every change to one task:
 
 ```bash
-awk -F'\t' '$2 == "TASK00001"' ~/.pmb-task/.history
+awk -F'\t' '$2 == "TASK00001"' ~/.pmb/task/.history
 ```
 
 ## IDs and the counter
@@ -128,4 +183,4 @@ The easiest way to follow these rules is to use the [storage library](../develop
 > **Known limit.** Only the counter is locked. Two processes changing *the same task file* at the same moment can lose one of the changes.
 
 ## The users file
-`users` lists known people, one name per line, in the order they were added. Blank lines and duplicates are ignored when reading. The current user is never written to it. This file is expected to move to [pmb-user](../products/pmb-user.md).
+`~/.pmb/task/users` lists known people, one name per line, in the order they were added. Blank lines and duplicates are ignored when reading. The current user is never written to it. This file is expected to move to [pmb-user](../products/pmb-user.md).

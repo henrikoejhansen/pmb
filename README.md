@@ -8,6 +8,7 @@ No dependencies, no database: if you have Bash, it runs.
 
 | Tool                            | What it does                                                         | Status    |
 |---------------------------------|----------------------------------------------------------------------|-----------|
+| [pmb-tui](pmb-tui/)             | The `pmb` command: the full-screen home of every tool                | Groundwork |
 | [pmb-task](pmb-task/)           | Tasks, subtasks, priorities, deadlines, assignees and history        | Available |
 | [pmb-project](pmb-project/)     | Projects for work and daily life, linked to every pmb tool           | Planned   |
 | [pmb-calendar](pmb-calendar/)   | An overview of your active projects and tasks over time              | Planned   |
@@ -17,10 +18,12 @@ No dependencies, no database: if you have Bash, it runs.
 ## Quick start
 
 ```bash
-pmb-task/pmb-task.sh
+ln -s "$PWD/pmb" ~/.local/bin/pmb    # once, from this folder
+pmb                                  # the full-screen home
+pmb task                             # or straight into a tool
 ```
 
-Your tasks are saved in `~/.pmb-task`. For installing, a walkthrough and everything else, see the documentation.
+All data is kept in `~/.pmb`. For a walkthrough and everything else, see the documentation.
 
 ## Documentation
 
@@ -38,6 +41,7 @@ All documentation lives in **[pmb-docs](pmb-docs/README.md)**:
 ```bash
 pmb-task/tests/events.sh
 pmb-task/tests/regression.sh
+pmb-tui/tests/tui.sh
 ```
 
 See [Testing](pmb-docs/developer/testing.md).

@@ -1,7 +1,5 @@
----
 title: pmb-project
 attached: pmb-project
----
 
 # pmb-project
 
@@ -18,9 +16,9 @@ attached: pmb-project
 ## What is already decided
 These parts were settled while building pmb-task:
 
-- **Its own folder and its own records.** pmb-project lives in `pmb-project/` and owns its project files, stored in their own folder, with their own ID counter.
+- **Its own folder and its own records.** pmb-project lives in `pmb-project/`, stores its records in `~/.pmb/project`, and owns its project files, stored in their own folder, with their own ID counter.
 - **Project IDs** look like `PROJ0001`.
-- **Project records** have at least `name`, `status` and `created` in the header, and a free-form body, the same shape as a task file.
+- **Project records** use the shared Plan my Bash record format, with at least `name`, `status` and `created` in the header and a free-form body.
 - **Linking a task to a project** is done by writing a `project: PROJ0001` line in the task's header. pmb-project can do this through pmb-task's [storage library](../developer/storage-api.md) or by following the [data format](../reference/data-format.md) directly.
 - **Subtasks follow their parent.** A subtask takes its parent's project when it is created.
 - **Unknown fields are safe.** pmb-task keeps header lines it doesn't know, so pmb-project can add fields to task files without breaking pmb-task.
@@ -35,6 +33,5 @@ Planned in pmb-task once pmb-project's record format is defined:
 - The task report grouped by project.
 
 ## Open questions
-- Where project records are stored (for example `~/.pmb-project`).
 - Whether a project can have sub-projects.
 - How projects are linked to calendar entries and docs.

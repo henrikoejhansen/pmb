@@ -1,7 +1,5 @@
----
 title: pmb-docs
 attached: pmb-docs
----
 
 # pmb-docs
 
@@ -11,25 +9,26 @@ attached: pmb-docs
 
 ## What it will do
 - Attach documents to a product (`pmb-task`), to the whole family, or to a single record: a task (`TASK00003`), a project (`PROJ0001`), a user
-- Show the docs attached to a record from inside the other tools
+- Show the docs attached to a record from inside the other tools, and from the [pmb-tui](pmb-tui.md) home screen
 - List, open and search docs from the terminal
 
 ## How docs work today
-Every page in this folder starts with a header:
+A doc is a record in the [shared Plan my Bash format](../reference/data-format.md#the-record-format): a header of `key: value` lines, a blank line, and a body, which for docs is Markdown.
 
 ```
----
 title: pmb-task user guide
 attached: pmb-task
----
+
+# pmb-task
+...
 ```
 
 | Field      | Meaning                                                                       |
 |------------|-------------------------------------------------------------------------------|
-| `title`    | The page's name                                                               |
-| `attached` | What the page belongs to: a product name, `plan-my-bash` for the whole family, or a record ID |
+| `title`    | The doc's name                                                                |
+| `attached` | What the doc belongs to: a product name, `plan-my-bash` for the whole family, or a record ID |
 
-The body is ordinary Markdown, so it reads well in a terminal, in an editor and on any Git host.
+Because it is the same format as every other record, any pmb tool can read a doc's header with the same code it uses for tasks. On a Git host the header lines show as a short paragraph above the page.
 
 ## Proposed: attaching to several things
 A doc that belongs to more than one record lists them all, separated by commas:
@@ -41,11 +40,13 @@ attached: TASK00001, TASK00004, PROJ0001
 Because the link lives in the doc, nothing has to change in a task or project file to attach a doc to it. Finding a record's docs is a search:
 
 ```bash
-grep -l '^attached:.*TASK00001' ~/.pmb-docs/*.md
+grep -l '^attached:.*TASK00001' ~/.pmb/docs/*.md
 ```
 
+## Decided
+- **Header format:** the shared Plan my Bash record format, the same as tasks.
+- **Where your docs live:** `~/.pmb/docs`, like every tool's data. Product docs like these ship with the code in `pmb-docs/`.
+
 ## Open questions
-- **Where docs live.** A folder such as `~/.pmb-docs` for your own docs, next to product docs like these, which ship with the code.
-- **Doc IDs.** Whether docs get IDs like `DOC0001`, following the other tools, or are named by file.
+- **Doc IDs.** Whether docs get IDs like `DOC00001`, following the other tools, or are named by file.
 - **Which side holds the link.** In the doc (above), or also in the record, as a `docs:` header line. pmb-task already keeps header lines it doesn't know, so either works without breaking it.
-- **The header format.** The `---` block above renders well on Git hosts. The other pmb tools use plain `key: value` lines ending at a blank line. One shared format for all records would be simpler for tools to read.

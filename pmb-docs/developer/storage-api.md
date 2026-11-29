@@ -1,7 +1,5 @@
----
 title: Storage library API
 attached: pmb-task
----
 
 # Storage library API
 
@@ -35,17 +33,18 @@ update_task "$TASK_DIR/$NEW_TASK_ID.txt" status "In progress"
 ## Setup
 
 ### `storage_init`
-Sets the paths, creates the folder and counter if needed, moves an old `~/.taskman` folder, and migrates old-format task files. Prints nothing.
+Sets the paths, creates the folder and counter if needed, moves tasks from an older folder (`~/.pmb-task`, then `~/.taskman`) to `$PMB_HOME/task`, and migrates old-format task files. Prints nothing.
 
 | Sets              | Meaning                                                                 |
 |-------------------|-------------------------------------------------------------------------|
-| `TASK_DIR`        | The data folder                                                         |
+| `PMB_HOME`        | The Plan my Bash data folder (`PMB_HOME`, default `~/.pmb`)             |
+| `TASK_DIR`        | The task folder: `PMB_TASK_DIR`, else `TASKMAN_DIR`, else `$PMB_HOME/task` |
 | `COUNTER_FILE`    | `$TASK_DIR/.counter`                                                    |
 | `HISTORY_FILE`    | `$TASK_DIR/.history`                                                    |
 | `USERS_FILE`      | `$TASK_DIR/users`                                                       |
 | `MIGRATED_COUNT`  | How many old-format tasks were converted                                |
-| `DIR_MOVED_FROM`  | The old folder, if `~/.taskman` was just moved; otherwise empty         |
-| `OLD_DIR_LEFT`    | The old folder, if both `~/.taskman` and `~/.pmb-task` exist; otherwise empty |
+| `DIR_MOVED_FROM`  | The older folder that was just moved, if any; otherwise empty           |
+| `OLD_DIR_LEFT`    | An older folder that still exists but was not moved (the first found); otherwise empty |
 
 Returns 1 if the folder can't be created.
 

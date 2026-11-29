@@ -1,43 +1,60 @@
----
 title: Getting started
 attached: plan-my-bash
----
 
 # Getting started
 
-This guide gets pmb-task running and walks you through your first task in about five minutes. pmb-task is the first Plan my Bash tool; the others will follow the same pattern.
+This guide gets Plan my Bash running and walks you through your first task in about five minutes.
 
 ## Requirements
 - **Bash.** Developed and tested with Bash 5.
-- **Standard Unix tools:** `awk`, `sed`, `grep`, `date`, `mv`, `mkdir`. Every Linux distribution and macOS has them.
-- **Optional:** `tput`, so the list fits your terminal width (without it the list assumes 80 columns), and `flock`, for locking (without it a portable fallback is used).
-- **A UTF-8 terminal**, so names with characters such as å, æ and ø line up in the table.
+- **Standard Unix tools:** `awk`, `sed`, `grep`, `date`, `mv`, `mkdir`, `stty`. Every Linux distribution and macOS has them.
+- **Optional:** `tput`, so lists fit your terminal width, and `flock`, for locking (without it a portable fallback is used).
+- **A UTF-8 terminal**, so names with characters such as å, æ and ø line up.
 
 ## Install
-There is no installer yet (it is on the [roadmap](roadmap.md)). Put the Plan my Bash folder (`pmb`, which holds every tool) wherever you keep your tools, for example `~/Projects/bash/pmb`, and make the script executable:
+There is no installer yet (it is on the [roadmap](roadmap.md)). Put the Plan my Bash folder (`pmb`, which holds every tool) wherever you keep your tools, for example `~/Projects/bash/pmb`, and link the `pmb` command into a folder on your `PATH`:
 
 ```bash
-chmod +x ~/Projects/bash/pmb/pmb-task/pmb-task.sh
+ln -s ~/Projects/bash/pmb/pmb ~/.local/bin/pmb
 ```
 
-To start it from anywhere, link it into a folder on your `PATH`:
+Keep the `pmb` folder together: the command finds the tools next to the real file, wherever the link points.
 
+## Start Plan my Bash
 ```bash
-ln -s ~/Projects/bash/pmb/pmb-task/pmb-task.sh ~/.local/bin/pmb-task
+pmb
 ```
 
-or add an alias to your `~/.bashrc`:
+The home screen fills the terminal and lists the products:
 
-```bash
-alias pmb-task='~/Projects/bash/pmb/pmb-task/pmb-task.sh'
+```
++------------------------------------------------------------------------------+
+| Plan my Bash                                                      2026-11-29 |
++------------------------------------------------------------------------------+
+|                                                                              |
+| > 1  Task      Tasks, subtasks, priorities, deadlines, assigne...  available |
+|   2  Project   Projects for work and daily life, linked to eve...  planned   |
+|   3  Calendar  An overview of your active projects and tasks o...  planned   |
+|   4  User      Manage everyone who uses Plan my Bash               planned   |
+|   5  Docs      Documentation attached to any pmb record or pro...  planned   |
+|                                                                              |
++------------------------------------------------------------------------------+
+| Task (pmb-task)                                                              |
+| Break your work into tasks and subtasks. Give them a priority, a deadline    |
+| and someone to do them, filter and sort the list, and see every change in    |
+| each task's history.                                                         |
+|                                                                              |
++------------------------------------------------------------------------------+
+| j/k move  Enter open  ? help  q quit                                         |
++------------------------------------------------------------------------------+
 ```
 
-Keep the `pmb-task` folder together: the script loads its library from `lib/` next to the real file, wherever the link points.
+Task is selected. Press **Enter** to open it. (`pmb task` opens it directly, without the home screen.)
 
-## First start
-```bash
-pmb-task
-```
+Your data is saved in `~/.pmb`. The folder is created on the first start. If you used pmb-task before, as `~/.pmb-task` or under its old name taskman (`~/.taskman`), your tasks are moved to `~/.pmb/task` automatically.
+
+## Your first task
+pmb-task opens with its menu:
 
 ```
 |======================|
@@ -50,9 +67,6 @@ pmb-task
 Choose an option [1-3]:
 ```
 
-Your tasks are saved in `~/.pmb-task`. The folder is created on the first start. If you used pmb-task under its old name, taskman, your `~/.taskman` folder is moved there automatically.
-
-## Your first task
 Choose **1** and answer the questions. Press Enter to accept the default shown in brackets.
 
 ```
@@ -110,12 +124,14 @@ All subtasks of TASK00001 - Decorate the Christmas tree are finished. Complete T
 
 Answer `y`. Open the task again and press `h` to see its history: when it was created and every change since.
 
+Choose **3. Exit** in pmb-task's menu to go back to the home screen, and press `q` to leave Plan my Bash.
+
 ## Look at the files
 Everything you just did is plain text:
 
 ```bash
-ls ~/.pmb-task
-cat ~/.pmb-task/TASK00001.txt
+ls ~/.pmb/task
+cat ~/.pmb/task/TASK00001.txt
 ```
 
 ```
@@ -129,6 +145,9 @@ assignee: henrik
 The whole family helps.
 ```
 
+Every Plan my Bash file has this shape: a header of `key: value` lines, a blank line, and a free-form body.
+
 ## Next steps
+- The home screen and the `pmb` command: [pmb-tui](products/pmb-tui.md)
 - Everything pmb-task can do: [pmb-task user guide](products/pmb-task.md)
 - Settings such as a different data folder or no colors: [Configuration](reference/configuration.md)

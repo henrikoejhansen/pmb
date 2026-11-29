@@ -1,16 +1,14 @@
----
 title: Testing
 attached: pmb-task
----
 
 # Testing
 
-pmb-task has two test suites, both in plain Bash. Neither touches your real `~/.pmb-task`: every test uses its own temporary folder.
+Every test suite is plain Bash, and none touches your real `~/.pmb`: every test uses its own temporary folder.
 
 ```bash
-cd pmb-task
-tests/events.sh        # library and behaviour tests
-tests/regression.sh    # scripted sessions compared with recorded output
+pmb-task/tests/events.sh        # pmb-task: library and behaviour tests
+pmb-task/tests/regression.sh    # pmb-task: scripted sessions compared with recorded output
+pmb-tui/tests/tui.sh            # pmb-tui and the pmb command
 ```
 
 Both exit with a non-zero status when a test fails, so they can run in CI.
@@ -35,7 +33,7 @@ Checks the event log, the storage library and specific behaviours, by calling th
 | 7       | Optional header fields; v1 files unchanged; unknown header lines kept      |
 | 8       | Subtasks and the completion rule                                           |
 | 9       | Users, assignees, sorting by assignee and created                          |
-| 9b      | The rename from taskman                                                    |
+| 9b      | Moving older task folders to `~/.pmb/task`; `PMB_HOME`; the old variable names |
 | 10      | Counter locking: 30 parallel creates with both lock types, stale and held locks, damaged counters |
 | 11      | Launching from another folder or through symlinks; Ctrl-D exits cleanly    |
 
@@ -97,6 +95,25 @@ Read the diff and check that it contains only the changes you intended before co
 
 ### The color test
 `color-pty` needs the `script` command (from util-linux) and is skipped without it. Its expected output has not been recorded yet; see the [roadmap](../roadmap.md).
+
+## pmb-tui/tests/tui.sh
+| Section | Covers                                                                     |
+|---------|----------------------------------------------------------------------------|
+| 1       | Reading records: values with colons, empty values, the body               |
+| 2       | Finding products: order, defaults, available or not, by short or full name |
+| 3       | Drawing: every frame is exactly the requested size, at narrow, normal, wide and too-small sizes |
+| 4       | The `pmb` command: `--list`, `--help`, errors, starting a product, symlinks, `PMB_HOME` |
+| 5       | The full screen in a pseudo-terminal: moving, help, opening a product and coming back, terminal restore |
+
+Section 5 runs `pmb` in a real pseudo-terminal through `tests/pty_drive.py`, typing keys into it. It needs `python3` and is skipped without it. The rest is plain Bash.
+
+To test drawing, source the libraries and call `render_home` with a size; no terminal is needed:
+
+```bash
+for l in records products screen; do source pmb-tui/lib/$l.sh; done
+discover_products .
+render_home 80 24 0 "A message"
+```
 
 ## Conventions
 - Tests run with `PMB_TASK_USER=tester`, `LANG=C.UTF-8` and `TERM=xterm`, so the output is the same on every machine.

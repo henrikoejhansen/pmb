@@ -1,13 +1,11 @@
----
 title: pmb-task user guide
 attached: pmb-task
----
 
 # pmb-task
 
-**Plan my Bash - Task** is an interactive task manager for the terminal. It handles tasks and subtasks, priorities, deadlines, assignees and a full change history, and stores everything as plain text in `~/.pmb-task`.
+**Plan my Bash - Task** is an interactive task manager for the terminal. It handles tasks and subtasks, priorities, deadlines, assignees and a full change history, and stores everything as plain text in `~/.pmb/task`.
 
-New to pmb-task? Start with [Getting started](../getting-started.md).
+Open it from the `pmb` home screen, or directly with `pmb task` (or `pmb-task.sh`). New to pmb-task? Start with [Getting started](../getting-started.md).
 
 ## The main menu
 
@@ -15,7 +13,7 @@ New to pmb-task? Start with [Getting started](../getting-started.md).
 |------------|------------------------------------------------|
 | 1. Create  | Create a new task                              |
 | 2. List    | Show your tasks; open one from here            |
-| 3. Exit    | Quit. Ctrl-D quits from anywhere as well.      |
+| 3. Exit    | Quit, back to the `pmb` home screen if you came from there. Ctrl-D quits from anywhere as well. |
 
 ## Tasks
 A task has:
@@ -166,7 +164,7 @@ Every task can be assigned to one person, or to nobody.
 
 - **New tasks are assigned to you** by default. "You" is your login name, or the name in `PMB_TASK_USER` (see [Configuration](../reference/configuration.md)).
 - **The assignee picker** lists you first, then the people you have assigned tasks to before, then *Unassigned* and *Someone new*.
-- **Someone new** asks for a name and remembers it for next time, in `~/.pmb-task/users`.
+- **Someone new** asks for a name and remembers it for next time, in `~/.pmb/task/users`.
 - **Press `u`** on an open task to reassign or unassign it. Reassigning a parent leaves its subtasks as they are.
 - Assignees are plain names, not system accounts. A name can contain spaces.
 
@@ -200,11 +198,11 @@ Every change to state, priority, deadline, assignee, parent or project is record
 ## Colors
 Colors follow the Plan my Bash [color design manual](../reference/colors.md): red is urgent, yellow important, green done, grey inactive, blue information and purple descriptions. They only appear in a terminal. Set `NO_COLOR` to turn them off.
 
-## Coming from taskman
-pmb-task used to be called taskman.
+## Coming from an older version
+Tasks used to live in `~/.pmb-task`, and before pmb-task was renamed from taskman, in `~/.taskman`.
 
-- On the first start, an existing `~/.taskman` folder is moved to `~/.pmb-task`, and pmb-task tells you.
-- If both folders exist, `~/.pmb-task` is used and pmb-task mentions that the old folder is still there.
+- On the first start, tasks in an older folder are moved to `~/.pmb/task`, and pmb-task tells you. If both older folders exist, `~/.pmb-task` (the newer one) is moved.
+- An older folder that is not moved, because `~/.pmb/task` already exists, is left alone, and pmb-task mentions it on every start until you remove it.
 - `TASKMAN_DIR` and `TASKMAN_USER` still work. When both old and new names are set, the new ones win.
 - Task files from the very first format (`TASK00001 - name.txt`) are converted automatically on startup.
 
@@ -221,8 +219,9 @@ See the [roadmap](../roadmap.md) for what is coming.
 | Problem                                         | Fix                                                                    |
 |-------------------------------------------------|------------------------------------------------------------------------|
 | `Cannot load .../lib/storage.sh`                | `lib/` is missing next to `pmb-task.sh`. The script was copied on its own instead of linked; keep the folder together and link to it. |
-| `Cannot use the task directory.`                | pmb-task could not create its folder. Check the permissions of `~/.pmb-task` or `PMB_TASK_DIR`. |
+| `Note: ... still exists but is not used.`       | Tasks from an older folder were not moved, because `~/.pmb/task` already has tasks. Move over any you want to keep, then remove the old folder. |
+| `Cannot use the task directory.`                | pmb-task could not create its folder. Check the permissions of `~/.pmb/task` or `PMB_TASK_DIR`. |
 | Table columns don't line up with å, æ, ø        | Use a UTF-8 locale, e.g. `export LANG=en_US.UTF-8`.                    |
 | Strange characters like `[31m` in the output    | Your terminal doesn't support colors. Set `NO_COLOR=1`.                |
-| `Warning: could not write to the event log`     | The change was saved, but not recorded in the history. Check that `~/.pmb-task/.history` is writable. |
+| `Warning: could not write to the event log`     | The change was saved, but not recorded in the history. Check that `~/.pmb/task/.history` is writable. |
 | A task is missing from the list                 | It may be Archived or hidden by the filter. Press `f` and choose "All states", or type its ID. |

@@ -1,7 +1,5 @@
----
 title: pmb-calendar
 attached: pmb-calendar
----
 
 # pmb-calendar
 
@@ -12,6 +10,7 @@ attached: pmb-calendar
 ## What it will do
 - Show tasks by their deadline, and projects by their dates, on a day, week or month view
 - Highlight overdue and upcoming work, using the same rules and colors as pmb-task
+- Open from the `pmb` home screen like every other product
 - Show only what is active: `Open` and `In progress` tasks, and active projects
 
 ## How it fits in

@@ -4,20 +4,20 @@
 pmb-task is part of Plan my Bash. Projects get their own tool, [pmb-project](#plan-my-bash), which works on the same task files.
 
 ## How to
-Launch with `./pmb-task.sh`.
+Launch with `pmb task`, from the `pmb` home screen, or with `./pmb-task.sh`.
 
 Select one of 3 options:
 1. Create Task
 2. List Tasks
 3. Exit
 
-Tasks are stored as plain text files in `~/.pmb-task`.
-Set `PMB_TASK_DIR` to use a different directory.
+Tasks are stored as plain text files in `~/.pmb/task`, inside the Plan my Bash data folder.
+Set `PMB_HOME` to move the whole Plan my Bash data folder, or `PMB_TASK_DIR` to use a different directory for tasks only.
 Set `NO_COLOR` to turn colors off.
 Set `PMB_TASK_USER` to choose the name used for "you" (default: your login name, `$USER`).
 
-### Coming from taskman
-pmb-task used to be called taskman. On the first start, an existing `~/.taskman` is moved to `~/.pmb-task` (the app says so). If both folders exist, `~/.pmb-task` is used and the app mentions that the old one is left. The old variables `TASKMAN_DIR` and `TASKMAN_USER` still work; the new names win when both are set.
+### Coming from an older version
+Tasks used to live in `~/.pmb-task`, and before that, when pmb-task was called taskman, in `~/.taskman`. On the first start, tasks from an older folder are moved to `~/.pmb/task` (the app says so). An older folder that is not moved, because `~/.pmb/task` already exists, is mentioned on every start. The old variables `TASKMAN_DIR` and `TASKMAN_USER` still work; the new names win when both are set.
 
 
 ### Create Task
@@ -63,14 +63,14 @@ Exits (Ctrl-D also exits)
 
 
 ## Storage
-One file per task in `~/.pmb-task`, named by ID:
+One file per task in `~/.pmb/task`, named by ID:
 
 ```
-~/.pmb-task/.counter
-~/.pmb-task/.history
-~/.pmb-task/users
-~/.pmb-task/TASK00001.txt
-~/.pmb-task/TASK00002.txt
+~/.pmb/task/.counter
+~/.pmb/task/.history
+~/.pmb/task/users
+~/.pmb/task/TASK00001.txt
+~/.pmb/task/TASK00002.txt
 ```
 
 Each file has a small header, a blank line, and a free-form body:
@@ -87,7 +87,7 @@ The whole living room must be tidied so we can decorate.
 
 - `.history` is an append-only event log, one tab-separated line per event: `timestamp, task ID, event, old value, new value`. Events are `created`, `status`, `priority` and `deadline`, plus `parent` for subtasks, and `assignee` and `project` once those are used. Changes that don't change anything are not logged, and tasks that pre-date the log show "No history recorded".
 - Three optional header lines: `parent:` (subtasks), `assignee:` (who the task is for) and `project:` (a project ID such as `PROJ0001`, set by pmb-project). They are only written when set; a missing line means "none". Header lines the app doesn't know are kept when a task is saved.
-- IDs come from a counter in `~/.pmb-task/.counter`. They only go up, so an ID is never reused. The counter is locked while it is updated, so tasks created at the same moment (for example from two terminals) always get different IDs.
+- IDs come from a counter in `~/.pmb/task/.counter`. They only go up, so an ID is never reused. The counter is locked while it is updated, so tasks created at the same moment (for example from two terminals) always get different IDs.
 - Task names live in the header, so they can contain any characters.
 - The format is plain text, so it works with `grep`, `cat` and any editor.
 - Tasks from the earlier format (`TASK00001 - name.txt`) are migrated automatically on startup.
@@ -114,7 +114,8 @@ Colors only appear in a terminal, and never when `NO_COLOR` is set.
 | `tests/regression.sh` | Scripted sessions compared with saved output | v1.5, done |
 | `tests/events.sh` | Event log and library tests                      | v1.5, done         |
 | `git.sh`      | Git-backed storage (commit on every change)          | v2, planned        |
-| `tui.sh`      | Full-screen terminal client                          | v3, planned        |
+| `tui.sh`      | Full-screen task screens for pmb-tui                 | v3, planned        |
+| `product.txt` | How pmb-tui shows pmb-task                           | done               |
 
 See `roadmap.md` for the plan.
 

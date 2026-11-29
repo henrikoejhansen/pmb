@@ -1,12 +1,12 @@
 # pmb-task roadmap
-pmb-task (Plan my Bash - Task) was called taskman until v1.5. The script is now `pmb-task.sh`, tasks live in `~/.pmb-task` (an existing `~/.taskman` is moved there on first start), and the variables are `PMB_TASK_DIR` and `PMB_TASK_USER` (the old `TASKMAN_*` names still work). Projects are a separate tool, pmb-project; see section 5 of v1.5.
+pmb-task (Plan my Bash - Task) was called taskman until v1.5. The script is now `pmb-task.sh`, tasks live in `~/.pmb/task`, inside the shared Plan my Bash data folder (tasks in `~/.pmb-task` or `~/.taskman` are moved there on first start), and the variables are `PMB_TASK_DIR` and `PMB_TASK_USER` (the old `TASKMAN_*` names still work). Projects are a separate tool, pmb-project; see section 5 of v1.5.
 
 ## v1: Local and plain text (complete)
-Fully local, saved as plain text in `~/.pmb-task`.
+Fully local, saved as plain text in `~/.pmb/task`.
 
 - [x] Interactive menu: Create, List, Exit (a task is opened from the list)
 - [x] One file per task with a metadata header and a free-form body (`TASK00001.txt`)
-- [x] Collision-safe IDs: a persistent counter in `~/.pmb-task/.counter`, so IDs are never reused, even after a task is deleted
+- [x] Collision-safe IDs: a persistent counter in `~/.pmb/task/.counter`, so IDs are never reused, even after a task is deleted
 - [x] Input handling: names are trimmed, empty names are rejected, and Danish characters (å, æ, ø) align correctly in the table
 - [x] **State on tasks**: `Open`, `In progress`, `Complete`, `Cancelled`, `Archived`
   - [x] New tasks start as `Open`
@@ -25,7 +25,7 @@ Fully local, saved as plain text in `~/.pmb-task`.
 - [x] Priority (Low, Medium, High): chosen at creation, changeable later
 - [x] Sort the list by ID, priority, state or deadline
 - [x] Filter the list by state and by priority
-- [x] `PMB_TASK_DIR` environment variable to override `~/.pmb-task`
+- [x] `PMB_TASK_DIR` environment variable to override `~/.pmb/task`
 - [x] Ctrl-D (end of input) exits cleanly instead of looping
 
 ### Behavior notes
@@ -57,7 +57,7 @@ The daemon and the report both need the same storage code as the menu, and the a
   - [x] Only written when set, so v1 files are rewritten byte for byte as before
   - [x] Read, changed, cleared and logged through the library (`load_task`, `update_task`, `add_task`, `load_rows`); not shown in the menu yet, that comes with sections 1, 2 and 5
   - [x] Header lines with an unknown key are kept when a task is rewritten, so a later version or the project tool can add fields safely
-- [x] Append-only event log `~/.pmb-task/.history`: timestamp, task ID, event, old value, new value. Written on create and on every change. The report view depends on it.
+- [x] Append-only event log `~/.pmb/task/.history`: timestamp, task ID, event, old value, new value. Written on create and on every change. The report view depends on it.
   - [x] `[h] History` in the open-task screen shows a task's timeline
   - [x] Changes that don't change anything are not logged; migrated tasks get no invented history
 - [x] Locking around the ID counter: `flock` where available, with a `mkdir`-based lock as fallback (macOS has no `flock`)
@@ -100,7 +100,7 @@ A task with subtasks can only be completed when every subtask is `Complete` or `
 ### 2. Assign tasks to users (done)
 - [x] `assignee:` header field (a name, not an OS account)
 - [x] New tasks default to the current user (`$USER`, overridable with `PMB_TASK_USER`), and can be left unassigned
-- [x] Known users in `~/.pmb-task/users` (one per line): pick from the list or add a new one
+- [x] Known users in `~/.pmb/task/users` (one per line): pick from the list or add a new one
 - [x] Assign and reassign when a task is open
 - [x] Assignee column in the list (hidden on narrow terminals, like Created)
 - [x] Filter by assignee, "mine" and "unassigned"
@@ -120,13 +120,13 @@ A task with subtasks can only be completed when every subtask is `Complete` or `
 Tasks with deadlines generate notifications.
 
 - [ ] `pmb-taskd.sh`, sourcing the storage library
-- [ ] One-shot mode (`pmb-taskd.sh --once`) for cron or a systemd timer, and a loop mode (`start`, `stop`, `status`, with a PID file in `~/.pmb-task`)
+- [ ] One-shot mode (`pmb-taskd.sh --once`) for cron or a systemd timer, and a loop mode (`start`, `stop`, `status`, with a PID file in `~/.pmb/task`)
 - [ ] Rules: notify when a deadline is 3 days away, when it is due today, and when it is overdue
 - [ ] Only active tasks (`Open`, `In progress`) and only tasks assigned to the current user or unassigned
-- [ ] Each notification is sent once per level per task, tracked in `~/.pmb-task/.notified`; the record resets when the deadline changes
-- [ ] Delivery: `notify-send` on Linux, `osascript` on macOS, with `~/.pmb-task/notifications.log` as the fallback
+- [ ] Each notification is sent once per level per task, tracked in `~/.pmb/task/.notified`; the record resets when the deadline changes
+- [ ] Delivery: `notify-send` on Linux, `osascript` on macOS, with `~/.pmb/task/notifications.log` as the fallback
 - [ ] A one-line summary when the app starts, e.g. "2 overdue, 1 due today", using the same rules
-- [ ] Settings in `~/.pmb-task/config`: check interval and lead time in days
+- [ ] Settings in `~/.pmb/task/config`: check interval and lead time in days
 
 ### 4. Report view
 A historical overview of all tasks. Unlike the normal list, it includes `Complete` and `Archived` tasks.
@@ -178,7 +178,7 @@ Moved to pmb-project:
 Your tasks become a repository, with history and optional sync.
 
 - [ ] `git.sh`, sourced by `pmb-task.sh`
-- [ ] `git init` on first run if `~/.pmb-task` is not a repository
+- [ ] `git init` on first run if `~/.pmb` (all Plan my Bash data) is not a repository
 - [ ] Meaningful commit messages ("Create TASK00003", "Complete TASK00001")
 - [ ] History view for a task (`git log` on its file)
 - [ ] Undo the last change
@@ -189,7 +189,7 @@ Your tasks become a repository, with history and optional sync.
 The v1.5 event log keeps feeding the report view. Git history complements it with file-level history and undo.
 
 ## v3: Full-screen client
-A real TUI on top of the same backend. No dependencies, only `tput` and ANSI escapes.
+Moved to pmb-tui, the Plan my Bash full screen started by `pmb`: these become pmb-task's screens inside it. A real TUI on top of the same backend. No dependencies, only `tput` and ANSI escapes.
 
 - [ ] `tui.sh`: alternate screen, task list, detail pane, status bar
 - [ ] Navigation with `j` / `k`
