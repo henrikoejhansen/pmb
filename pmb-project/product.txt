@@ -1,0 +1,9 @@
+name: pmb-project
+title: Project
+summary: Projects for work and daily life, linked to every pmb tool
+status: planned
+entry:
+order: 2
+
+Handle all your projects, whether at work or in your daily life. Group
+tasks into projects, with milestones, plans and progress.

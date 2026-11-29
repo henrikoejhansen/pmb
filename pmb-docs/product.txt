@@ -1,0 +1,9 @@
+name: pmb-docs
+title: Docs
+summary: Documentation attached to any pmb record or product
+status: planned
+entry:
+order: 5
+
+Attach any number of documents to a product, a task, a project or a
+person, and read them without leaving Plan my Bash.

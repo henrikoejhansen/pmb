@@ -1,0 +1,10 @@
+name: pmb-task
+title: Task
+summary: Tasks, subtasks, priorities, deadlines, assignees and history
+status: available
+entry: pmb-task.sh
+order: 1
+
+Break your work into tasks and subtasks. Give them a priority, a deadline
+and someone to do them, filter and sort the list, and see every change in
+each task's history.

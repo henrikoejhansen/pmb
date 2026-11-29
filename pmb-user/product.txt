@@ -1,0 +1,9 @@
+name: pmb-user
+title: User
+summary: Manage everyone who uses Plan my Bash
+status: planned
+entry:
+order: 4
+
+One list of people for every tool: who can be assigned tasks and
+projects, and who you are.

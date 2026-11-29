@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+
+# pmb: start Plan my Bash.
+#
+# Link it into a folder on your PATH:
+#   ln -s ~/Projects/bash/pmb/pmb ~/.local/bin/pmb
+#
+# Everything is handled by pmb-tui/pmb-tui.sh; this only finds it, through any
+# symlinks, so the repository can live anywhere.
+
+src=${BASH_SOURCE[0]}
+while [[ -L $src ]]; do
+	dir=$(cd -P "$(dirname "$src")" && pwd)
+	src=$(readlink "$src")
+	[[ $src == /* ]] || src=$dir/$src
+done
+root=$(cd -P "$(dirname "$src")" && pwd)
+
+exec bash "$root/pmb-tui/pmb-tui.sh" "$@"

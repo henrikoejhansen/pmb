@@ -1,0 +1,191 @@
+#!/usr/bin/env bash
+
+# Tests for pmb-tui and the "pmb" command. Nothing here touches your real
+# ~/.pmb: every test that starts a product uses a temporary folder.
+#
+#   pmb-tui/tests/tui.sh
+#
+# The full-screen tests run in a pseudo-terminal through tests/pty_drive.py and
+# are skipped when python3 is missing.
+
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+TUI=$(dirname "$HERE")
+ROOT=$(dirname "$TUI")
+PMB=$ROOT/pmb
+PASS=0
+FAIL=0
+SKIP=0
+
+export LANG=C.UTF-8 TERM=xterm PMB_TASK_USER=tester
+unset NO_COLOR PMB_ROOT
+
+pass() { PASS=$((PASS + 1)); echo "PASS  $1"; }
+fail() {
+	FAIL=$((FAIL + 1))
+	echo "FAIL  $1"
+	[[ -n ${2:-} ]] && printf '%s\n' "$2" | sed 's/^/        /'
+}
+skip() { SKIP=$((SKIP + 1)); echo "SKIP  $1"; }
+assert_eq() {
+	if [[ $2 == "$3" ]]; then pass "$1"; else fail "$1" "expected: $2
+actual:   $3"; fi
+}
+assert_contains() {
+	if [[ $2 == *"$3"* ]]; then pass "$1"; else fail "$1" "missing: $3"; fi
+}
+assert_not_contains() {
+	if [[ $2 != *"$3"* ]]; then pass "$1"; else fail "$1" "should not contain: $3"; fi
+}
+
+# lib CODE [ARG...]: run Bash CODE with the TUI libraries loaded; ARGs are $1, $2, ...
+lib() {
+	bash -c 'tui=$1 code=$2; shift 2; for l in records products screen; do source "$tui/lib/$l.sh"; done; eval "$code"' _ "$TUI" "$@"
+}
+
+# ---------- 1. Records ----------
+
+dir=$(mktemp -d)
+printf 'name: pmb-x\nurl: http://example.org\nnot a header line\nname: second\nempty:\n\nBody line 1\n\nBody line 3\n' > "$dir/r.txt"
+res=$(lib 'read_record "$1"; header_value name; echo; header_value url; echo; header_value empty; echo "[$?]"
+	header_value missing; echo "[$?]"; printf "%s|" "${H_KEYS[@]}"; echo; printf "%s" "$H_BODY"' "$dir/r.txt")
+assert_eq "records: first value wins, colons in values, empty values, missing keys, body kept" "pmb-x
+http://example.org
+[0]
+[1]
+name|url|name|empty|
+Body line 1
+
+Body line 3" "$res"
+res=$(lib 'read_record /nonexistent; echo "rc=$?"')
+assert_eq "records: a missing file returns 1" "rc=1" "$res"
+rm -rf "$dir"
+
+# ---------- 2. Discovering products ----------
+
+res=$(lib 'discover_products "$1"; for i in "${!P_NAME[@]}"; do echo "${P_SHORT[i]} ${P_STATUS[i]} ${P_AVAILABLE[i]}"; done' "$ROOT")
+assert_eq "products: the repository's products, in order, only pmb-task available" "task available 1
+project planned 0
+calendar planned 0
+user planned 0
+docs planned 0" "$res"
+
+root=$(mktemp -d)
+mkdir "$root/pmb-b" "$root/pmb-a" "$root/pmb-gone" "$root/pmb-bare" "$root/pmb-nofile" "$root/other"
+printf 'name: pmb-b\ntitle: Bee\nstatus: available\nentry: run.sh\norder: 1\n\nAbout b.\n' > "$root/pmb-b/product.txt"
+echo 'echo ran-b "$@"' > "$root/pmb-b/run.sh"
+printf 'name: pmb-a\nstatus: available\nentry: run.sh\norder: 1\n' > "$root/pmb-a/product.txt"
+echo 'echo ran-a' > "$root/pmb-a/run.sh"
+printf 'name: pmb-gone\nstatus: available\nentry: missing.sh\norder: 2\n' > "$root/pmb-gone/product.txt"
+printf '\n' > "$root/pmb-bare/product.txt"
+printf 'name: other\n' > "$root/other/product.txt"
+res=$(lib 'discover_products "$1"; for i in "${!P_NAME[@]}"; do echo "${P_NAME[i]}|${P_TITLE[i]}|${P_STATUS[i]}|${P_AVAILABLE[i]}"; done' "$root")
+assert_eq "products: sorted by order then name; defaults; a missing entry is not available; only pmb-* folders" "pmb-a|pmb-a|available|1
+pmb-b|Bee|available|1
+pmb-gone|pmb-gone|available|0
+pmb-bare|pmb-bare|planned|0" "$res"
+res=$(lib 'discover_products "$1"; find_product TASK && echo "${P_NAME[FOUND]}"; find_product pmb-task && echo "$FOUND"; find_product nope; echo "rc=$?"' "$ROOT")
+assert_eq "products: found by short or full name, ignoring case" "pmb-task
+0
+rc=1" "$res"
+
+# ---------- 3. Drawing ----------
+
+# check_frame NAME COLS ROWS SEL: the frame is exactly ROWS lines of COLS characters
+check_frame() {
+	local out
+	out=$(lib 'discover_products "$1"; init_colors; render_home "$2" "$3" "$4" "A message"; echo' "$ROOT" "$2" "$3" "$4")
+	assert_eq "$1: ${2}x$3 is $3 lines" "$3" "$(printf '%s\n' "$out" | wc -l | tr -d ' ')"
+	assert_eq "$1: every line is $2 characters wide" "" "$(printf '%s\n' "$out" | awk -v w="$2" 'length($0) != w')"
+	FRAME=$out
+}
+check_frame "draw" 80 24 0
+assert_contains "draw: title" "$FRAME" "| Plan my Bash"
+assert_contains "draw: the selected product is marked" "$FRAME" "| > 1  Task"
+assert_contains "draw: planned products are listed" "$FRAME" "|   2  Project"
+assert_contains "draw: details of the selected product" "$FRAME" "| Task (pmb-task)"
+assert_contains "draw: the message line" "$FRAME" "| A message"
+assert_contains "draw: the keys" "$FRAME" "| j/k move  Enter open  ? help  q quit"
+check_frame "draw narrow" 40 17 4
+assert_contains "draw narrow: selection follows" "$FRAME" "| > 5  Docs"
+check_frame "draw wide" 200 50 1
+check_frame "draw too small" 30 8 0
+assert_contains "draw too small: says so" "$FRAME" "Terminal too small."
+
+out=$(lib 'P_NAME=(); init_colors; render_home 60 20 0 ""; echo')
+assert_contains "draw: no products" "$out" "No products found."
+
+# ---------- 4. The pmb command ----------
+
+out=$("$PMB" --list)
+assert_contains "pmb --list: available product" "$out" "task      available  Tasks, subtasks"
+assert_contains "pmb --list: planned product" "$out" "calendar  planned"
+out=$("$PMB" --help)
+assert_contains "pmb --help" "$out" "Usage: pmb"
+out=$("$PMB" --bogus 2>&1)
+assert_eq "pmb: an unknown option fails" "1" "$?"
+out=$("$PMB" nothing 2>&1)
+assert_contains "pmb: an unknown product is named" "$out" "No product called 'nothing'"
+out=$("$PMB" project 2>&1)
+assert_contains "pmb: a planned product cannot be started" "$out" "pmb-project is planned and not available yet."
+out=$("$PMB" </dev/null 2>&1)
+assert_eq "pmb: without a terminal, the full screen refuses with status 2" "2" "$?"
+assert_contains "pmb: and points to --list" "$out" "pmb --list"
+
+dir=$(mktemp -d)
+out=$(printf '3\n' | PMB_TASK_DIR=$dir "$PMB" task 2>&1)
+assert_contains "pmb task: starts pmb-task directly" "$out" "Goodbye!"
+out=$(PMB_ROOT=$root "$PMB" b x y)
+assert_eq "pmb PRODUCT ARGS: arguments are passed on" "ran-b x y" "$out"
+
+bindir=$(mktemp -d)
+ln -s "$PMB" "$bindir/pmb"
+out=$(cd / && "$bindir/pmb" --list)
+assert_contains "pmb: works through a symlink" "$out" "task      available"
+
+home=$(mktemp -d)
+out=$(env -u PMB_HOME HOME=$home "$PMB" --help)
+assert_contains "pmb: PMB_HOME defaults to ~/.pmb" "$out" "now $home/.pmb)"
+rm -rf "$dir" "$bindir" "$home" "$root"
+
+# ---------- 5. The full screen, in a pseudo-terminal ----------
+
+if ! command -v python3 >/dev/null; then
+	skip "full screen (python3 is not available)"
+else
+	drive() { # drive COLS ROWS KEYS: run pmb in a pseudo-terminal
+		python3 -I "$HERE/pty_drive.py" "$1" "$2" "$3" -- bash "$PMB"
+	}
+	# screen OUT: OUT without escape codes
+	screen() { printf '%s' "$1" | sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g'; }
+
+	dir=$(mktemp -d)
+	out=$(PMB_TASK_DIR=$dir drive 80 24 "q")
+	assert_contains "screen: q quits with status 0" "$out" "EXIT 0"
+	assert_contains "screen: uses the alternate screen" "$out" $'\e[?1049h'
+	assert_contains "screen: restores the normal screen" "$out" $'\e[?1049l'
+	assert_contains "screen: shows the cursor again" "$out" $'\e[?25h'
+
+	out=$(PMB_TASK_DIR=$dir drive 80 24 "j j ENTER ? q")
+	assert_contains "screen: opening a planned product explains why not" "$(screen "$out")" "pmb-calendar is planned and not available yet."
+	assert_contains "screen: ? shows the keys" "$(screen "$out")" "j/k or arrows: move"
+
+	out=$(PMB_TASK_DIR=$dir drive 80 24 "DOWN UP ENTER LINE:3 WAIT q")
+	assert_contains "screen: Enter opens pmb-task" "$(screen "$out")" "Plan My Bash  ==="
+	assert_contains "screen: back on the home screen after the product exits" "$(screen "$out")" "Back from pmb-task."
+	assert_contains "screen: then q still quits cleanly" "$out" "EXIT 0"
+
+	out=$(PMB_TASK_DIR=$dir drive 80 24 "1 LINE:3 WAIT 4 q")
+	assert_contains "screen: a number opens that product" "$(screen "$out")" "Back from pmb-task."
+	assert_contains "screen: a number of a planned product explains why not" "$(screen "$out")" "pmb-user is planned and not available yet."
+
+	out=$(PMB_TASK_DIR=$dir drive 30 8 "q")
+	assert_contains "screen: a tiny terminal gets a message, and q still quits" "$(screen "$out")" "Terminal too small."
+	assert_contains "screen: tiny terminal exit status" "$out" "EXIT 0"
+	rm -rf "$dir"
+fi
+
+# ---------- Result ----------
+
+echo
+echo "$PASS passed, $FAIL failed, $SKIP skipped."
+((FAIL == 0))

@@ -1,0 +1,9 @@
+name: pmb-calendar
+title: Calendar
+summary: An overview of your active projects and tasks over time
+status: planned
+entry:
+order: 3
+
+See your active projects and tasks laid out by date, with overdue and
+upcoming work highlighted.
