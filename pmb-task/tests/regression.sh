@@ -17,7 +17,7 @@ RECORD=0
 [[ ${1:-} == "--record" ]] && RECORD=1
 FAILS=0
 
-export LANG=C.UTF-8 TERM=xterm
+export LANG=C.UTF-8 TERM=xterm TASKMAN_USER=tester
 unset NO_COLOR
 
 # day N: the date N days from today (negative = past); works with GNU and BSD date
@@ -101,6 +101,8 @@ run_plain basic-60 basic 60
 run_plain migrate migrate 100 setup_migrate
 run_plain subtasks-100 subtasks 100
 run_plain subtasks-60 subtasks 60
+run_plain assign-100 assign 100
+run_plain assign-60 assign 60
 run_pty color-pty color
 
 if ((RECORD)); then

@@ -15,6 +15,8 @@ source "$SCRIPT_DIR/lib/storage.sh" || {
 # View settings for the task list
 FILTER_STATUS="default"   # default (hide Archived) | all | one of STATUSES
 FILTER_PRIORITY=""        # empty (any) | one of PRIORITIES
+FILTER_ASSIGNEE="any"     # any | mine | none | name (then FILTER_ASSIGNEE_NAME)
+FILTER_ASSIGNEE_NAME=""
 SORT_KEY="id"             # id | priority | status | deadline
 
 # ---------- Colors ----------
@@ -123,6 +125,7 @@ select_option() {
 		fi
 		if [[ $choice =~ ^[0-9]+$ ]] && ((choice >= 1 && choice <= ${#opts[@]})); then
 			SELECTED="${opts[choice - 1]}"
+			SELECTED_INDEX=$((choice - 1))
 			return 0
 		fi
 		paintln "$C_YELLOW" "Invalid choice."
@@ -186,10 +189,51 @@ name_of() {
 	(load_task "$TASK_DIR/$1.txt" && printf '%s' "$T_NAME")
 }
 
+# pick_assignee DEFAULT: choose a known user, nobody, or a new name. Enter keeps
+# DEFAULT (an empty DEFAULT means Unassigned). Sets PICKED (empty = unassigned).
+# A new name is remembered in the users file. Returns 1 at end of input.
+pick_assignee() {
+	local default="$1" i def_idx=0 name opts
+	load_users
+	opts=("${KNOWN_USERS[@]}" "Unassigned" "Someone new")
+	for i in "${!KNOWN_USERS[@]}"; do
+		[[ ${KNOWN_USERS[i]} == "$default" ]] && def_idx=$((i + 1))
+	done
+	# A default that is not in the list (e.g. an old name) goes in front of it
+	if [[ -n $default ]] && ((def_idx == 0)); then
+		opts=("$default" "${opts[@]}")
+		KNOWN_USERS=("$default" "${KNOWN_USERS[@]}")
+		def_idx=1
+	fi
+	((def_idx > 0)) || def_idx=$((${#KNOWN_USERS[@]} + 1))
+
+	while true; do
+		select_option "Assignee" "$def_idx" "${opts[@]}" || return 1
+		if ((SELECTED_INDEX < ${#KNOWN_USERS[@]})); then
+			PICKED=${KNOWN_USERS[SELECTED_INDEX]}
+			return 0
+		elif ((SELECTED_INDEX == ${#KNOWN_USERS[@]})); then
+			PICKED=""
+			return 0
+		fi
+		read -rp "Name: " name || return 1
+		name=$(trim "$(one_line "${name//$'\t'/ }")")
+		if [[ -z $name ]]; then
+			paintln "$C_YELLOW" "Name cannot be empty."
+			continue
+		fi
+		add_user "$name" || paintln "$C_YELLOW" "Could not save $name to the list of users."
+		PICKED=$name
+		return 0
+	done
+}
+
 # create_task [PARENT_ID]: ask for a new task; with PARENT_ID it becomes a subtask
 create_task() {
 	local parent="${1:-}" parent_deadline="" task_name task_description priority deadline rc
+	local default_assignee assignee
 
+	default_assignee=$(current_user)
 	if [[ -n $parent ]]; then
 		load_task "$TASK_DIR/$parent.txt"
 		if [[ $T_STATUS == "Complete" ]]; then
@@ -197,6 +241,7 @@ create_task() {
 			return
 		fi
 		parent_deadline=$T_DEADLINE
+		default_assignee=$T_ASSIGNEE
 		paintln "$C_BLUE" "New subtask of $parent - $T_NAME"
 	fi
 
@@ -216,8 +261,11 @@ create_task() {
 	deadline=$DEADLINE_INPUT
 	[[ $deadline == "-" ]] && deadline=""
 
+	pick_assignee "$default_assignee" || return
+	assignee=$PICKED
+
 	if [[ -z $parent ]]; then
-		if ! add_task "$task_name" "$task_description" "$priority" "$deadline"; then
+		if ! add_task "$task_name" "$task_description" "$priority" "$deadline" "" "$assignee"; then
 			paintln "$C_RED" "Could not save the task."
 			return
 		fi
@@ -225,7 +273,7 @@ create_task() {
 		return
 	fi
 
-	add_subtask "$parent" "$task_name" "$task_description" "$priority" "$deadline"
+	add_subtask "$parent" "$task_name" "$task_description" "$priority" "$deadline" "$assignee"
 	rc=$?
 	case $rc in
 		0) ;;
@@ -263,6 +311,11 @@ show_task() {
 	field "Priority:" "$T_PRIORITY" "$(priority_color "$T_PRIORITY" "$T_STATUS")"
 	field "Created:" "${T_CREATED:-unknown}"
 	field "Deadline:" "$deadline_text" "$DL_COLOR"
+	if [[ -n $T_ASSIGNEE ]]; then
+		field "Assignee:" "$T_ASSIGNEE"
+	else
+		field "Assignee:" "unassigned" "$C_GREY"
+	fi
 	if [[ -n $parent ]]; then
 		if pname=$(name_of "$parent"); then
 			field "Parent:" "$parent - $pname"
@@ -417,6 +470,22 @@ change_deadline() {
 	esac
 }
 
+# change_assignee FILE: assign, reassign or unassign a task
+change_assignee() {
+	local file="$1"
+	load_task "$file"
+	pick_assignee "$T_ASSIGNEE" || return
+	update_task "$file" assignee "$PICKED" || {
+		paintln "$C_RED" "Could not save the change."
+		return
+	}
+	if [[ -n $PICKED ]]; then
+		paintln "$C_GREEN" "Assigned to $PICKED."
+	else
+		paintln "$C_GREEN" "Unassigned."
+	fi
+}
+
 # deadline_warnings FILE DEADLINE: a subtask due after its parent is only a warning
 deadline_warnings() {
 	local file="$1" deadline="$2" id parent pdl i late=()
@@ -484,7 +553,7 @@ open_task() {
 		load_task "$file"
 		is_sub=0
 		[[ -n $T_PARENT ]] && is_sub=1
-		prompt="[s] State  [p] Priority  [d] Deadline  "
+		prompt="[s] State  [p] Priority  [d] Deadline  [u] Assignee  "
 		((is_sub)) || prompt+="[a] Add subtask  "
 		prompt+="[h] History  [Enter] Back: "
 		read -rp "$(paint "$C_BLUE" "$prompt")" action || return
@@ -494,6 +563,7 @@ open_task() {
 			p | P)     change_priority "$file" ;;
 			d | D)     change_deadline "$file" ;;
 			h | H)     show_history "$id" ;;
+			u | U)     change_assignee "$file" ;;
 			a | A)
 				if ((is_sub)); then
 					paintln "$C_YELLOW" "Subtasks cannot have subtasks."
@@ -508,14 +578,21 @@ open_task() {
 
 # ---------- Task list ----------
 
+# task_visible STATUS PRIORITY ASSIGNEE: does a task match the current filter?
 task_visible() {
-	local status="$1" priority="$2"
+	local status="$1" priority="$2" assignee="$3"
 	case $FILTER_STATUS in
 		default) [[ $status != "Archived" ]] || return 1 ;;
 		all) ;;
 		*) [[ $status == "$FILTER_STATUS" ]] || return 1 ;;
 	esac
-	[[ -z $FILTER_PRIORITY || $priority == "$FILTER_PRIORITY" ]]
+	[[ -z $FILTER_PRIORITY || $priority == "$FILTER_PRIORITY" ]] || return 1
+	case $FILTER_ASSIGNEE in
+		mine) [[ -n $assignee && $assignee == "$ME" ]] ;;
+		none) [[ -z $assignee ]] ;;
+		name) [[ $assignee == "$FILTER_ASSIGNEE_NAME" ]] ;;
+		*) return 0 ;;
+	esac
 }
 
 priority_rank() {
@@ -529,13 +606,29 @@ status_rank() {
 	esac
 }
 
-# sort_line INDEX: "KEY|ID|INDEX" for sorting row INDEX by SORT_KEY, then by ID
+# sort_line INDEX: "KEY|ID|INDEX" for sorting row INDEX by SORT_KEY, then by ID.
+# Sorted with LC_ALL=C sort -f, so assignee names compare without regard to case.
 sort_line() {
-	local i=$1 key
+	local i=$1 key ymd num
 	case $SORT_KEY in
 		priority) key=$(priority_rank "${R_PRIO[i]}") ;;
 		status)   key=$(status_rank "${R_STATUS[i]}") ;;
 		deadline) key=${R_DEADLINE[i]:-9999-99-99} ;;
+		assignee)
+			# A to Z, unassigned last ("|" would break the line format)
+			key=${R_ASSIGNEE[i]//|/ }
+			[[ -n $key ]] || key=$'\xff'
+			;;
+		created)
+			# Newest first: invert the date, and the ID within a day. Unknown dates last.
+			ymd=${R_CREATED[i]//-/}
+			num=${R_ID[i]#TASK}
+			if [[ $ymd =~ ^[0-9]{8}$ && $num =~ ^[0-9]+$ ]]; then
+				key=$(printf '%08d-%06d' $((99999999 - 10#$ymd)) $((999999 - 10#$num)))
+			else
+				key="z"
+			fi
+			;;
 		*)        key=0 ;;
 	esac
 	printf '%s|%s|%s\n' "$key" "${R_ID[i]}" "$i"
@@ -570,7 +663,7 @@ build_view() {
 	done
 	for i in "${!R_ID[@]}"; do
 		match[i]=0
-		task_visible "${R_STATUS[i]}" "${R_PRIO[i]}" && match[i]=1
+		task_visible "${R_STATUS[i]}" "${R_PRIO[i]}" "${R_ASSIGNEE[i]}" && match[i]=1
 	done
 
 	for i in "${!R_ID[@]}"; do
@@ -593,8 +686,8 @@ build_view() {
 		while IFS='|' read -r _ _ n; do
 			VIEW+=("$n")
 			VIEW_KIND+=("sub")
-		done < <(printf '%s\n' "${kid_lines[@]}" | LC_ALL=C sort)
-	done < <(printf '%s\n' "${lines[@]}" | LC_ALL=C sort)
+		done < <(printf '%s\n' "${kid_lines[@]}" | LC_ALL=C sort -f)
+	done < <(printf '%s\n' "${lines[@]}" | LC_ALL=C sort -f)
 }
 
 # view_name ROW: the Name cell text for VIEW row ROW (0-based), cut to WIDTH.
@@ -620,6 +713,12 @@ filter_label() {
 	esac
 	[[ -n $FILTER_PRIORITY ]] && p="$FILTER_PRIORITY priority"
 	printf '%s, %s' "$s" "$p"
+	# The assignee is only named when it narrows the list
+	case $FILTER_ASSIGNEE in
+		mine) printf ', mine' ;;
+		none) printf ', unassigned' ;;
+		name) printf ', assigned to %s' "$FILTER_ASSIGNEE_NAME" ;;
+	esac
 }
 
 print_table() {
@@ -634,13 +733,30 @@ print_table() {
 		return
 	fi
 
-	# Column widths adapt to the terminal. Created is dropped on narrow terminals.
-	local cols num_w id_w=9 status_w=11 prio_w=8 dl_w=10 created_w=10
-	local name_w=4 name_cap show_created=0 fixed
+	# Column widths adapt to the terminal. On narrow terminals Created is dropped
+	# first, then Assignee. Assignee is only shown once any task has one, so the
+	# columns don't change from one filter to the next.
+	local cols num_w id_w=9 status_w=11 prio_w=8 dl_w=10 created_w=10 asg_w=0
+	local name_w=4 name_cap show_created=0 show_asg=0 fixed
 	cols=$(tput cols 2>/dev/null)
 	[[ $cols =~ ^[0-9]+$ ]] || cols=80
 	num_w=${#rows}
 	fixed=$((num_w + id_w + status_w + prio_w + dl_w + 3 * 6 + 1))
+	local any_asg=0
+	for idx in "${!R_ID[@]}"; do
+		[[ -n ${R_ASSIGNEE[idx]} ]] && any_asg=1 && break
+	done
+	for idx in "${VIEW[@]}"; do
+		((${#R_ASSIGNEE[idx]} > asg_w)) && asg_w=${#R_ASSIGNEE[idx]}
+	done
+	if ((any_asg)); then
+		((asg_w < 8)) && asg_w=8
+		((asg_w > 14)) && asg_w=14
+		if ((cols - fixed - asg_w - 3 >= 20)); then
+			show_asg=1
+			fixed=$((fixed + asg_w + 3))
+		fi
+	fi
 	if ((cols - fixed - created_w - 3 >= 20)); then
 		show_created=1
 		fixed=$((fixed + created_w + 3))
@@ -655,12 +771,14 @@ print_table() {
 	((name_w > name_cap)) && name_w=$name_cap
 
 	local widths=("$num_w" "$id_w" "$name_w" "$status_w" "$prio_w" "$dl_w")
+	((show_asg)) && widths+=("$asg_w")
 	((show_created)) && widths+=("$created_w")
 	local line hdr
 	line=$(border "${widths[@]}")
 
 	hdr="| $(cell '#' "$num_w" "$C_BLUE") | $(cell ID "$id_w" "$C_BLUE") | $(cell Name "$name_w" "$C_BLUE")"
 	hdr+=" | $(cell Status "$status_w" "$C_BLUE") | $(cell Priority "$prio_w" "$C_BLUE") | $(cell Deadline "$dl_w" "$C_BLUE")"
+	((show_asg)) && hdr+=" | $(cell Assignee "$asg_w" "$C_BLUE")"
 	((show_created)) && hdr+=" | $(cell Created "$created_w" "$C_BLUE")"
 	hdr+=" |"
 
@@ -695,6 +813,7 @@ print_table() {
 		row+=" | $(cell "$status" "$status_w" "$st_color")"
 		row+=" | $(cell "${R_PRIO[idx]}" "$prio_w" "$pr_color")"
 		row+=" | $(cell "$dl_text" "$dl_w" "${DL_COLOR:-$base}")"
+		((show_asg)) && row+=" | $(cell "$(truncate "${R_ASSIGNEE[idx]:--}" "$asg_w")" "$asg_w" "$base")"
 		((show_created)) && row+=" | $(cell "${R_CREATED[idx]}" "$created_w" "$base")"
 		row+=" |"
 		echo "$row"
@@ -721,15 +840,34 @@ choose_filter() {
 			FILTER_PRIORITY=$SELECTED
 		fi
 	fi
+
+	# Other people: the users file plus anyone tasks are assigned to
+	local others=() seen=$'\n'"$ME"$'\n' name
+	load_users
+	for name in "${KNOWN_USERS[@]}" "${R_ASSIGNEE[@]}"; do
+		[[ -n $name && $seen != *$'\n'"$name"$'\n'* ]] || continue
+		others+=("$name")
+		seen+="$name"$'\n'
+	done
+	if select_option "Filter by assignee" 0 "Anyone" "Mine ($ME)" "Unassigned" "${others[@]}"; then
+		case $SELECTED_INDEX in
+			0) FILTER_ASSIGNEE="any" ;;
+			1) FILTER_ASSIGNEE="mine" ;;
+			2) FILTER_ASSIGNEE="none" ;;
+			*) FILTER_ASSIGNEE="name"; FILTER_ASSIGNEE_NAME=${others[SELECTED_INDEX - 3]} ;;
+		esac
+	fi
 }
 
 choose_sort() {
-	if select_option "Sort by" 0 "ID" "Priority" "State" "Deadline"; then
-		case $SELECTED in
-			ID)       SORT_KEY="id" ;;
-			Priority) SORT_KEY="priority" ;;
-			State)    SORT_KEY="status" ;;
-			Deadline) SORT_KEY="deadline" ;;
+	if select_option "Sort by" 0 "ID" "Priority" "State" "Deadline" "Assignee" "Created (newest first)"; then
+		case $SELECTED_INDEX in
+			0) SORT_KEY="id" ;;
+			1) SORT_KEY="priority" ;;
+			2) SORT_KEY="status" ;;
+			3) SORT_KEY="deadline" ;;
+			4) SORT_KEY="assignee" ;;
+			5) SORT_KEY="created" ;;
 		esac
 	fi
 }
@@ -816,6 +954,7 @@ storage_init || {
 	echo "Cannot use the task directory." >&2
 	exit 1
 }
+ME=$(current_user)
 ((MIGRATED_COUNT > 0)) && paintln "$C_BLUE" "Migrated $MIGRATED_COUNT task(s) to the new format."
 
 main_menu

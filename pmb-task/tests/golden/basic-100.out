@@ -9,6 +9,10 @@ Priority
   1) Low
   2) Medium
   3) High
+Assignee
+  1) tester
+  2) Unassigned
+  3) Someone new
 Created TASK00001 - Ryd op i stuen
 |======================|
 |===  Plan My Bash  ===|
@@ -21,6 +25,10 @@ Priority
   1) Low
   2) Medium
   3) High
+Assignee
+  1) tester
+  2) Unassigned
+  3) Someone new
 Created TASK00002 - Køb gaver til børnene og bedsteforældrene inden jul, helst i god tid så der er ro på
 |======================|
 |===  Plan My Bash  ===|
@@ -33,6 +41,10 @@ Priority
   1) Low
   2) Medium
   3) High
+Assignee
+  1) tester
+  2) Unassigned
+  3) Someone new
 Created TASK00003 - Betal regning
 |======================|
 |===  Plan My Bash  ===|
@@ -46,6 +58,10 @@ Priority
   2) Medium
   3) High
 Invalid choice.
+Assignee
+  1) tester
+  2) Unassigned
+  3) Someone new
 Created TASK00004 - Ring til tandlægen
 |======================|
 |===  Plan My Bash  ===|
@@ -58,6 +74,10 @@ Priority
   1) Low
   2) Medium
   3) High
+Assignee
+  1) tester
+  2) Unassigned
+  3) Someone new
 Created TASK00005 - Skriv julekort
 |======================|
 |===  Plan My Bash  ===|
@@ -79,6 +99,10 @@ Priority
   2) Medium
   3) High
 Invalid date. Use YYYY-MM-DD, for example <DATE>.
+Assignee
+  1) tester
+  2) Unassigned
+  3) Someone new
 Created TASK00006 - Ugyldig dato
 |======================|
 |===  Plan My Bash  ===|
@@ -89,16 +113,16 @@ Created TASK00006 - Ugyldig dato
 |======================|
 
 Showing 6 of 6 tasks | Filter: all except Archived, any priority | Sort: id
-+---+-----------+-------------------------------+-------------+----------+------------+------------+
-| # | ID        | Name                          | Status      | Priority | Deadline   | Created    |
-+---+-----------+-------------------------------+-------------+----------+------------+------------+
-| 1 | TASK00001 | Ryd op i stuen                | Open        | Medium   | <DATE> | <DATE> |
-| 2 | TASK00002 | Køb gaver til børnene og b... | Open        | High     | <DATE> | <DATE> |
-| 3 | TASK00003 | Betal regning                 | Open        | Low      | <DATE> | <DATE> |
-| 4 | TASK00004 | Ring til tandlægen            | Open        | Low      | <DATE> | <DATE> |
-| 5 | TASK00005 | Skriv julekort                | Open        | Medium   | -          | <DATE> |
-| 6 | TASK00006 | Ugyldig dato                  | Open        | Medium   | <DATE> | <DATE> |
-+---+-----------+-------------------------------+-------------+----------+------------+------------+
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| # | ID        | Name                            | Status      | Priority | Deadline   | Assignee |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| 1 | TASK00001 | Ryd op i stuen                  | Open        | Medium   | <DATE> | tester   |
+| 2 | TASK00002 | Køb gaver til børnene og bed... | Open        | High     | <DATE> | tester   |
+| 3 | TASK00003 | Betal regning                   | Open        | Low      | <DATE> | tester   |
+| 4 | TASK00004 | Ring til tandlægen              | Open        | Low      | <DATE> | tester   |
+| 5 | TASK00005 | Skriv julekort                  | Open        | Medium   | -          | tester   |
+| 6 | TASK00006 | Ugyldig dato                    | Open        | Medium   | <DATE> | tester   |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
 
 
 ID:          TASK00002
@@ -107,6 +131,7 @@ Status:      Open
 Priority:    High
 Created:     <TS>
 Deadline:    <DATE> (due in 2 days)
+Assignee:    tester
 Description:
   Liste ligger på køleskabet.
 
@@ -124,6 +149,7 @@ Status:      In progress
 Priority:    High
 Created:     <TS>
 Deadline:    <DATE> (due in 2 days)
+Assignee:    tester
 Description:
   Liste ligger på køleskabet.
 
@@ -139,6 +165,7 @@ Status:      In progress
 Priority:    High
 Created:     <TS>
 Deadline:    <DATE> (due in 2 days)
+Assignee:    tester
 Description:
   Liste ligger på køleskabet.
 
@@ -150,21 +177,22 @@ Status:      In progress
 Priority:    High
 Created:     <TS>
 Deadline:    <DATE> (in 30 days)
+Assignee:    tester
 Description:
   Liste ligger på køleskabet.
 
 
 Showing 6 of 6 tasks | Filter: all except Archived, any priority | Sort: id
-+---+-----------+-------------------------------+-------------+----------+------------+------------+
-| # | ID        | Name                          | Status      | Priority | Deadline   | Created    |
-+---+-----------+-------------------------------+-------------+----------+------------+------------+
-| 1 | TASK00001 | Ryd op i stuen                | Open        | Medium   | <DATE> | <DATE> |
-| 2 | TASK00002 | Køb gaver til børnene og b... | In progress | High     | <DATE> | <DATE> |
-| 3 | TASK00003 | Betal regning                 | Open        | Low      | <DATE> | <DATE> |
-| 4 | TASK00004 | Ring til tandlægen            | Open        | Low      | <DATE> | <DATE> |
-| 5 | TASK00005 | Skriv julekort                | Open        | Medium   | -          | <DATE> |
-| 6 | TASK00006 | Ugyldig dato                  | Open        | Medium   | <DATE> | <DATE> |
-+---+-----------+-------------------------------+-------------+----------+------------+------------+
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| # | ID        | Name                            | Status      | Priority | Deadline   | Assignee |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| 1 | TASK00001 | Ryd op i stuen                  | Open        | Medium   | <DATE> | tester   |
+| 2 | TASK00002 | Køb gaver til børnene og bed... | In progress | High     | <DATE> | tester   |
+| 3 | TASK00003 | Betal regning                   | Open        | Low      | <DATE> | tester   |
+| 4 | TASK00004 | Ring til tandlægen              | Open        | Low      | <DATE> | tester   |
+| 5 | TASK00005 | Skriv julekort                  | Open        | Medium   | -          | tester   |
+| 6 | TASK00006 | Ugyldig dato                    | Open        | Medium   | <DATE> | tester   |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
 
 
 ID:          TASK00003
@@ -173,6 +201,7 @@ Status:      Open
 Priority:    Low
 Created:     <TS>
 Deadline:    <DATE> (overdue by 5 days)
+Assignee:    tester
 Description:
   Elregningen.
 
@@ -190,21 +219,22 @@ Status:      Complete
 Priority:    Low
 Created:     <TS>
 Deadline:    <DATE>
+Assignee:    tester
 Description:
   Elregningen.
 
 
 Showing 6 of 6 tasks | Filter: all except Archived, any priority | Sort: id
-+---+-----------+-------------------------------+-------------+----------+------------+------------+
-| # | ID        | Name                          | Status      | Priority | Deadline   | Created    |
-+---+-----------+-------------------------------+-------------+----------+------------+------------+
-| 1 | TASK00001 | Ryd op i stuen                | Open        | Medium   | <DATE> | <DATE> |
-| 2 | TASK00002 | Køb gaver til børnene og b... | In progress | High     | <DATE> | <DATE> |
-| 3 | TASK00003 | Betal regning                 | Complete    | Low      | <DATE> | <DATE> |
-| 4 | TASK00004 | Ring til tandlægen            | Open        | Low      | <DATE> | <DATE> |
-| 5 | TASK00005 | Skriv julekort                | Open        | Medium   | -          | <DATE> |
-| 6 | TASK00006 | Ugyldig dato                  | Open        | Medium   | <DATE> | <DATE> |
-+---+-----------+-------------------------------+-------------+----------+------------+------------+
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| # | ID        | Name                            | Status      | Priority | Deadline   | Assignee |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| 1 | TASK00001 | Ryd op i stuen                  | Open        | Medium   | <DATE> | tester   |
+| 2 | TASK00002 | Køb gaver til børnene og bed... | In progress | High     | <DATE> | tester   |
+| 3 | TASK00003 | Betal regning                   | Complete    | Low      | <DATE> | tester   |
+| 4 | TASK00004 | Ring til tandlægen              | Open        | Low      | <DATE> | tester   |
+| 5 | TASK00005 | Skriv julekort                  | Open        | Medium   | -          | tester   |
+| 6 | TASK00006 | Ugyldig dato                    | Open        | Medium   | <DATE> | tester   |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
 
 
 ID:          TASK00004
@@ -213,6 +243,7 @@ Status:      Open
 Priority:    Low
 Created:     <TS>
 Deadline:    <DATE> (due today)
+Assignee:    tester
 Description:
   
 
@@ -230,20 +261,21 @@ Status:      Archived
 Priority:    Low
 Created:     <TS>
 Deadline:    <DATE>
+Assignee:    tester
 Description:
   
 
 
 Showing 5 of 6 tasks | Filter: all except Archived, any priority | Sort: id
-+---+-----------+-------------------------------+-------------+----------+------------+------------+
-| # | ID        | Name                          | Status      | Priority | Deadline   | Created    |
-+---+-----------+-------------------------------+-------------+----------+------------+------------+
-| 1 | TASK00001 | Ryd op i stuen                | Open        | Medium   | <DATE> | <DATE> |
-| 2 | TASK00002 | Køb gaver til børnene og b... | In progress | High     | <DATE> | <DATE> |
-| 3 | TASK00003 | Betal regning                 | Complete    | Low      | <DATE> | <DATE> |
-| 4 | TASK00005 | Skriv julekort                | Open        | Medium   | -          | <DATE> |
-| 5 | TASK00006 | Ugyldig dato                  | Open        | Medium   | <DATE> | <DATE> |
-+---+-----------+-------------------------------+-------------+----------+------------+------------+
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| # | ID        | Name                            | Status      | Priority | Deadline   | Assignee |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| 1 | TASK00001 | Ryd op i stuen                  | Open        | Medium   | <DATE> | tester   |
+| 2 | TASK00002 | Køb gaver til børnene og bed... | In progress | High     | <DATE> | tester   |
+| 3 | TASK00003 | Betal regning                   | Complete    | Low      | <DATE> | tester   |
+| 4 | TASK00005 | Skriv julekort                  | Open        | Medium   | -          | tester   |
+| 5 | TASK00006 | Ugyldig dato                    | Open        | Medium   | <DATE> | tester   |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
 
 
 ID:          TASK00006
@@ -252,6 +284,7 @@ Status:      Open
 Priority:    Medium
 Created:     <TS>
 Deadline:    <DATE> (overdue by 1 day)
+Assignee:    tester
 Description:
   Test af validering.
 
@@ -269,6 +302,7 @@ Status:      Cancelled
 Priority:    Medium
 Created:     <TS>
 Deadline:    <DATE>
+Assignee:    tester
 Description:
   Test af validering.
 
@@ -280,46 +314,47 @@ Status:      Cancelled
 Priority:    Medium
 Created:     <TS>
 Deadline:    none
+Assignee:    tester
 Description:
   Test af validering.
 
 
 Showing 5 of 6 tasks | Filter: all except Archived, any priority | Sort: id
-+---+-----------+-------------------------------+-------------+----------+------------+------------+
-| # | ID        | Name                          | Status      | Priority | Deadline   | Created    |
-+---+-----------+-------------------------------+-------------+----------+------------+------------+
-| 1 | TASK00001 | Ryd op i stuen                | Open        | Medium   | <DATE> | <DATE> |
-| 2 | TASK00002 | Køb gaver til børnene og b... | In progress | High     | <DATE> | <DATE> |
-| 3 | TASK00003 | Betal regning                 | Complete    | Low      | <DATE> | <DATE> |
-| 4 | TASK00005 | Skriv julekort                | Open        | Medium   | -          | <DATE> |
-| 5 | TASK00006 | Ugyldig dato                  | Cancelled   | Medium   | -          | <DATE> |
-+---+-----------+-------------------------------+-------------+----------+------------+------------+
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| # | ID        | Name                            | Status      | Priority | Deadline   | Assignee |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| 1 | TASK00001 | Ryd op i stuen                  | Open        | Medium   | <DATE> | tester   |
+| 2 | TASK00002 | Køb gaver til børnene og bed... | In progress | High     | <DATE> | tester   |
+| 3 | TASK00003 | Betal regning                   | Complete    | Low      | <DATE> | tester   |
+| 4 | TASK00005 | Skriv julekort                  | Open        | Medium   | -          | tester   |
+| 5 | TASK00006 | Ugyldig dato                    | Cancelled   | Medium   | -          | tester   |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
 
 There is no row 99 in the list.
 
 Showing 5 of 6 tasks | Filter: all except Archived, any priority | Sort: id
-+---+-----------+-------------------------------+-------------+----------+------------+------------+
-| # | ID        | Name                          | Status      | Priority | Deadline   | Created    |
-+---+-----------+-------------------------------+-------------+----------+------------+------------+
-| 1 | TASK00001 | Ryd op i stuen                | Open        | Medium   | <DATE> | <DATE> |
-| 2 | TASK00002 | Køb gaver til børnene og b... | In progress | High     | <DATE> | <DATE> |
-| 3 | TASK00003 | Betal regning                 | Complete    | Low      | <DATE> | <DATE> |
-| 4 | TASK00005 | Skriv julekort                | Open        | Medium   | -          | <DATE> |
-| 5 | TASK00006 | Ugyldig dato                  | Cancelled   | Medium   | -          | <DATE> |
-+---+-----------+-------------------------------+-------------+----------+------------+------------+
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| # | ID        | Name                            | Status      | Priority | Deadline   | Assignee |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| 1 | TASK00001 | Ryd op i stuen                  | Open        | Medium   | <DATE> | tester   |
+| 2 | TASK00002 | Køb gaver til børnene og bed... | In progress | High     | <DATE> | tester   |
+| 3 | TASK00003 | Betal regning                   | Complete    | Low      | <DATE> | tester   |
+| 4 | TASK00005 | Skriv julekort                  | Open        | Medium   | -          | tester   |
+| 5 | TASK00006 | Ugyldig dato                    | Cancelled   | Medium   | -          | tester   |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
 
 Enter a row number or a task ID such as TASK00003.
 
 Showing 5 of 6 tasks | Filter: all except Archived, any priority | Sort: id
-+---+-----------+-------------------------------+-------------+----------+------------+------------+
-| # | ID        | Name                          | Status      | Priority | Deadline   | Created    |
-+---+-----------+-------------------------------+-------------+----------+------------+------------+
-| 1 | TASK00001 | Ryd op i stuen                | Open        | Medium   | <DATE> | <DATE> |
-| 2 | TASK00002 | Køb gaver til børnene og b... | In progress | High     | <DATE> | <DATE> |
-| 3 | TASK00003 | Betal regning                 | Complete    | Low      | <DATE> | <DATE> |
-| 4 | TASK00005 | Skriv julekort                | Open        | Medium   | -          | <DATE> |
-| 5 | TASK00006 | Ugyldig dato                  | Cancelled   | Medium   | -          | <DATE> |
-+---+-----------+-------------------------------+-------------+----------+------------+------------+
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| # | ID        | Name                            | Status      | Priority | Deadline   | Assignee |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| 1 | TASK00001 | Ryd op i stuen                  | Open        | Medium   | <DATE> | tester   |
+| 2 | TASK00002 | Køb gaver til børnene og bed... | In progress | High     | <DATE> | tester   |
+| 3 | TASK00003 | Betal regning                   | Complete    | Low      | <DATE> | tester   |
+| 4 | TASK00005 | Skriv julekort                  | Open        | Medium   | -          | tester   |
+| 5 | TASK00006 | Ugyldig dato                    | Cancelled   | Medium   | -          | tester   |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
 
 Filter by state
   1) Everything except Archived
@@ -334,54 +369,62 @@ Filter by priority
   2) Low
   3) Medium
   4) High
+Filter by assignee
+  1) Anyone
+  2) Mine (tester)
+  3) Unassigned
 
 Showing 6 of 6 tasks | Filter: all states, any priority | Sort: id
-+---+-----------+-------------------------------+-------------+----------+------------+------------+
-| # | ID        | Name                          | Status      | Priority | Deadline   | Created    |
-+---+-----------+-------------------------------+-------------+----------+------------+------------+
-| 1 | TASK00001 | Ryd op i stuen                | Open        | Medium   | <DATE> | <DATE> |
-| 2 | TASK00002 | Køb gaver til børnene og b... | In progress | High     | <DATE> | <DATE> |
-| 3 | TASK00003 | Betal regning                 | Complete    | Low      | <DATE> | <DATE> |
-| 4 | TASK00004 | Ring til tandlægen            | Archived    | Low      | <DATE> | <DATE> |
-| 5 | TASK00005 | Skriv julekort                | Open        | Medium   | -          | <DATE> |
-| 6 | TASK00006 | Ugyldig dato                  | Cancelled   | Medium   | -          | <DATE> |
-+---+-----------+-------------------------------+-------------+----------+------------+------------+
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| # | ID        | Name                            | Status      | Priority | Deadline   | Assignee |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| 1 | TASK00001 | Ryd op i stuen                  | Open        | Medium   | <DATE> | tester   |
+| 2 | TASK00002 | Køb gaver til børnene og bed... | In progress | High     | <DATE> | tester   |
+| 3 | TASK00003 | Betal regning                   | Complete    | Low      | <DATE> | tester   |
+| 4 | TASK00004 | Ring til tandlægen              | Archived    | Low      | <DATE> | tester   |
+| 5 | TASK00005 | Skriv julekort                  | Open        | Medium   | -          | tester   |
+| 6 | TASK00006 | Ugyldig dato                    | Cancelled   | Medium   | -          | tester   |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
 
 Sort by
   1) ID
   2) Priority
   3) State
   4) Deadline
+  5) Assignee
+  6) Created (newest first)
 
 Showing 6 of 6 tasks | Filter: all states, any priority | Sort: priority
-+---+-----------+-------------------------------+-------------+----------+------------+------------+
-| # | ID        | Name                          | Status      | Priority | Deadline   | Created    |
-+---+-----------+-------------------------------+-------------+----------+------------+------------+
-| 1 | TASK00002 | Køb gaver til børnene og b... | In progress | High     | <DATE> | <DATE> |
-| 2 | TASK00001 | Ryd op i stuen                | Open        | Medium   | <DATE> | <DATE> |
-| 3 | TASK00005 | Skriv julekort                | Open        | Medium   | -          | <DATE> |
-| 4 | TASK00006 | Ugyldig dato                  | Cancelled   | Medium   | -          | <DATE> |
-| 5 | TASK00003 | Betal regning                 | Complete    | Low      | <DATE> | <DATE> |
-| 6 | TASK00004 | Ring til tandlægen            | Archived    | Low      | <DATE> | <DATE> |
-+---+-----------+-------------------------------+-------------+----------+------------+------------+
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| # | ID        | Name                            | Status      | Priority | Deadline   | Assignee |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| 1 | TASK00002 | Køb gaver til børnene og bed... | In progress | High     | <DATE> | tester   |
+| 2 | TASK00001 | Ryd op i stuen                  | Open        | Medium   | <DATE> | tester   |
+| 3 | TASK00005 | Skriv julekort                  | Open        | Medium   | -          | tester   |
+| 4 | TASK00006 | Ugyldig dato                    | Cancelled   | Medium   | -          | tester   |
+| 5 | TASK00003 | Betal regning                   | Complete    | Low      | <DATE> | tester   |
+| 6 | TASK00004 | Ring til tandlægen              | Archived    | Low      | <DATE> | tester   |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
 
 Sort by
   1) ID
   2) Priority
   3) State
   4) Deadline
+  5) Assignee
+  6) Created (newest first)
 
 Showing 6 of 6 tasks | Filter: all states, any priority | Sort: deadline
-+---+-----------+-------------------------------+-------------+----------+------------+------------+
-| # | ID        | Name                          | Status      | Priority | Deadline   | Created    |
-+---+-----------+-------------------------------+-------------+----------+------------+------------+
-| 1 | TASK00003 | Betal regning                 | Complete    | Low      | <DATE> | <DATE> |
-| 2 | TASK00004 | Ring til tandlægen            | Archived    | Low      | <DATE> | <DATE> |
-| 3 | TASK00001 | Ryd op i stuen                | Open        | Medium   | <DATE> | <DATE> |
-| 4 | TASK00002 | Køb gaver til børnene og b... | In progress | High     | <DATE> | <DATE> |
-| 5 | TASK00005 | Skriv julekort                | Open        | Medium   | -          | <DATE> |
-| 6 | TASK00006 | Ugyldig dato                  | Cancelled   | Medium   | -          | <DATE> |
-+---+-----------+-------------------------------+-------------+----------+------------+------------+
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| # | ID        | Name                            | Status      | Priority | Deadline   | Assignee |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| 1 | TASK00003 | Betal regning                   | Complete    | Low      | <DATE> | tester   |
+| 2 | TASK00004 | Ring til tandlægen              | Archived    | Low      | <DATE> | tester   |
+| 3 | TASK00001 | Ryd op i stuen                  | Open        | Medium   | <DATE> | tester   |
+| 4 | TASK00002 | Køb gaver til børnene og bed... | In progress | High     | <DATE> | tester   |
+| 5 | TASK00005 | Skriv julekort                  | Open        | Medium   | -          | tester   |
+| 6 | TASK00006 | Ugyldig dato                    | Cancelled   | Medium   | -          | tester   |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
 
 Filter by state
   1) Everything except Archived
@@ -396,6 +439,10 @@ Filter by priority
   2) Low
   3) Medium
   4) High
+Filter by assignee
+  1) Anyone
+  2) Mine (tester)
+  3) Unassigned
 
 Showing 0 of 6 tasks | Filter: Archived, Medium priority | Sort: deadline
 No tasks match the current filter.
@@ -412,17 +459,21 @@ Filter by priority
   2) Low
   3) Medium
   4) High
+Filter by assignee
+  1) Anyone
+  2) Mine (tester)
+  3) Unassigned
 
 Showing 5 of 6 tasks | Filter: all except Archived, any priority | Sort: deadline
-+---+-----------+-------------------------------+-------------+----------+------------+------------+
-| # | ID        | Name                          | Status      | Priority | Deadline   | Created    |
-+---+-----------+-------------------------------+-------------+----------+------------+------------+
-| 1 | TASK00003 | Betal regning                 | Complete    | Low      | <DATE> | <DATE> |
-| 2 | TASK00001 | Ryd op i stuen                | Open        | Medium   | <DATE> | <DATE> |
-| 3 | TASK00002 | Køb gaver til børnene og b... | In progress | High     | <DATE> | <DATE> |
-| 4 | TASK00005 | Skriv julekort                | Open        | Medium   | -          | <DATE> |
-| 5 | TASK00006 | Ugyldig dato                  | Cancelled   | Medium   | -          | <DATE> |
-+---+-----------+-------------------------------+-------------+----------+------------+------------+
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| # | ID        | Name                            | Status      | Priority | Deadline   | Assignee |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| 1 | TASK00003 | Betal regning                   | Complete    | Low      | <DATE> | tester   |
+| 2 | TASK00001 | Ryd op i stuen                  | Open        | Medium   | <DATE> | tester   |
+| 3 | TASK00002 | Køb gaver til børnene og bed... | In progress | High     | <DATE> | tester   |
+| 4 | TASK00005 | Skriv julekort                  | Open        | Medium   | -          | tester   |
+| 5 | TASK00006 | Ugyldig dato                    | Cancelled   | Medium   | -          | tester   |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
 
 |======================|
 |===  Plan My Bash  ===|

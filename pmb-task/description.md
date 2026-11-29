@@ -12,6 +12,7 @@ Select one of 3 options:
 Tasks are stored as plain text files in `~/.taskman`.
 Set `TASKMAN_DIR` to use a different directory.
 Set `NO_COLOR` to turn colors off.
+Set `TASKMAN_USER` to choose the name used for "you" (default: your login name, `$USER`).
 
 
 ### Create Task
@@ -19,12 +20,13 @@ Set `NO_COLOR` to turn colors off.
 - Asks for the description of the task
 - Asks for priority: Low, Medium (default) or High
 - Asks for an optional deadline (`YYYY-MM-DD`, validated)
+- Asks who the task is assigned to: you (the default), someone from the list, nobody, or someone new
 - Assigns the next free task ID (`TASK00001`, `TASK00002`, ...), state `Open` and a creation timestamp
 
 ### List Tasks
-- Shows an ASCII table with row number, ID, name, state, priority, deadline and (on wide terminals) creation date
+- Shows an ASCII table with row number, ID, name, state, priority, deadline, and, when there is room, assignee and creation date
 - Type a **row number** (`3`) or a full **ID** (`TASK00003`) to open a task
-- `f` filters by state and priority, `s` sorts by ID, priority, state or deadline
+- `f` filters by state, priority and assignee (anyone, mine, unassigned or a name), `s` sorts by ID, priority, state, deadline, assignee (A to Z, unassigned last) or creation date (newest first)
 - Archived tasks are hidden by default (filter on "All states" or "Archived" to see them)
 - Subtasks are shown indented (`└`) under their parent, and the parent shows its progress, e.g. `Pynt juletræet (2/3)`
 - When a filter matches a subtask but not its parent, the parent is shown in grey for context
@@ -32,8 +34,8 @@ Set `NO_COLOR` to turn colors off.
 
 ### Open Task
 - Reached from the list
-- Shows ID, name, state, priority, creation timestamp, deadline (with days left or overdue) and description
-- `s` changes state, `p` changes priority, `d` sets or removes the deadline
+- Shows ID, name, state, priority, creation timestamp, deadline (with days left or overdue), assignee and description
+- `s` changes state, `p` changes priority, `d` sets or removes the deadline, `u` assigns, reassigns or unassigns the task
 - `h` shows the task's history: when it was created and every change to state, priority and deadline
 - `a` adds a subtask (only on tasks that are not subtasks themselves); it uses the same steps as Create Task
 - A subtask shows its parent; a parent lists its subtasks with their state and progress
@@ -45,7 +47,7 @@ Set `NO_COLOR` to turn colors off.
 - A task cannot be completed while any of its subtasks is `Open` or `In progress`; the open subtasks are listed
 - Finishing the last open subtask offers to complete the parent, and reopening a subtask of a completed parent offers to set the parent back to `In progress`
 - Cancelling a parent asks whether to cancel its open subtasks too; archiving a parent asks whether to archive its subtasks too
-- Subtasks are one level deep, and inherit the parent's project and assignee
+- Subtasks are one level deep. They inherit the parent's project, and take the parent's assignee unless you pick someone else
 - A subtask due after its parent gives a warning, but is allowed
 
 ### Subtasks
@@ -61,6 +63,7 @@ One file per task in `~/.taskman`, named by ID:
 ```
 ~/.taskman/.counter
 ~/.taskman/.history
+~/.taskman/users
 ~/.taskman/TASK00001.txt
 ~/.taskman/TASK00002.txt
 ```
@@ -78,7 +81,7 @@ The whole living room must be tidied so we can decorate.
 ```
 
 - `.history` is an append-only event log, one tab-separated line per event: `timestamp, task ID, event, old value, new value`. Events are `created`, `status`, `priority` and `deadline`, plus `parent` for subtasks, and `assignee` and `project` once those are used. Changes that don't change anything are not logged, and tasks that pre-date the log show "No history recorded".
-- Three optional header lines, `parent:`, `assignee:` and `project:`, are prepared for subtasks, users and projects. They are only written when set; a missing line means "none". Header lines the app doesn't know are kept when a task is saved.
+- Three optional header lines: `parent:` (subtasks), `assignee:` (who the task is for) and `project:` (prepared for projects). They are only written when set; a missing line means "none". Header lines the app doesn't know are kept when a task is saved.
 - IDs come from a counter in `~/.taskman/.counter`. They only go up, so an ID is never reused. The counter is locked while it is updated, so tasks created at the same moment (for example from two terminals) always get different IDs.
 - Task names live in the header, so they can contain any characters.
 - The format is plain text, so it works with `grep`, `cat` and any editor.

@@ -435,17 +435,67 @@ load_subtasks() {
 	done < <(subtask_ids "$1")
 }
 
-# add_subtask PARENT_ID NAME DESCRIPTION PRIORITY DEADLINE: create a subtask that
-# inherits the parent's project and assignee. Sets NEW_TASK_ID.
+# add_subtask PARENT_ID NAME DESCRIPTION PRIORITY DEADLINE [ASSIGNEE]: create a
+# subtask. It inherits the parent's project, and the parent's assignee unless
+# ASSIGNEE is given (an empty ASSIGNEE means unassigned). Sets NEW_TASK_ID.
 # Returns 2 if the parent does not exist, 3 if the parent is itself a subtask
 # (one level only), 4 if the parent is Complete, 1 if saving failed.
 add_subtask() {
-	local parent="$1" pfile="$TASK_DIR/$1.txt"
+	local parent="$1" pfile="$TASK_DIR/$1.txt" assignee
 	[[ -f $pfile ]] || return 2
 	load_task "$pfile"
 	[[ -z $T_PARENT ]] || return 3
 	[[ $T_STATUS != "Complete" ]] || return 4
-	add_task "$2" "$3" "$4" "$5" "$parent" "$T_ASSIGNEE" "$T_PROJECT"
+	assignee=$T_ASSIGNEE
+	[[ ${6+set} ]] && assignee=$6
+	add_task "$2" "$3" "$4" "$5" "$parent" "$assignee" "$T_PROJECT"
+}
+
+# ---------- Users ----------
+#
+# Assignees are plain names, not OS accounts. Known names live in
+# ~/.taskman/users, one per line, so they can be picked instead of typed.
+
+# current_user: TASKMAN_USER, else the login name
+current_user() {
+	local u=${TASKMAN_USER:-${USER:-}}
+	[[ -n $u ]] || u=$(id -un 2>/dev/null)
+	one_line "$(trim "$u")"
+}
+
+# load_users: KNOWN_USERS holds the current user first, then the users file in
+# its own order, without duplicates or blank lines
+load_users() {
+	local me name seen=$'\n'
+	me=$(current_user)
+	KNOWN_USERS=()
+	if [[ -n $me ]]; then
+		KNOWN_USERS+=("$me")
+		seen+="$me"$'\n'
+	fi
+	[[ -f $USERS_FILE ]] || return 0
+	while IFS= read -r name || [[ -n $name ]]; do
+		name=$(trim "$name")
+		[[ -n $name && $seen != *$'\n'"$name"$'\n'* ]] || continue
+		KNOWN_USERS+=("$name")
+		seen+="$name"$'\n'
+	done < "$USERS_FILE"
+}
+
+# add_user NAME: remember a name in the users file (once). Returns 1 for an
+# empty name. Tabs and newlines become spaces, as everywhere else.
+add_user() {
+	local name
+	name=$(trim "$(one_line "${1//$'\t'/ }")")
+	[[ -n $name ]] || return 1
+	if [[ -f $USERS_FILE ]] && grep -Fqx -- "$name" "$USERS_FILE"; then
+		return 0
+	fi
+	# A file edited by hand may lack its final newline; never glue names together
+	if [[ -s $USERS_FILE && -n $(tail -c 1 "$USERS_FILE") ]]; then
+		echo >> "$USERS_FILE"
+	fi
+	printf '%s\n' "$name" >> "$USERS_FILE"
 }
 
 # deadline_after A B: true when both are set and A is later than B
@@ -459,6 +509,7 @@ storage_init() {
 	TASK_DIR="${TASKMAN_DIR:-$HOME/.taskman}"
 	COUNTER_FILE="$TASK_DIR/.counter"
 	HISTORY_FILE="$TASK_DIR/.history"
+	USERS_FILE="$TASK_DIR/users"
 
 	mkdir -p "$TASK_DIR" || return 1
 	[[ -f "$COUNTER_FILE" ]] || echo 0 > "$COUNTER_FILE"

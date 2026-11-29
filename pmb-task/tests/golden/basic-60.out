@@ -9,6 +9,10 @@ Priority
   1) Low
   2) Medium
   3) High
+Assignee
+  1) tester
+  2) Unassigned
+  3) Someone new
 Created TASK00001 - Ryd op i stuen
 |======================|
 |===  Plan My Bash  ===|
@@ -21,6 +25,10 @@ Priority
   1) Low
   2) Medium
   3) High
+Assignee
+  1) tester
+  2) Unassigned
+  3) Someone new
 Created TASK00002 - Køb gaver til børnene og bedsteforældrene inden jul, helst i god tid så der er ro på
 |======================|
 |===  Plan My Bash  ===|
@@ -33,6 +41,10 @@ Priority
   1) Low
   2) Medium
   3) High
+Assignee
+  1) tester
+  2) Unassigned
+  3) Someone new
 Created TASK00003 - Betal regning
 |======================|
 |===  Plan My Bash  ===|
@@ -46,6 +58,10 @@ Priority
   2) Medium
   3) High
 Invalid choice.
+Assignee
+  1) tester
+  2) Unassigned
+  3) Someone new
 Created TASK00004 - Ring til tandlægen
 |======================|
 |===  Plan My Bash  ===|
@@ -58,6 +74,10 @@ Priority
   1) Low
   2) Medium
   3) High
+Assignee
+  1) tester
+  2) Unassigned
+  3) Someone new
 Created TASK00005 - Skriv julekort
 |======================|
 |===  Plan My Bash  ===|
@@ -79,6 +99,10 @@ Priority
   2) Medium
   3) High
 Invalid date. Use YYYY-MM-DD, for example <DATE>.
+Assignee
+  1) tester
+  2) Unassigned
+  3) Someone new
 Created TASK00006 - Ugyldig dato
 |======================|
 |===  Plan My Bash  ===|
@@ -107,6 +131,7 @@ Status:      Open
 Priority:    High
 Created:     <TS>
 Deadline:    <DATE> (due in 2 days)
+Assignee:    tester
 Description:
   Liste ligger på køleskabet.
 
@@ -124,6 +149,7 @@ Status:      In progress
 Priority:    High
 Created:     <TS>
 Deadline:    <DATE> (due in 2 days)
+Assignee:    tester
 Description:
   Liste ligger på køleskabet.
 
@@ -139,6 +165,7 @@ Status:      In progress
 Priority:    High
 Created:     <TS>
 Deadline:    <DATE> (due in 2 days)
+Assignee:    tester
 Description:
   Liste ligger på køleskabet.
 
@@ -150,6 +177,7 @@ Status:      In progress
 Priority:    High
 Created:     <TS>
 Deadline:    <DATE> (in 30 days)
+Assignee:    tester
 Description:
   Liste ligger på køleskabet.
 
@@ -173,6 +201,7 @@ Status:      Open
 Priority:    Low
 Created:     <TS>
 Deadline:    <DATE> (overdue by 5 days)
+Assignee:    tester
 Description:
   Elregningen.
 
@@ -190,6 +219,7 @@ Status:      Complete
 Priority:    Low
 Created:     <TS>
 Deadline:    <DATE>
+Assignee:    tester
 Description:
   Elregningen.
 
@@ -213,6 +243,7 @@ Status:      Open
 Priority:    Low
 Created:     <TS>
 Deadline:    <DATE> (due today)
+Assignee:    tester
 Description:
   
 
@@ -230,6 +261,7 @@ Status:      Archived
 Priority:    Low
 Created:     <TS>
 Deadline:    <DATE>
+Assignee:    tester
 Description:
   
 
@@ -252,6 +284,7 @@ Status:      Open
 Priority:    Medium
 Created:     <TS>
 Deadline:    <DATE> (overdue by 1 day)
+Assignee:    tester
 Description:
   Test af validering.
 
@@ -269,6 +302,7 @@ Status:      Cancelled
 Priority:    Medium
 Created:     <TS>
 Deadline:    <DATE>
+Assignee:    tester
 Description:
   Test af validering.
 
@@ -280,6 +314,7 @@ Status:      Cancelled
 Priority:    Medium
 Created:     <TS>
 Deadline:    none
+Assignee:    tester
 Description:
   Test af validering.
 
@@ -334,6 +369,10 @@ Filter by priority
   2) Low
   3) Medium
   4) High
+Filter by assignee
+  1) Anyone
+  2) Mine (tester)
+  3) Unassigned
 
 Showing 6 of 6 tasks | Filter: all states, any priority | Sort: id
 +---+-----------+------------+-------------+----------+------------+
@@ -352,6 +391,8 @@ Sort by
   2) Priority
   3) State
   4) Deadline
+  5) Assignee
+  6) Created (newest first)
 
 Showing 6 of 6 tasks | Filter: all states, any priority | Sort: priority
 +---+-----------+------------+-------------+----------+------------+
@@ -370,6 +411,8 @@ Sort by
   2) Priority
   3) State
   4) Deadline
+  5) Assignee
+  6) Created (newest first)
 
 Showing 6 of 6 tasks | Filter: all states, any priority | Sort: deadline
 +---+-----------+------------+-------------+----------+------------+
@@ -396,6 +439,10 @@ Filter by priority
   2) Low
   3) Medium
   4) High
+Filter by assignee
+  1) Anyone
+  2) Mine (tester)
+  3) Unassigned
 
 Showing 0 of 6 tasks | Filter: Archived, Medium priority | Sort: deadline
 No tasks match the current filter.
@@ -412,6 +459,10 @@ Filter by priority
   2) Low
   3) Medium
   4) High
+Filter by assignee
+  1) Anyone
+  2) Mine (tester)
+  3) Unassigned
 
 Showing 5 of 6 tasks | Filter: all except Archived, any priority | Sort: deadline
 +---+-----------+------------+-------------+----------+------------+

@@ -1,0 +1,398 @@
+|======================|
+|===  Plan My Bash  ===|
+|=========Task=========|
+|=== 1.  Create     ===|
+|=== 2.   List      ===|
+|=== 3.   Exit      ===|
+|======================|
+Priority
+  1) Low
+  2) Medium
+  3) High
+Assignee
+  1) tester
+  2) Unassigned
+  3) Someone new
+Created TASK00001 - Køb juletræ
+|======================|
+|===  Plan My Bash  ===|
+|=========Task=========|
+|=== 1.  Create     ===|
+|=== 2.   List      ===|
+|=== 3.   Exit      ===|
+|======================|
+Priority
+  1) Low
+  2) Medium
+  3) High
+Assignee
+  1) tester
+  2) Anna
+  3) Unassigned
+  4) Someone new
+Created TASK00002 - Bag småkager
+|======================|
+|===  Plan My Bash  ===|
+|=========Task=========|
+|=== 1.  Create     ===|
+|=== 2.   List      ===|
+|=== 3.   Exit      ===|
+|======================|
+Priority
+  1) Low
+  2) Medium
+  3) High
+Assignee
+  1) tester
+  2) Anna
+  3) Unassigned
+  4) Someone new
+Created TASK00003 - Skriv ønskeseddel
+|======================|
+|===  Plan My Bash  ===|
+|=========Task=========|
+|=== 1.  Create     ===|
+|=== 2.   List      ===|
+|=== 3.   Exit      ===|
+|======================|
+Priority
+  1) Low
+  2) Medium
+  3) High
+Assignee
+  1) tester
+  2) Anna
+  3) Unassigned
+  4) Someone new
+Name cannot be empty.
+Assignee
+  1) tester
+  2) Anna
+  3) Unassigned
+  4) Someone new
+Created TASK00004 - Hent nisser
+|======================|
+|===  Plan My Bash  ===|
+|=========Task=========|
+|=== 1.  Create     ===|
+|=== 2.   List      ===|
+|=== 3.   Exit      ===|
+|======================|
+
+Showing 4 of 4 tasks | Filter: all except Archived, any priority | Sort: id
++---+-----------+-------------------+-------------+----------+------------+----------+
+| # | ID        | Name              | Status      | Priority | Deadline   | Assignee |
++---+-----------+-------------------+-------------+----------+------------+----------+
+| 1 | TASK00001 | Køb juletræ       | Open        | Medium   | -          | Anna     |
+| 2 | TASK00002 | Bag småkager      | Open        | Medium   | -          | tester   |
+| 3 | TASK00003 | Skriv ønskeseddel | Open        | Low      | -          | -        |
+| 4 | TASK00004 | Hent nisser       | Open        | Low      | -          | Bo       |
++---+-----------+-------------------+-------------+----------+------------+----------+
+
+
+ID:          TASK00002
+Name:        Bag småkager
+Status:      Open
+Priority:    Medium
+Created:     <TS>
+Deadline:    none
+Assignee:    tester
+Description:
+  
+
+New subtask of TASK00002 - Bag småkager
+Priority
+  1) Low
+  2) Medium
+  3) High
+Assignee
+  1) tester
+  2) Anna
+  3) Bo
+  4) Unassigned
+  5) Someone new
+Created TASK00005 - Køb smør (subtask of TASK00002)
+
+ID:          TASK00002
+Name:        Bag småkager
+Status:      Open
+Priority:    Medium
+Created:     <TS>
+Deadline:    none
+Assignee:    tester
+Description:
+  
+
+Subtasks: 0/1 complete
+  TASK00005  Open         Køb smør
+
+New subtask of TASK00002 - Bag småkager
+Priority
+  1) Low
+  2) Medium
+  3) High
+Assignee
+  1) tester
+  2) Anna
+  3) Bo
+  4) Unassigned
+  5) Someone new
+Created TASK00006 - Find opskrift (subtask of TASK00002)
+
+ID:          TASK00002
+Name:        Bag småkager
+Status:      Open
+Priority:    Medium
+Created:     <TS>
+Deadline:    none
+Assignee:    tester
+Description:
+  
+
+Subtasks: 0/2 complete
+  TASK00005  Open         Køb smør
+  TASK00006  Open         Find opskrift
+
+Assignee
+  1) tester
+  2) Anna
+  3) Bo
+  4) Unassigned
+  5) Someone new
+Unassigned.
+
+ID:          TASK00002
+Name:        Bag småkager
+Status:      Open
+Priority:    Medium
+Created:     <TS>
+Deadline:    none
+Assignee:    unassigned
+Description:
+  
+
+Subtasks: 0/2 complete
+  TASK00005  Open         Køb smør
+  TASK00006  Open         Find opskrift
+
+Assignee
+  1) tester
+  2) Anna
+  3) Bo
+  4) Unassigned
+  5) Someone new
+Assigned to Bo.
+
+ID:          TASK00002
+Name:        Bag småkager
+Status:      Open
+Priority:    Medium
+Created:     <TS>
+Deadline:    none
+Assignee:    Bo
+Description:
+  
+
+Subtasks: 0/2 complete
+  TASK00005  Open         Køb smør
+  TASK00006  Open         Find opskrift
+
+
+History:
+  <TS>  Created: Bag småkager
+  <TS>  priority set to Medium
+  <TS>  assignee set to tester
+  <TS>  assignee removed (was tester)
+  <TS>  assignee set to Bo
+
+
+ID:          TASK00002
+Name:        Bag småkager
+Status:      Open
+Priority:    Medium
+Created:     <TS>
+Deadline:    none
+Assignee:    Bo
+Description:
+  
+
+Subtasks: 0/2 complete
+  TASK00005  Open         Køb smør
+  TASK00006  Open         Find opskrift
+
+
+Showing 6 of 6 tasks | Filter: all except Archived, any priority | Sort: id
++---+-----------+--------------------+-------------+----------+------------+----------+
+| # | ID        | Name               | Status      | Priority | Deadline   | Assignee |
++---+-----------+--------------------+-------------+----------+------------+----------+
+| 1 | TASK00001 | Køb juletræ        | Open        | Medium   | -          | Anna     |
+| 2 | TASK00002 | Bag småkager (0/2) | Open        | Medium   | -          | Bo       |
+| 3 | TASK00005 | └ Køb smør         | Open        | Low      | -          | tester   |
+| 4 | TASK00006 | └ Find opskrift    | Open        | Low      | -          | Anna     |
+| 5 | TASK00003 | Skriv ønskeseddel  | Open        | Low      | -          | -        |
+| 6 | TASK00004 | Hent nisser        | Open        | Low      | -          | Bo       |
++---+-----------+--------------------+-------------+----------+------------+----------+
+
+Filter by state
+  1) Everything except Archived
+  2) All states
+  3) Open
+  4) In progress
+  5) Complete
+  6) Cancelled
+  7) Archived
+Filter by priority
+  1) Any priority
+  2) Low
+  3) Medium
+  4) High
+Filter by assignee
+  1) Anyone
+  2) Mine (tester)
+  3) Unassigned
+  4) Anna
+  5) Bo
+
+Showing 1 of 6 tasks | Filter: all except Archived, any priority, mine | Sort: id
++---+-----------+--------------------+-------------+----------+------------+----------+
+| # | ID        | Name               | Status      | Priority | Deadline   | Assignee |
++---+-----------+--------------------+-------------+----------+------------+----------+
+| 1 | TASK00002 | Bag småkager (0/2) | Open        | Medium   | -          | Bo       |
+| 2 | TASK00005 | └ Køb smør         | Open        | Low      | -          | tester   |
++---+-----------+--------------------+-------------+----------+------------+----------+
+
+Filter by state
+  1) Everything except Archived
+  2) All states
+  3) Open
+  4) In progress
+  5) Complete
+  6) Cancelled
+  7) Archived
+Filter by priority
+  1) Any priority
+  2) Low
+  3) Medium
+  4) High
+Filter by assignee
+  1) Anyone
+  2) Mine (tester)
+  3) Unassigned
+  4) Anna
+  5) Bo
+
+Showing 1 of 6 tasks | Filter: all except Archived, any priority, unassigned | Sort: id
++---+-----------+-------------------+-------------+----------+------------+----------+
+| # | ID        | Name              | Status      | Priority | Deadline   | Assignee |
++---+-----------+-------------------+-------------+----------+------------+----------+
+| 1 | TASK00003 | Skriv ønskeseddel | Open        | Low      | -          | -        |
++---+-----------+-------------------+-------------+----------+------------+----------+
+
+Filter by state
+  1) Everything except Archived
+  2) All states
+  3) Open
+  4) In progress
+  5) Complete
+  6) Cancelled
+  7) Archived
+Filter by priority
+  1) Any priority
+  2) Low
+  3) Medium
+  4) High
+Filter by assignee
+  1) Anyone
+  2) Mine (tester)
+  3) Unassigned
+  4) Anna
+  5) Bo
+
+Showing 2 of 6 tasks | Filter: all except Archived, any priority, assigned to Bo | Sort: id
++---+-----------+--------------------+-------------+----------+------------+----------+
+| # | ID        | Name               | Status      | Priority | Deadline   | Assignee |
++---+-----------+--------------------+-------------+----------+------------+----------+
+| 1 | TASK00002 | Bag småkager (0/2) | Open        | Medium   | -          | Bo       |
+| 2 | TASK00004 | Hent nisser        | Open        | Low      | -          | Bo       |
++---+-----------+--------------------+-------------+----------+------------+----------+
+
+Filter by state
+  1) Everything except Archived
+  2) All states
+  3) Open
+  4) In progress
+  5) Complete
+  6) Cancelled
+  7) Archived
+Filter by priority
+  1) Any priority
+  2) Low
+  3) Medium
+  4) High
+Filter by assignee
+  1) Anyone
+  2) Mine (tester)
+  3) Unassigned
+  4) Anna
+  5) Bo
+
+Showing 6 of 6 tasks | Filter: all except Archived, any priority | Sort: id
++---+-----------+--------------------+-------------+----------+------------+----------+
+| # | ID        | Name               | Status      | Priority | Deadline   | Assignee |
++---+-----------+--------------------+-------------+----------+------------+----------+
+| 1 | TASK00001 | Køb juletræ        | Open        | Medium   | -          | Anna     |
+| 2 | TASK00002 | Bag småkager (0/2) | Open        | Medium   | -          | Bo       |
+| 3 | TASK00005 | └ Køb smør         | Open        | Low      | -          | tester   |
+| 4 | TASK00006 | └ Find opskrift    | Open        | Low      | -          | Anna     |
+| 5 | TASK00003 | Skriv ønskeseddel  | Open        | Low      | -          | -        |
+| 6 | TASK00004 | Hent nisser        | Open        | Low      | -          | Bo       |
++---+-----------+--------------------+-------------+----------+------------+----------+
+
+Sort by
+  1) ID
+  2) Priority
+  3) State
+  4) Deadline
+  5) Assignee
+  6) Created (newest first)
+
+Showing 6 of 6 tasks | Filter: all except Archived, any priority | Sort: assignee
++---+-----------+--------------------+-------------+----------+------------+----------+
+| # | ID        | Name               | Status      | Priority | Deadline   | Assignee |
++---+-----------+--------------------+-------------+----------+------------+----------+
+| 1 | TASK00001 | Køb juletræ        | Open        | Medium   | -          | Anna     |
+| 2 | TASK00002 | Bag småkager (0/2) | Open        | Medium   | -          | Bo       |
+| 3 | TASK00006 | └ Find opskrift    | Open        | Low      | -          | Anna     |
+| 4 | TASK00005 | └ Køb smør         | Open        | Low      | -          | tester   |
+| 5 | TASK00004 | Hent nisser        | Open        | Low      | -          | Bo       |
+| 6 | TASK00003 | Skriv ønskeseddel  | Open        | Low      | -          | -        |
++---+-----------+--------------------+-------------+----------+------------+----------+
+
+Sort by
+  1) ID
+  2) Priority
+  3) State
+  4) Deadline
+  5) Assignee
+  6) Created (newest first)
+
+Showing 6 of 6 tasks | Filter: all except Archived, any priority | Sort: created
++---+-----------+--------------------+-------------+----------+------------+----------+
+| # | ID        | Name               | Status      | Priority | Deadline   | Assignee |
++---+-----------+--------------------+-------------+----------+------------+----------+
+| 1 | TASK00004 | Hent nisser        | Open        | Low      | -          | Bo       |
+| 2 | TASK00003 | Skriv ønskeseddel  | Open        | Low      | -          | -        |
+| 3 | TASK00002 | Bag småkager (0/2) | Open        | Medium   | -          | Bo       |
+| 4 | TASK00006 | └ Find opskrift    | Open        | Low      | -          | Anna     |
+| 5 | TASK00005 | └ Køb smør         | Open        | Low      | -          | tester   |
+| 6 | TASK00001 | Køb juletræ        | Open        | Medium   | -          | Anna     |
++---+-----------+--------------------+-------------+----------+------------+----------+
+
+|======================|
+|===  Plan My Bash  ===|
+|=========Task=========|
+|=== 1.  Create     ===|
+|=== 2.   List      ===|
+|=== 3.   Exit      ===|
+|======================|
+Goodbye!

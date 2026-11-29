@@ -89,21 +89,31 @@ A task with subtasks can only be completed when every subtask is `Complete` or `
 - Cancelling a parent offers to cancel its open subtasks. Archiving a parent offers to archive every subtask not yet archived, so the group disappears together. Both can be declined, or the change abandoned.
 - Reopening a subtask of a `Complete` parent offers to set the parent back to `In progress`, so a complete parent never hides open work.
 - Subtasks cannot be added to a `Complete` parent, or to a subtask.
-- A subtask always inherits the parent's assignee for now; choosing a different one comes with section 2.
+- A subtask takes the parent's assignee by default, and another one can be picked when it is created.
 - Deadline warnings appear when a subtask is created or given a deadline after its parent's, and when a parent's new deadline is earlier than an open subtask's.
 - Sorting orders parents among each other and subtasks within their parent; subtasks never move away from their parent.
 - A subtask whose parent is missing is shown as a top-level task.
 - On narrow terminals the progress is dropped before a parent's name is cut below 6 characters.
 - Checked by `tests/events.sh` (library rules) and the `subtasks` sessions in `tests/regression.sh`, recorded from this version.
 
-### 2. Assign tasks to users
-- [ ] `assignee:` header field (a name, not an OS account)
-- [ ] New tasks default to the current user (`$USER`, overridable with `TASKMAN_USER`), and can be left unassigned
-- [ ] Known users in `~/.taskman/users` (one per line): pick from the list or add a new one
-- [ ] Assign and reassign when a task is open
-- [ ] Assignee column in the list (hidden on narrow terminals, like Created)
-- [ ] Filter by assignee, "mine" and "unassigned"
-- [ ] Assignments recorded in the event log
+### 2. Assign tasks to users (done)
+- [x] `assignee:` header field (a name, not an OS account)
+- [x] New tasks default to the current user (`$USER`, overridable with `TASKMAN_USER`), and can be left unassigned
+- [x] Known users in `~/.taskman/users` (one per line): pick from the list or add a new one
+- [x] Assign and reassign when a task is open
+- [x] Assignee column in the list (hidden on narrow terminals, like Created)
+- [x] Filter by assignee, "mine" and "unassigned"
+- [x] Assignments recorded in the event log
+
+#### Behavior notes
+- The picker lists the current user first, then the users file in its own order, then "Unassigned" and "Someone new". Enter keeps the default: the current user for a new task, the parent's assignee for a subtask, the current assignee when reassigning.
+- A name that is no longer in the users file still shows up as the default when reassigning, so it is never lost by accident.
+- New names are trimmed and added to the users file once. The current user is never written to it.
+- `[u] Assignee` in the open-task screen assigns, reassigns or unassigns. Reassigning a parent leaves its subtasks as they are.
+- The Assignee column appears once any task has an assignee, whatever the filter, so columns don't jump between views. When space is short, Created is dropped before Assignee; both are always shown when a task is opened.
+- The list can also be sorted by assignee (A to Z ignoring case, unassigned last) and by creation date (newest first, since oldest first is the same as sorting by ID). Subtasks stay under their parent and are sorted the same way.
+- The assignee filter is a third question after state and priority (Enter leaves it unchanged). It offers Anyone, Mine, Unassigned, and every known or used name. The list header only mentions it when it narrows the list.
+- The tests run as `TASKMAN_USER=tester`, so the recorded output is the same on every machine. Adding this step and column changed the recorded output of every session; the diff was checked to contain only those changes.
 
 ### 3. Notification daemon
 Tasks with deadlines generate notifications.

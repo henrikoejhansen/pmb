@@ -13,7 +13,7 @@ PASS=0
 FAIL=0
 TAB=$'\t'
 
-export LANG=C.UTF-8 TERM=xterm
+export LANG=C.UTF-8 TERM=xterm TASKMAN_USER=tester
 unset NO_COLOR
 
 # ---------- Helpers ----------
@@ -68,7 +68,7 @@ D5=$(day 5)
 D9=$(day 9)
 dir=$(mktemp -d)
 out=$(run_app "$dir" \
-	1 "Buy presents" "For the kids" 3 "$D5" \
+	1 "Buy presents" "For the kids" 3 "$D5" "" \
 	2 1 \
 	s 2 \
 	s 2 \
@@ -81,6 +81,7 @@ expected=$(printf '%s\n' \
 	"TASK00001${TAB}created${TAB}${TAB}Buy presents" \
 	"TASK00001${TAB}priority${TAB}${TAB}High" \
 	"TASK00001${TAB}deadline${TAB}${TAB}$D5" \
+	"TASK00001${TAB}assignee${TAB}${TAB}tester" \
 	"TASK00001${TAB}status${TAB}Open${TAB}In progress" \
 	"TASK00001${TAB}priority${TAB}High${TAB}Low" \
 	"TASK00001${TAB}deadline${TAB}$D5${TAB}" \
@@ -104,7 +105,7 @@ rm -rf "$dir"
 # ---------- 2. Tabs in names cannot break the log ----------
 
 dir=$(mktemp -d)
-run_app "$dir" 1 $'Tab\tName' "desc" "" "" 3 >/dev/null
+run_app "$dir" 1 $'Tab\tName' "desc" "" "" "" 3 >/dev/null
 assert_eq "tab in a task name: log line still has 5 fields" \
 	"0" "$(awk -F'\t' 'NF != 5' "$dir/.history" | wc -l | tr -d ' ')"
 assert_eq "tab in a task name: stored with a space" \
@@ -358,14 +359,87 @@ c
 d" "$res"
 
 dir=$(mktemp -d)
-out=$(run_app "$dir" 1 Parent "" 2 "" 2 1 a Sub "" 1 "" "" 1 s 3 "" "" 3)
+out=$(run_app "$dir" 1 Parent "" 2 "" "" 2 1 a Sub "" 1 "" "" "" 1 s 3 "" "" 3)
 assert_contains "menu: completing a parent with open subtasks is refused" "$out" "TASK00001 cannot be completed while these subtasks are still open:"
 assert_contains "menu: the refusal lists the blocking subtask" "$out" "TASK00002  Open"
 assert_contains "menu: the list shows progress and the indented subtask" "$out" "Parent (0/1)"
 assert_contains "menu: subtask row is indented" "$out" "└ Sub"
 rm -rf "$dir"
 
-# ---------- 9. Locking around the ID counter ----------
+# ---------- 9. Users and assignees ----------
+
+res=$(env -u TASKMAN_USER USER=alice bash -c 'source "$1"; current_user; echo; TASKMAN_USER="  Bob  " current_user' _ "$LIB" 2>&1)
+assert_eq "current_user: TASKMAN_USER wins over USER, and is trimmed" "alice
+Bob" "$res"
+
+dir=$(mktemp -d)
+printf 'Anna\n\n  Bo  \ntester\nAnna\nCarl' > "$dir/users" # blank line, spaces, me, duplicate, no final newline
+res=$(TASKMAN_DIR=$dir bash -c '
+	source "$1"; storage_init
+	load_users; printf "[%s]" "${KNOWN_USERS[@]}"; echo
+	add_user "Anna"; add_user "Dana"; add_user $'"'"'Eva\tE'"'"'; add_user "   "; echo "empty=$?"
+	cat "$USERS_FILE"
+' _ "$LIB" 2>&1)
+assert_eq "users: me first, file order, no blanks or duplicates; add_user only adds new names" "[tester][Anna][Bo][Carl]
+empty=1
+Anna
+
+  Bo  
+tester
+Anna
+Carl
+Dana
+Eva E" "$res"
+rm -rf "$dir"
+
+dir=$(mktemp -d)
+res=$(TASKMAN_DIR=$dir bash -c '
+	source "$1"; storage_init
+	add_task "Parent" "" Medium "" "" "Anna" PROJ0001
+	add_subtask TASK00001 "Inherits" "" Low ""
+	add_subtask TASK00001 "Other" "" Low "" "Bo"
+	add_subtask TASK00001 "Nobody" "" Low "" ""
+	for i in 2 3 4; do load_task "$TASK_DIR/TASK0000$i.txt"; echo "[$T_ASSIGNEE][$T_PROJECT]"; done
+	grep -c "^assignee:" "$TASK_DIR/TASK00004.txt"
+' _ "$LIB" 2>&1)
+assert_eq "add_subtask: inherits the assignee unless one is given; an empty one means unassigned" "[Anna][PROJ0001]
+[Bo][PROJ0001]
+[][PROJ0001]
+0" "$res"
+rm -rf "$dir"
+
+dir=$(mktemp -d)
+out=$(run_app "$dir" 1 Mine "" "" "" "" 1 Theirs "" "" "" 3 Zoe 2 f "" "" 2 "" 3)
+assert_contains "menu: a new name is remembered" "$(cat "$dir/users")" "Zoe"
+assert_contains "menu: the 'mine' filter is named in the list header" "$out" "any priority, mine |"
+assert_contains "menu: assignee column" "$out" "| Assignee |"
+assert_eq "menu: the 'mine' filter shows only my task" "1" "$(printf '%s\n' "$out" | grep -c '^Showing 1 of 2 tasks')"
+rm -rf "$dir"
+
+# Sorting by assignee and by creation date
+dir=$(mktemp -d)
+mk() { # mk N NAME CREATED ASSIGNEE
+	printf 'name: %s\nstatus: Open\npriority: Low\ncreated: %s\ndeadline:\n%s\nbody\n' "$2" "$3" \
+		"${4:+assignee: $4$'\n'}" > "$dir/TASK0000$1.txt"
+}
+mk 1 Old "2025-03-01 09:00:00" anna
+mk 2 New "2026-11-20 10:00:00" Bo
+mk 3 Undated "" ""
+mk 4 SameDayA "2026-06-01 08:00:00" "Åse"
+mk 5 SameDayB "2026-06-01 09:00:00" bo
+mk 6 Pipe "2026-01-01 00:00:00" "x|y"
+echo 6 > "$dir/.counter"
+out=$(run_app "$dir" 2 s 5 s 6 "" 3)
+order() { # the IDs of the table printed after "Sort: $1", in order
+	printf '%s\n' "$out" | awk -v want="Sort: $1" 'index($0, want) { on = 1; next } on && /^\| [0-9]/ { printf "%s ", $4 } on && /^$/ { exit }'
+}
+assert_eq "sort by assignee: A-Z ignoring case, '|' in a name is safe, unassigned last" \
+	"TASK00001 TASK00002 TASK00005 TASK00006 TASK00004 TASK00003 " "$(order assignee)"
+assert_eq "sort by created: newest first, same day by newest ID, unknown date last" \
+	"TASK00002 TASK00005 TASK00004 TASK00006 TASK00001 TASK00003 " "$(order created)"
+rm -rf "$dir"
+
+# ---------- 10. Locking around the ID counter ----------
 
 for mode in flock mkdir; do
 	if [[ $mode == flock ]] && ! command -v flock >/dev/null; then
@@ -411,7 +485,7 @@ res=$(TASKMAN_DIR=$dir bash -c 'source "$1"; storage_init; generate_task_id' _ "
 assert_eq "a damaged counter still gives a free ID" "TASK00003" "$res"
 rm -rf "$dir"
 
-# ---------- 10. Launching ----------
+# ---------- 11. Launching ----------
 
 dir=$(mktemp -d)
 out=$(cd / && printf '3\n' | TASKMAN_DIR=$dir bash "$BIN" 2>&1)
