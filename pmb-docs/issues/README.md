@@ -11,6 +11,7 @@ Each issue is a record in the shared Plan my Bash format, in this folder: `ISSUE
 
 | ID                                | Title                                         | Product            | Type | Priority |
 |-----------------------------------|-----------------------------------------------|--------------------|------|----------|
+| [ISSUE00009](ISSUE00009.md)       | pmb-task's roadmap still calls the color recording missing | pmb-task | Bug  | Low      |
 
 ## Closed
 
