@@ -96,7 +96,7 @@ priority: Medium
 created: 2026-11-29 14:05:00
 deadline: 2026-12-20
 assignee: Henrik
-project: PROJ0001
+project: PROJ00001
 
 The whole family helps.
 Lights are in the attic.
@@ -113,7 +113,7 @@ Lights are in the attic.
 | `deadline` | yes      | `YYYY-MM-DD`, or empty (`deadline:`)                       | none                 |
 | `parent`   | no       | The ID of the parent task (subtasks only)                  | none                 |
 | `assignee` | no       | A person's name                                            | unassigned           |
-| `project`  | no       | A project ID from pmb-project, e.g. `PROJ0001`             | no project           |
+| `project`  | no       | A project ID from pmb-project, e.g. `PROJ00001`             | no project           |
 
 Task files follow the [record format](#the-record-format), plus:
 
@@ -165,8 +165,20 @@ Find every change to one task:
 awk -F'\t' '$2 == "TASK00001"' ~/.pmb/task/.history
 ```
 
-## IDs and the counter
-- Task IDs are `TASK` followed by a number padded to five digits: `TASK00001`.
+## IDs
+Every Plan my Bash ID has the same shape: a prefix in capitals naming the record type, then a number padded to **five digits**.
+
+| Record   | Prefix | Example     |
+|----------|--------|-------------|
+| Task     | `TASK` | `TASK00001` |
+| Project  | `PROJ` | `PROJ00001` (planned) |
+| User     | `USER` | `USER00001` (planned, if users get IDs) |
+| Doc      | `DOC`  | `DOC00001` (planned, if docs get IDs) |
+
+Past 99999 the number simply grows (`TASK100000`); IDs are never cut or reused. Typing an ID is forgiving where a tool reads it from you: pmb-task accepts `task3` for `TASK00003`.
+
+## The task counter
+- Task IDs are `TASK` followed by a five-digit number: `TASK00001`.
 - `.counter` holds the number of the last ID handed out.
 - **IDs only go up.** An ID is never reused, even after its file is deleted.
 - To get a new ID: take the lock, read the counter, add one, **skip any number whose file already exists**, write the counter back, release the lock. Skipping taken numbers means a reset or damaged counter can never overwrite a task.

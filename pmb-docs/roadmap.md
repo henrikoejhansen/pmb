@@ -24,7 +24,7 @@ Where Plan my Bash is heading. The detailed, checklist-level plan for pmb-task l
 | All data in `~/.pmb`, one subfolder per tool; older task folders moved automatically | Done |
 | `product.txt` in every product folder                  | Done   |
 | The `pmb` command and the full-screen home (pmb-tui)   | Done   |
-| One ID scheme for every tool                           | Open: `TASK00001` has five digits; `PROJ0001` was planned with four |
+| One ID scheme: a prefix and five digits (`TASK00001`, `PROJ00001`) | Done   |
 | Install script that links `pmb` into the `PATH`        | Planned |
 
 ## pmb-tui
@@ -71,9 +71,9 @@ Edit name and description in the app; delete tasks; a "due soon" view; tags; dee
 - **Record format:** the same `key: value` header, blank line and body for every file, including docs.
 - **Data folder:** `~/.pmb`, a subfolder per tool, overridable with `PMB_HOME`.
 - **Entry point:** `pmb`, opening a full-screen ASCII home (pmb-tui) that shows the available products.
+- **IDs:** a prefix in capitals and a five-digit number, for every record type: `TASK00001`, `PROJ00001`.
 
 ### Still open
-- **ID scheme:** the same width and style for every tool?
 - **Notification daemon:** a long-running loop, or a one-shot check run by cron or a systemd timer? Proposal: build the one-shot first; the loop wraps it.
 - **Users:** free-text names or IDs, and tied to system accounts or not. To be settled with pmb-user.
 - **pmb-docs:** doc IDs, and which side holds the link. See [pmb-docs](products/pmb-docs.md).

@@ -105,7 +105,7 @@ deadline_level() {
 #   deadline: 2026-12-20
 #   parent: TASK00002          (optional)
 #   assignee: Henrik           (optional)
-#   project: PROJ0001          (optional)
+#   project: PROJ00001          (optional)
 #
 #   Free-form description below the blank line.
 #

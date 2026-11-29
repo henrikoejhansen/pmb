@@ -24,5 +24,5 @@ When pmb-user arrives, it is expected to take over the list of users so that pmb
 
 ## Open questions
 - The shared user list will live in `~/.pmb/user`. Still open: whether `~/.pmb/task/users` is migrated into it or read as well.
-- Whether users get IDs (like `USER0001`) or stay plain names. Plain names are simple and readable; IDs make renaming safe.
+- Whether users get IDs (like `USER00001`) or stay plain names. Plain names are simple and readable; IDs make renaming safe.
 - Whether users are ever tied to system accounts, or shared between machines (which arrives with git sync in pmb-task v2).

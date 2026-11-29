@@ -86,7 +86,7 @@ The whole living room must be tidied so we can decorate.
 ```
 
 - `.history` is an append-only event log, one tab-separated line per event: `timestamp, task ID, event, old value, new value`. Events are `created`, `status`, `priority` and `deadline`, plus `parent` for subtasks, and `assignee` and `project` once those are used. Changes that don't change anything are not logged, and tasks that pre-date the log show "No history recorded".
-- Three optional header lines: `parent:` (subtasks), `assignee:` (who the task is for) and `project:` (a project ID such as `PROJ0001`, set by pmb-project). They are only written when set; a missing line means "none". Header lines the app doesn't know are kept when a task is saved.
+- Three optional header lines: `parent:` (subtasks), `assignee:` (who the task is for) and `project:` (a project ID such as `PROJ00001`, set by pmb-project). They are only written when set; a missing line means "none". Header lines the app doesn't know are kept when a task is saved.
 - IDs come from a counter in `~/.pmb/task/.counter`. They only go up, so an ID is never reused. The counter is locked while it is updated, so tasks created at the same moment (for example from two terminals) always get different IDs.
 - Task names live in the header, so they can contain any characters.
 - The format is plain text, so it works with `grep`, `cat` and any editor.

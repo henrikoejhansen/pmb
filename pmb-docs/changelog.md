@@ -10,6 +10,7 @@ attached: plan-my-bash
 - **Products describe themselves** in a `product.txt` in their folder, so new products appear in the TUI by themselves.
 - **All data in `~/.pmb`,** one subfolder per tool. `PMB_HOME` moves it.
 - **One record format** for every file, docs included: `key: value` header lines, a blank line, a body.
+- **One ID scheme:** a prefix and five digits for every record type, e.g. `TASK00001`, `PROJ00001`.
 - **One repository** for the whole family, with pmb-task's history kept.
 - **Documentation** for the whole family in `pmb-docs`.
 

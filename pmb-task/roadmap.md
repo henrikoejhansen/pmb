@@ -144,7 +144,7 @@ A historical overview of all tasks. Unlike the normal list, it includes `Complet
 Projects become their own tool, **pmb-project** (Plan my Bash - Project), in its own folder, `pmb-project/`, of the Plan my Bash repository. pmb-task keeps only the task side of the link. The two tools share data through files, so neither depends on the other's code.
 
 Done here:
-- [x] Optional `project:` field on tasks holding a project ID, e.g. `PROJ0001`
+- [x] Optional `project:` field on tasks holding a project ID, e.g. `PROJ00001`
 - [x] Subtasks inherit their parent's project
 - [x] Header lines pmb-task doesn't know are kept when a task is saved, so pmb-project can add fields without breaking pmb-task
 
@@ -155,7 +155,7 @@ Still to do here, once pmb-project defines its record format:
 - [ ] Report grouped by project (see section 4)
 
 Moved to pmb-project:
-- Project records (`PROJ0001` with `name`, `status`, `created` and a free-form body, with their own counter) and where they are stored
+- Project records (`PROJ00001` with `name`, `status`, `created` and a free-form body, with their own counter) and where they are stored
 - Creating, listing and archiving projects
 - Linking and unlinking tasks, by writing the `project:` line of pmb-task's files (through pmb-task's storage library or the documented format)
 - Milestones, plans and progress

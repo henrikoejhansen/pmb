@@ -125,7 +125,7 @@ See the [Storage library API](storage-api.md).
 2. **A `product.txt`** describing it (see [product descriptions](../reference/data-format.md#product-descriptions)). Start with `status: planned`; switch to `available` when the entry script works. pmb-tui shows it from then on.
 3. **The same two layers:** a `lib/storage.sh` that only defines functions and never prints, and an interface that sources it.
 4. **Its data in `$PMB_HOME/<name>`** (default `~/.pmb/<name>`), overridable with `PMB_<NAME>_DIR`.
-5. **Records in the [shared format](../reference/data-format.md#the-record-format):** one file per record, IDs with their own prefix and a locked counter (`PROJ0001`).
+5. **Records in the [shared format](../reference/data-format.md#the-record-format):** one file per record, IDs with their own prefix and a locked counter (`PROJ00001`).
 6. **Read other tools' files** following the data format. Keep unknown header lines when you write them, and log your changes to their event log.
 7. **Find your own files through symlinks,** as `pmb-task.sh` and `pmb` do, so the entry script can be linked anywhere.
 8. **Follow the [color design manual](../reference/colors.md)** and honor `NO_COLOR`.

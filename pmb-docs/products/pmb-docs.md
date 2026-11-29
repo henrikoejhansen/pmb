@@ -8,7 +8,7 @@ attached: pmb-docs
 **Plan my Bash - Docs** integrates documentation across the whole of Plan my Bash. Any Plan my Bash record or product can have several docs attached.
 
 ## What it will do
-- Attach documents to a product (`pmb-task`), to the whole family, or to a single record: a task (`TASK00003`), a project (`PROJ0001`), a user
+- Attach documents to a product (`pmb-task`), to the whole family, or to a single record: a task (`TASK00003`), a project (`PROJ00001`), a user
 - Show the docs attached to a record from inside the other tools, and from the [pmb-tui](pmb-tui.md) home screen
 - List, open and search docs from the terminal
 
@@ -34,7 +34,7 @@ Because it is the same format as every other record, any pmb tool can read a doc
 A doc that belongs to more than one record lists them all, separated by commas:
 
 ```
-attached: TASK00001, TASK00004, PROJ0001
+attached: TASK00001, TASK00004, PROJ00001
 ```
 
 Because the link lives in the doc, nothing has to change in a task or project file to attach a doc to it. Finding a record's docs is a search:

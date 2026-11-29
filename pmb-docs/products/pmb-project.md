@@ -17,9 +17,9 @@ attached: pmb-project
 These parts were settled while building pmb-task:
 
 - **Its own folder and its own records.** pmb-project lives in `pmb-project/`, stores its records in `~/.pmb/project`, and owns its project files, stored in their own folder, with their own ID counter.
-- **Project IDs** look like `PROJ0001`.
+- **Project IDs** look like `PROJ00001`: a prefix and five digits, like every Plan my Bash ID.
 - **Project records** use the shared Plan my Bash record format, with at least `name`, `status` and `created` in the header and a free-form body.
-- **Linking a task to a project** is done by writing a `project: PROJ0001` line in the task's header. pmb-project can do this through pmb-task's [storage library](../developer/storage-api.md) or by following the [data format](../reference/data-format.md) directly.
+- **Linking a task to a project** is done by writing a `project: PROJ00001` line in the task's header. pmb-project can do this through pmb-task's [storage library](../developer/storage-api.md) or by following the [data format](../reference/data-format.md) directly.
 - **Subtasks follow their parent.** A subtask takes its parent's project when it is created.
 - **Unknown fields are safe.** pmb-task keeps header lines it doesn't know, so pmb-project can add fields to task files without breaking pmb-task.
 - **A missing or archived project never breaks a task.** The reference is kept and shown as unknown or grey.

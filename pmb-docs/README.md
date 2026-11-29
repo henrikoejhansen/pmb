@@ -48,4 +48,4 @@ attached: pmb-task
 ...
 ```
 
-`attached` names a product (`pmb-task`), the whole family (`plan-my-bash`), or later a single record such as `TASK00003` or `PROJ0001`. A product or record can have any number of pages attached. See [pmb-docs](products/pmb-docs.md) for where this is heading.
+`attached` names a product (`pmb-task`), the whole family (`plan-my-bash`), or later a single record such as `TASK00003` or `PROJ00001`. A product or record can have any number of pages attached. See [pmb-docs](products/pmb-docs.md) for where this is heading.

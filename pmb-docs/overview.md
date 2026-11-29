@@ -51,7 +51,7 @@ Type `pmb` and a full-screen home screen shows every product. Every tool is writ
           ▼           ▼           ▼ reads      ▼           ▼
    ~/.pmb/task  ~/.pmb/project   all     ~/.pmb/user  ~/.pmb/docs
           ▲           │
-          └───────────┘  project: PROJ0001 in a task's header
+          └───────────┘  project: PROJ00001 in a task's header
 ```
 
 - **pmb-tui** is what `pmb` opens. It finds the products by their `product.txt` files and starts the one you pick.

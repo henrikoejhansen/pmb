@@ -229,7 +229,7 @@ dir=$(mktemp -d)
 res=$(PMB_TASK_DIR=$dir bash -c '
 	source "$1"; storage_init
 	add_task "Parent" "p" Medium ""
-	add_task "Child" "c" Low "" TASK00001 "Henrik" PROJ0001
+	add_task "Child" "c" Low "" TASK00001 "Henrik" PROJ00001
 	f=$TASK_DIR/TASK00002.txt
 	sed -n "6,8p" "$f"
 	update_task "$f" status "In progress"
@@ -244,16 +244,16 @@ res=$(PMB_TASK_DIR=$dir bash -c '
 assert_eq "new fields: written, kept through other changes, changed, cleared and logged" \
 	"parent: TASK00001
 assignee: Henrik
-project: PROJ0001
+project: PROJ00001
 [In progress][TASK00001][Anna][][c]
 created${TAB}${TAB}Child
 priority${TAB}${TAB}Low
 parent${TAB}${TAB}TASK00001
 assignee${TAB}${TAB}Henrik
-project${TAB}${TAB}PROJ0001
+project${TAB}${TAB}PROJ00001
 status${TAB}Open${TAB}In progress
 assignee${TAB}Henrik${TAB}Anna
-project${TAB}PROJ0001${TAB}
+project${TAB}PROJ00001${TAB}
 unknown key: 1" "$res"
 rm -rf "$dir"
 
@@ -277,10 +277,10 @@ rm -rf "$dir"
 
 dir=$(mktemp -d)
 PMB_TASK_DIR=$dir bash -c 'source "$1"; storage_init
-	add_task "A" d Low "" TASK00009 "Anna" PROJ0002; add_task "B" d Low ""
+	add_task "A" d Low "" TASK00009 "Anna" PROJ00002; add_task "B" d Low ""
 	load_rows; printf "%s|%s|%s\n" "${R_PARENT[0]}" "${R_ASSIGNEE[0]}" "${R_PROJECT[0]}" "${R_PARENT[1]}" "${R_ASSIGNEE[1]}" "${R_PROJECT[1]}"
 ' _ "$LIB" > "$dir/out" 2>&1
-assert_eq "load_rows: R_PARENT, R_ASSIGNEE and R_PROJECT line up with R_ID" "TASK00009|Anna|PROJ0002
+assert_eq "load_rows: R_PARENT, R_ASSIGNEE and R_PROJECT line up with R_ID" "TASK00009|Anna|PROJ00002
 ||" "$(cat "$dir/out")"
 rm -rf "$dir"
 
@@ -289,7 +289,7 @@ rm -rf "$dir"
 dir=$(mktemp -d)
 res=$(PMB_TASK_DIR=$dir bash -c '
 	source "$1"; storage_init
-	add_task "Parent" "p" Medium "" "" "Anna" PROJ0001
+	add_task "Parent" "p" Medium "" "" "Anna" PROJ00001
 	add_subtask TASK00001 "Sub A" "a" Low ""; echo "sub=$? $NEW_TASK_ID"
 	load_task "$TASK_DIR/TASK00002.txt"; echo "[$T_PARENT][$T_ASSIGNEE][$T_PROJECT]"
 	add_subtask TASK00001 "Sub B" "b" Low ""
@@ -298,7 +298,7 @@ res=$(PMB_TASK_DIR=$dir bash -c '
 	echo "count=$(ls "$TASK_DIR"/TASK*.txt | wc -l | tr -d " ")"
 ' _ "$LIB" 2>&1)
 assert_eq "add_subtask: inherits assignee and project, one level only, parent must exist" "sub=0 TASK00002
-[TASK00001][Anna][PROJ0001]
+[TASK00001][Anna][PROJ00001]
 nested=3
 missing=2
 count=3" "$res"
@@ -452,16 +452,16 @@ rm -rf "$dir"
 dir=$(mktemp -d)
 res=$(PMB_TASK_DIR=$dir bash -c '
 	source "$1"; storage_init
-	add_task "Parent" "" Medium "" "" "Anna" PROJ0001
+	add_task "Parent" "" Medium "" "" "Anna" PROJ00001
 	add_subtask TASK00001 "Inherits" "" Low ""
 	add_subtask TASK00001 "Other" "" Low "" "Bo"
 	add_subtask TASK00001 "Nobody" "" Low "" ""
 	for i in 2 3 4; do load_task "$TASK_DIR/TASK0000$i.txt"; echo "[$T_ASSIGNEE][$T_PROJECT]"; done
 	grep -c "^assignee:" "$TASK_DIR/TASK00004.txt"
 ' _ "$LIB" 2>&1)
-assert_eq "add_subtask: inherits the assignee unless one is given; an empty one means unassigned" "[Anna][PROJ0001]
-[Bo][PROJ0001]
-[][PROJ0001]
+assert_eq "add_subtask: inherits the assignee unless one is given; an empty one means unassigned" "[Anna][PROJ00001]
+[Bo][PROJ00001]
+[][PROJ00001]
 0" "$res"
 rm -rf "$dir"
 
