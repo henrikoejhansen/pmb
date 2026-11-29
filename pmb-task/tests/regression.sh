@@ -99,6 +99,8 @@ run_pty() {
 run_plain basic-100 basic 100
 run_plain basic-60 basic 60
 run_plain migrate migrate 100 setup_migrate
+run_plain subtasks-100 subtasks 100
+run_plain subtasks-60 subtasks 60
 run_pty color-pty color
 
 if ((RECORD)); then

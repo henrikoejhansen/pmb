@@ -283,7 +283,89 @@ assert_eq "load_rows: R_PARENT, R_ASSIGNEE and R_PROJECT line up with R_ID" "TAS
 ||" "$(cat "$dir/out")"
 rm -rf "$dir"
 
-# ---------- 8. Locking around the ID counter ----------
+# ---------- 8. Subtasks ----------
+
+dir=$(mktemp -d)
+res=$(TASKMAN_DIR=$dir bash -c '
+	source "$1"; storage_init
+	add_task "Parent" "p" Medium "" "" "Anna" PROJ0001
+	add_subtask TASK00001 "Sub A" "a" Low ""; echo "sub=$? $NEW_TASK_ID"
+	load_task "$TASK_DIR/TASK00002.txt"; echo "[$T_PARENT][$T_ASSIGNEE][$T_PROJECT]"
+	add_subtask TASK00001 "Sub B" "b" Low ""
+	add_subtask TASK00002 "Deeper" "" Low ""; echo "nested=$?"
+	add_subtask TASK00099 "Orphan" "" Low ""; echo "missing=$?"
+	echo "count=$(ls "$TASK_DIR"/TASK*.txt | wc -l | tr -d " ")"
+' _ "$LIB" 2>&1)
+assert_eq "add_subtask: inherits assignee and project, one level only, parent must exist" "sub=0 TASK00002
+[TASK00001][Anna][PROJ0001]
+nested=3
+missing=2
+count=3" "$res"
+rm -rf "$dir"
+
+dir=$(mktemp -d)
+res=$(TASKMAN_DIR=$dir bash -c '
+	source "$1"; storage_init
+	add_task "Parent" "" Medium ""
+	add_subtask TASK00001 "A" "" Low ""
+	add_subtask TASK00001 "B" "" Low ""
+	add_subtask TASK00001 "C" "" Low ""
+	p=$TASK_DIR/TASK00001.txt
+	update_task "$p" status Complete; echo "blocked=$? [${BLOCKERS[*]}]"
+	load_task "$p"; echo "still=$T_STATUS"
+	update_task "$TASK_DIR/TASK00002.txt" status Complete
+	update_task "$TASK_DIR/TASK00003.txt" status Cancelled
+	load_subtasks TASK00001; echo "progress=$SUB_DONE/$SUB_COUNTED open=[${SUB_OPEN[*]}]"
+	update_task "$p" status Complete; echo "blocked=$? [${BLOCKERS[*]}]"
+	update_task "$TASK_DIR/TASK00004.txt" status Archived
+	update_task "$p" status Complete; echo "allowed=$?"
+	load_task "$p"; echo "now=$T_STATUS"
+	add_subtask TASK00001 "Late" "" Low ""; echo "complete parent=$?"
+	grep -c "${2}status${2}Open${2}Complete" "$HISTORY_FILE"
+' _ "$LIB" "$TAB" 2>&1)
+assert_eq "completion rule: blocked by Open and In progress subtasks only, and a blocked change is not logged" \
+	"blocked=2 [TASK00002 TASK00003 TASK00004]
+still=Open
+progress=1/2 open=[TASK00004]
+blocked=2 [TASK00004]
+allowed=0
+now=Complete
+complete parent=4
+2" "$res"
+rm -rf "$dir"
+
+dir=$(mktemp -d)
+res=$(TASKMAN_DIR=$dir bash -c '
+	source "$1"; storage_init
+	add_task "Parent" "" Medium ""
+	add_task "Mentions it" "parent: TASK00001" Low ""
+	add_subtask TASK00001 "Real" "" Low ""
+	subtask_ids TASK00001
+	update_task "$TASK_DIR/TASK00001.txt" status Complete; echo "rc=$?"
+' _ "$LIB" 2>&1)
+assert_eq "subtask_ids only reads the header, not the description" "TASK00003
+rc=2" "$res"
+rm -rf "$dir"
+
+res=$(bash -c 'source "$1"
+	deadline_after 2026-12-20 2026-12-10 && echo a
+	deadline_after 2026-12-10 2026-12-20 || echo b
+	deadline_after 2026-12-20 "" || echo c
+	deadline_after "" 2026-12-20 || echo d' _ "$LIB" 2>&1)
+assert_eq "deadline_after: only when both are set and the first is later" "a
+b
+c
+d" "$res"
+
+dir=$(mktemp -d)
+out=$(run_app "$dir" 1 Parent "" 2 "" 2 1 a Sub "" 1 "" "" 1 s 3 "" "" 3)
+assert_contains "menu: completing a parent with open subtasks is refused" "$out" "TASK00001 cannot be completed while these subtasks are still open:"
+assert_contains "menu: the refusal lists the blocking subtask" "$out" "TASK00002  Open"
+assert_contains "menu: the list shows progress and the indented subtask" "$out" "Parent (0/1)"
+assert_contains "menu: subtask row is indented" "$out" "└ Sub"
+rm -rf "$dir"
+
+# ---------- 9. Locking around the ID counter ----------
 
 for mode in flock mkdir; do
 	if [[ $mode == flock ]] && ! command -v flock >/dev/null; then
@@ -329,7 +411,7 @@ res=$(TASKMAN_DIR=$dir bash -c 'source "$1"; storage_init; generate_task_id' _ "
 assert_eq "a damaged counter still gives a free ID" "TASK00003" "$res"
 rm -rf "$dir"
 
-# ---------- 9. Launching ----------
+# ---------- 10. Launching ----------
 
 dir=$(mktemp -d)
 out=$(cd / && printf '3\n' | TASKMAN_DIR=$dir bash "$BIN" 2>&1)

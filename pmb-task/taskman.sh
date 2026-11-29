@@ -173,8 +173,32 @@ read_deadline() {
 
 # ---------- Features ----------
 
+# ask_yes_no PROMPT: true only for an answer starting with y (Enter means no)
+ask_yes_no() {
+	local answer
+	read -rp "$(paint "$C_BLUE" "$1 [y/N]: ")" answer || return 1
+	[[ $answer == [yY]* ]]
+}
+
+# name_of ID: a task's name, without touching the T_* of the caller
+name_of() {
+	[[ -f $TASK_DIR/$1.txt ]] || return 1
+	(load_task "$TASK_DIR/$1.txt" && printf '%s' "$T_NAME")
+}
+
+# create_task [PARENT_ID]: ask for a new task; with PARENT_ID it becomes a subtask
 create_task() {
-	local task_name task_description priority deadline
+	local parent="${1:-}" parent_deadline="" task_name task_description priority deadline rc
+
+	if [[ -n $parent ]]; then
+		load_task "$TASK_DIR/$parent.txt"
+		if [[ $T_STATUS == "Complete" ]]; then
+			paintln "$C_YELLOW" "$parent is Complete. Set it back to Open or In progress before adding subtasks."
+			return
+		fi
+		parent_deadline=$T_DEADLINE
+		paintln "$C_BLUE" "New subtask of $parent - $T_NAME"
+	fi
 
 	read -rp "Task name: " task_name || return
 	task_name=$(trim "$task_name")
@@ -192,12 +216,28 @@ create_task() {
 	deadline=$DEADLINE_INPUT
 	[[ $deadline == "-" ]] && deadline=""
 
-	if ! add_task "$task_name" "$task_description" "$priority" "$deadline"; then
-		paintln "$C_RED" "Could not save the task."
+	if [[ -z $parent ]]; then
+		if ! add_task "$task_name" "$task_description" "$priority" "$deadline"; then
+			paintln "$C_RED" "Could not save the task."
+			return
+		fi
+		paintln "$C_GREEN" "Created $NEW_TASK_ID - $task_name"
 		return
 	fi
 
-	paintln "$C_GREEN" "Created $NEW_TASK_ID - $task_name"
+	add_subtask "$parent" "$task_name" "$task_description" "$priority" "$deadline"
+	rc=$?
+	case $rc in
+		0) ;;
+		2) paintln "$C_YELLOW" "Task $parent not found."; return ;;
+		3) paintln "$C_YELLOW" "$parent is a subtask itself, and subtasks cannot have subtasks."; return ;;
+		4) paintln "$C_YELLOW" "$parent is Complete. Set it back to Open or In progress before adding subtasks."; return ;;
+		*) paintln "$C_RED" "Could not save the task."; return ;;
+	esac
+	paintln "$C_GREEN" "Created $NEW_TASK_ID - $task_name (subtask of $parent)"
+	if deadline_after "$deadline" "$parent_deadline"; then
+		paintln "$C_YELLOW" "Warning: the deadline is after the deadline of $parent ($parent_deadline)."
+	fi
 }
 
 # field LABEL VALUE [COLOR]
@@ -206,8 +246,10 @@ field() {
 }
 
 show_task() {
-	local file="$1" line deadline_text
+	local file="$1" line deadline_text id parent pname i dl
 	load_task "$file"
+	id=$T_ID
+	parent=$T_PARENT
 	refresh_today
 	deadline_info "$T_DEADLINE" "$T_STATUS"
 
@@ -221,22 +263,128 @@ show_task() {
 	field "Priority:" "$T_PRIORITY" "$(priority_color "$T_PRIORITY" "$T_STATUS")"
 	field "Created:" "${T_CREATED:-unknown}"
 	field "Deadline:" "$deadline_text" "$DL_COLOR"
+	if [[ -n $parent ]]; then
+		if pname=$(name_of "$parent"); then
+			field "Parent:" "$parent - $pname"
+		else
+			field "Parent:" "$parent (not found)" "$C_GREY"
+		fi
+	fi
 	paintln "$C_BLUE" "Description:"
 	task_body "$file" | while IFS= read -r line; do
 		printf '  %s\n' "$(paint "$C_PURPLE" "$line")"
 	done
 	echo
+
+	[[ -z $parent ]] || return 0
+	load_subtasks "$id"
+	((${#SUB_IDS[@]} > 0)) || return 0
+	if ((SUB_COUNTED > 0)); then
+		paintln "$C_BLUE" "Subtasks: $SUB_DONE/$SUB_COUNTED complete"
+	else
+		paintln "$C_BLUE" "Subtasks:"
+	fi
+	for i in "${!SUB_IDS[@]}"; do
+		deadline_info "${SUB_DEADLINES[i]}" "${SUB_STATUSES[i]}"
+		dl=${SUB_DEADLINES[i]:+  $(paint "$DL_COLOR" "${SUB_DEADLINES[i]}")}
+		printf '  %s  %s  %s%s\n' "${SUB_IDS[i]}" "$(cell "${SUB_STATUSES[i]}" 11 "$(status_color "${SUB_STATUSES[i]}")")" \
+			"${SUB_NAMES[i]}" "$dl"
+	done
+	echo
+}
+
+# list_blockers: print the subtasks in BLOCKERS with their state
+list_blockers() {
+	local b
+	for b in "${BLOCKERS[@]}"; do
+		load_task "$TASK_DIR/$b.txt"
+		printf '  %s  %s  %s\n' "$b" "$(cell "$T_STATUS" 11 "$(status_color "$T_STATUS")")" "$T_NAME"
+	done
+}
+
+# choose_cascade ID NEW_STATE: when a parent is cancelled or archived, ask what
+# happens to its subtasks. Sets CASCADE to the subtasks to change along with it
+# (Cancelled: those still open; Archived: all not yet archived).
+# Returns 1 if the person backs out, and then nothing should change.
+choose_cascade() {
+	local id="$1" new="$2" i verb noun
+	CASCADE=()
+	load_subtasks "$id"
+	for i in "${!SUB_IDS[@]}"; do
+		if [[ $new == "Cancelled" ]]; then
+			is_open_status "${SUB_STATUSES[i]}" && CASCADE+=("${SUB_IDS[i]}")
+		else
+			[[ ${SUB_STATUSES[i]} != "Archived" ]] && CASCADE+=("${SUB_IDS[i]}")
+		fi
+	done
+	((${#CASCADE[@]} > 0)) || return 0
+
+	if [[ $new == "Cancelled" ]]; then verb="Cancel"; noun="open"; else verb="Archive"; noun="unarchived"; fi
+	if ! select_option "$id has ${#CASCADE[@]} $noun subtask(s). What should happen to them?" 0 \
+		"$verb them too" "Leave them as they are" "Don't change $id"; then
+		return 1
+	fi
+	case $SELECTED in
+		"$verb them too") ;;
+		"Leave them as they are") CASCADE=() ;;
+		*) return 1 ;;
+	esac
 }
 
 change_state() {
-	local file="$1" i current=1
+	local file="$1" i current=1 id old new parent rc sub pname
 	load_task "$file"
+	id=$T_ID
+	old=$T_STATUS
+	parent=$T_PARENT
 	for i in "${!STATUSES[@]}"; do
 		[[ ${STATUSES[i]} == "$T_STATUS" ]] && current=$((i + 1))
 	done
-	if select_option "New state" "$current" "${STATUSES[@]}"; then
-		update_task "$file" status "$SELECTED"
-		paintln "$C_GREEN" "State changed to $SELECTED."
+	select_option "New state" "$current" "${STATUSES[@]}" || return
+	new=$SELECTED
+
+	CASCADE=()
+	if [[ -z $parent && $new != "$old" && ($new == "Cancelled" || $new == "Archived") ]]; then
+		if ! choose_cascade "$id" "$new"; then
+			paintln "$C_BLUE" "State not changed."
+			return
+		fi
+	fi
+
+	update_task "$file" status "$new"
+	rc=$?
+	if ((rc == 2)); then
+		paintln "$C_YELLOW" "$id cannot be completed while these subtasks are still open:"
+		list_blockers
+		return
+	elif ((rc != 0)); then
+		paintln "$C_RED" "Could not save the change."
+		return
+	fi
+	paintln "$C_GREEN" "State changed to $new."
+
+	for sub in "${CASCADE[@]}"; do
+		update_task "$TASK_DIR/$sub.txt" status "$new" && paintln "$C_GREEN" "$sub changed to $new."
+	done
+
+	# A subtask changed: keep the parent in step
+	[[ -n $parent && -f $TASK_DIR/$parent.txt ]] || return
+	pname=$(name_of "$parent")
+	if is_open_status "$old" && ! is_open_status "$new"; then
+		load_subtasks "$parent"
+		load_task "$TASK_DIR/$parent.txt"
+		if ((${#SUB_OPEN[@]} == 0)) && is_open_status "$T_STATUS"; then
+			if ask_yes_no "All subtasks of $parent - $pname are finished. Complete $parent too?"; then
+				update_task "$TASK_DIR/$parent.txt" status Complete && paintln "$C_GREEN" "$parent changed to Complete."
+			fi
+		fi
+	elif ! is_open_status "$old" && is_open_status "$new"; then
+		load_task "$TASK_DIR/$parent.txt"
+		if [[ $T_STATUS == "Complete" ]]; then
+			if ask_yes_no "$parent - $pname is Complete, but this subtask is open again. Set $parent back to In progress?"; then
+				update_task "$TASK_DIR/$parent.txt" status "In progress" && paintln "$C_GREEN" "$parent changed to In progress."
+			fi
+		fi
 	fi
 }
 
@@ -264,8 +412,34 @@ change_deadline() {
 		*)
 			update_task "$file" deadline "$DEADLINE_INPUT"
 			paintln "$C_GREEN" "Deadline set to $DEADLINE_INPUT."
+			deadline_warnings "$file" "$DEADLINE_INPUT"
 			;;
 	esac
+}
+
+# deadline_warnings FILE DEADLINE: a subtask due after its parent is only a warning
+deadline_warnings() {
+	local file="$1" deadline="$2" id parent pdl i late=()
+	load_task "$file"
+	id=$T_ID
+	parent=$T_PARENT
+	if [[ -n $parent ]]; then
+		[[ -f $TASK_DIR/$parent.txt ]] || return
+		load_task "$TASK_DIR/$parent.txt"
+		pdl=$T_DEADLINE
+		if deadline_after "$deadline" "$pdl"; then
+			paintln "$C_YELLOW" "Warning: the deadline is after the deadline of $parent ($pdl)."
+		fi
+		return
+	fi
+	load_subtasks "$id"
+	for i in "${!SUB_IDS[@]}"; do
+		is_open_status "${SUB_STATUSES[i]}" || continue
+		deadline_after "${SUB_DEADLINES[i]}" "$deadline" && late+=("${SUB_IDS[i]} (${SUB_DEADLINES[i]})")
+	done
+	((${#late[@]} > 0)) || return
+	paintln "$C_YELLOW" "Warning: these subtasks are due after the new deadline:"
+	printf '  %s\n' "${late[@]}"
 }
 
 # show_history TASK_ID: the task's timeline from the event log
@@ -304,15 +478,29 @@ open_task() {
 		return
 	fi
 
+	local is_sub prompt
 	while true; do
 		show_task "$file"
-		read -rp "$(paint "$C_BLUE" "[s] State  [p] Priority  [d] Deadline  [h] History  [Enter] Back: ")" action || return
+		load_task "$file"
+		is_sub=0
+		[[ -n $T_PARENT ]] && is_sub=1
+		prompt="[s] State  [p] Priority  [d] Deadline  "
+		((is_sub)) || prompt+="[a] Add subtask  "
+		prompt+="[h] History  [Enter] Back: "
+		read -rp "$(paint "$C_BLUE" "$prompt")" action || return
 		case $action in
 			"")        return ;;
 			s | S)     change_state "$file" ;;
 			p | P)     change_priority "$file" ;;
 			d | D)     change_deadline "$file" ;;
 			h | H)     show_history "$id" ;;
+			a | A)
+				if ((is_sub)); then
+					paintln "$C_YELLOW" "Subtasks cannot have subtasks."
+				else
+					create_task "$id"
+				fi
+				;;
 			*)         paintln "$C_YELLOW" "Invalid option." ;;
 		esac
 	done
@@ -341,24 +529,86 @@ status_rank() {
 	esac
 }
 
-# Apply filter and sort. VIEW holds indexes into the R_* arrays, in display order.
+# sort_line INDEX: "KEY|ID|INDEX" for sorting row INDEX by SORT_KEY, then by ID
+sort_line() {
+	local i=$1 key
+	case $SORT_KEY in
+		priority) key=$(priority_rank "${R_PRIO[i]}") ;;
+		status)   key=$(status_rank "${R_STATUS[i]}") ;;
+		deadline) key=${R_DEADLINE[i]:-9999-99-99} ;;
+		*)        key=0 ;;
+	esac
+	printf '%s|%s|%s\n' "$key" "${R_ID[i]}" "$i"
+}
+
+# Apply filter and sort, keeping subtasks under their parent.
+# VIEW holds indexes into the R_* arrays in display order, and VIEW_KIND says
+# what each row is: top (a task without a parent), sub (a subtask) or context
+# (a parent that does not match the filter, shown because a subtask does).
+# P_DONE and P_COUNT hold each parent's progress, over all of its subtasks.
 build_view() {
-	local i key lines=()
-	VIEW=()
+	local i j n p k show lines=() kid_lines
+	local -a at=() pidx=() kids=() match=()
+	VIEW=() VIEW_KIND=() P_DONE=() P_COUNT=()
+
 	for i in "${!R_ID[@]}"; do
-		task_visible "${R_STATUS[i]}" "${R_PRIO[i]}" || continue
-		case $SORT_KEY in
-			priority) key=$(priority_rank "${R_PRIO[i]}") ;;
-			status)   key=$(status_rank "${R_STATUS[i]}") ;;
-			deadline) key=${R_DEADLINE[i]:-9999-99-99} ;;
-			*)        key=0 ;;
+		[[ ${R_ID[i]} =~ ^TASK[0-9]+$ ]] && at[10#${R_ID[i]#TASK}]=$i
+	done
+	# A subtask whose parent is missing, or is itself a subtask, is shown as a top-level task
+	for i in "${!R_ID[@]}"; do
+		pidx[i]=-1
+		p=${R_PARENT[i]}
+		[[ $p =~ ^TASK[0-9]+$ ]] || continue
+		j=${at[10#${p#TASK}]:-}
+		[[ -n $j && $j != "$i" && -z ${R_PARENT[j]} ]] || continue
+		pidx[i]=$j
+		kids[j]+=" $i"
+		case ${R_STATUS[i]} in
+			Complete) P_DONE[j]=$((${P_DONE[j]:-0} + 1)); P_COUNT[j]=$((${P_COUNT[j]:-0} + 1)) ;;
+			Open | "In progress") P_COUNT[j]=$((${P_COUNT[j]:-0} + 1)) ;;
 		esac
-		lines+=("$key|${R_ID[i]}|$i")
+	done
+	for i in "${!R_ID[@]}"; do
+		match[i]=0
+		task_visible "${R_STATUS[i]}" "${R_PRIO[i]}" && match[i]=1
+	done
+
+	for i in "${!R_ID[@]}"; do
+		((pidx[i] < 0)) || continue
+		show=${match[i]}
+		for k in ${kids[i]:-}; do ((match[k])) && show=1; done
+		((show)) && lines+=("$(sort_line "$i")")
 	done
 	((${#lines[@]} > 0)) || return
+
 	while IFS='|' read -r _ _ i; do
 		VIEW+=("$i")
+		if ((match[i])); then VIEW_KIND+=("top"); else VIEW_KIND+=("context"); fi
+		[[ -n ${kids[i]:-} ]] || continue
+		kid_lines=()
+		for k in ${kids[i]}; do
+			((match[k])) && kid_lines+=("$(sort_line "$k")")
+		done
+		((${#kid_lines[@]} > 0)) || continue
+		while IFS='|' read -r _ _ n; do
+			VIEW+=("$n")
+			VIEW_KIND+=("sub")
+		done < <(printf '%s\n' "${kid_lines[@]}" | LC_ALL=C sort)
 	done < <(printf '%s\n' "${lines[@]}" | LC_ALL=C sort)
+}
+
+# view_name ROW: the Name cell text for VIEW row ROW (0-based), cut to WIDTH.
+# Subtasks are indented with "└ "; parents end with their progress, e.g. " (2/5)".
+view_name() {
+	local row=$1 width=$2 idx=${VIEW[$1]} prefix="" suffix="" avail
+	[[ ${VIEW_KIND[row]} == "sub" ]] && prefix="└ "
+	((${P_COUNT[idx]:-0} > 0)) && suffix=" (${P_DONE[idx]:-0}/${P_COUNT[idx]})"
+	avail=$((width - ${#prefix} - ${#suffix}))
+	if ((avail < 6)); then
+		suffix=""
+		avail=$((width - ${#prefix}))
+	fi
+	printf '%s%s%s' "$prefix" "$(truncate "${R_NAME[idx]}" "$avail")" "$suffix"
 }
 
 filter_label() {
@@ -373,8 +623,11 @@ filter_label() {
 }
 
 print_table() {
-	local total=${#R_ID[@]} shown=${#VIEW[@]} i idx
+	local total=${#R_ID[@]} shown=0 rows=${#VIEW[@]} i idx kind full
 
+	for kind in "${VIEW_KIND[@]}"; do
+		[[ $kind == "context" ]] || shown=$((shown + 1))
+	done
 	paintln "$C_BLUE" "Showing $shown of $total tasks | Filter: $(filter_label) | Sort: $SORT_KEY"
 	if ((shown == 0)); then
 		echo "No tasks match the current filter."
@@ -386,7 +639,7 @@ print_table() {
 	local name_w=4 name_cap show_created=0 fixed
 	cols=$(tput cols 2>/dev/null)
 	[[ $cols =~ ^[0-9]+$ ]] || cols=80
-	num_w=${#shown}
+	num_w=${#rows}
 	fixed=$((num_w + id_w + status_w + prio_w + dl_w + 3 * 6 + 1))
 	if ((cols - fixed - created_w - 3 >= 20)); then
 		show_created=1
@@ -395,8 +648,9 @@ print_table() {
 	name_cap=$((cols - fixed))
 	((name_cap > 40)) && name_cap=40
 	((name_cap < 10)) && name_cap=10
-	for idx in "${VIEW[@]}"; do
-		((${#R_NAME[idx]} > name_w)) && name_w=${#R_NAME[idx]}
+	for i in "${!VIEW[@]}"; do
+		full=$(view_name "$i" 9999)
+		((${#full} > name_w)) && name_w=${#full}
 	done
 	((name_w > name_cap)) && name_w=$name_cap
 
@@ -415,8 +669,9 @@ print_table() {
 	echo "$hdr"
 	echo "$line"
 
-	local n=0 status base name_color row dl_text
-	for idx in "${VIEW[@]}"; do
+	local n=0 status base name_color row dl_text st_color pr_color
+	for i in "${!VIEW[@]}"; do
+		idx=${VIEW[i]}
 		n=$((n + 1))
 		status=${R_STATUS[idx]}
 
@@ -427,11 +682,18 @@ print_table() {
 
 		deadline_info "${R_DEADLINE[idx]}" "$status"
 		dl_text=${R_DEADLINE[idx]:--}
+		st_color=$(status_color "$status")
+		pr_color=$(priority_color "${R_PRIO[idx]}" "$status")
+
+		# A parent shown only as context is grey all the way through
+		if [[ ${VIEW_KIND[i]} == "context" ]]; then
+			base=$C_GREY name_color=$C_GREY st_color=$C_GREY pr_color=$C_GREY DL_COLOR=$C_GREY
+		fi
 
 		row="| $(cell "$n" "$num_w" "$base") | $(cell "${R_ID[idx]}" "$id_w" "$base")"
-		row+=" | $(cell "$(truncate "${R_NAME[idx]}" "$name_w")" "$name_w" "$name_color")"
-		row+=" | $(cell "$status" "$status_w" "$(status_color "$status")")"
-		row+=" | $(cell "${R_PRIO[idx]}" "$prio_w" "$(priority_color "${R_PRIO[idx]}" "$status")")"
+		row+=" | $(cell "$(view_name "$i" "$name_w")" "$name_w" "$name_color")"
+		row+=" | $(cell "$status" "$status_w" "$st_color")"
+		row+=" | $(cell "${R_PRIO[idx]}" "$prio_w" "$pr_color")"
 		row+=" | $(cell "$dl_text" "$dl_w" "${DL_COLOR:-$base}")"
 		((show_created)) && row+=" | $(cell "${R_CREATED[idx]}" "$created_w" "$base")"
 		row+=" |"

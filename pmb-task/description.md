@@ -26,6 +26,8 @@ Set `NO_COLOR` to turn colors off.
 - Type a **row number** (`3`) or a full **ID** (`TASK00003`) to open a task
 - `f` filters by state and priority, `s` sorts by ID, priority, state or deadline
 - Archived tasks are hidden by default (filter on "All states" or "Archived" to see them)
+- Subtasks are shown indented (`└`) under their parent, and the parent shows its progress, e.g. `Pynt juletræet (2/3)`
+- When a filter matches a subtask but not its parent, the parent is shown in grey for context
 - A blank input returns to the menu
 
 ### Open Task
@@ -33,10 +35,21 @@ Set `NO_COLOR` to turn colors off.
 - Shows ID, name, state, priority, creation timestamp, deadline (with days left or overdue) and description
 - `s` changes state, `p` changes priority, `d` sets or removes the deadline
 - `h` shows the task's history: when it was created and every change to state, priority and deadline
+- `a` adds a subtask (only on tasks that are not subtasks themselves); it uses the same steps as Create Task
+- A subtask shows its parent; a parent lists its subtasks with their state and progress
 - Enter returns to the list
 
 ### States
-`Open` → `In progress` → `Complete`, or `Cancelled`, and finally `Archived` to tuck a task away. Any state can be set from any other.
+`Open` → `In progress` → `Complete`, or `Cancelled`, and finally `Archived` to tuck a task away. Any state can be set from any other, with these rules for subtasks:
+
+- A task cannot be completed while any of its subtasks is `Open` or `In progress`; the open subtasks are listed
+- Finishing the last open subtask offers to complete the parent, and reopening a subtask of a completed parent offers to set the parent back to `In progress`
+- Cancelling a parent asks whether to cancel its open subtasks too; archiving a parent asks whether to archive its subtasks too
+- Subtasks are one level deep, and inherit the parent's project and assignee
+- A subtask due after its parent gives a warning, but is allowed
+
+### Subtasks
+Open a task and press `a` to break it down. Subtasks are ordinary tasks with a `parent:` line in the header, so they can be opened, filtered and sorted like any other task.
 
 ### Exit
 Exits (Ctrl-D also exits)
@@ -64,7 +77,7 @@ deadline: 2026-12-20
 The whole living room must be tidied so we can decorate.
 ```
 
-- `.history` is an append-only event log, one tab-separated line per event: `timestamp, task ID, event, old value, new value`. Events are `created`, `status`, `priority` and `deadline`, plus `parent`, `assignee` and `project` once those are used. Changes that don't change anything are not logged, and tasks that pre-date the log show "No history recorded".
+- `.history` is an append-only event log, one tab-separated line per event: `timestamp, task ID, event, old value, new value`. Events are `created`, `status`, `priority` and `deadline`, plus `parent` for subtasks, and `assignee` and `project` once those are used. Changes that don't change anything are not logged, and tasks that pre-date the log show "No history recorded".
 - Three optional header lines, `parent:`, `assignee:` and `project:`, are prepared for subtasks, users and projects. They are only written when set; a missing line means "none". Header lines the app doesn't know are kept when a task is saved.
 - IDs come from a counter in `~/.taskman/.counter`. They only go up, so an ID is never reused. The counter is locked while it is updated, so tasks created at the same moment (for example from two terminals) always get different IDs.
 - Task names live in the header, so they can contain any characters.

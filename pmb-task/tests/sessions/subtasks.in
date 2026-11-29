@@ -1,0 +1,79 @@
+1
+Pynt juletræet
+Hele familien hjælper.
+2
+{D+10}
+1
+Ryd garagen
+
+1
+
+2
+TASK00001
+a
+Køb lys
+Til lyskæden.
+1
+{D+5}
+a
+Find pynt frem
+Kasserne på loftet.
+2
+{D+30}
+a
+Sæt stjerne på
+
+3
+
+
+TASK00001
+s
+3
+
+TASK00003
+s
+3
+
+TASK00004
+a
+s
+4
+
+TASK00005
+s
+3
+y
+
+TASK00005
+s
+1
+y
+d
+{D+30}
+
+f
+3
+1
+s
+2
+f
+1
+1
+TASK00001
+d
+{D+5}
+s
+4
+3
+s
+4
+1
+s
+5
+1
+
+f
+2
+1
+
+3

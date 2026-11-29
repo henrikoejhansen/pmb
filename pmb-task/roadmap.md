@@ -70,18 +70,31 @@ The daemon and the report both need the same storage code as the menu, and the a
 
 The groundwork is done, apart from the color test's expected output. Appending a single log line is safe without a lock (covered by `tests/events.sh`). Two processes changing the *same task* at the same moment can still lose one of the changes; that is acceptable while the daemon only reads tasks, and should be revisited if it ever writes them.
 
-### 1. Tasks and subtasks
+### 1. Tasks and subtasks (done)
 A task with subtasks can only be completed when every subtask is `Complete` or `Cancelled`.
 
-- [ ] `parent:` header field holding another task's ID
-- [ ] "Add subtask" action when a task is open (same create flow, parent pre-filled)
-- [ ] List shows subtasks indented under their parent; the parent shows progress, e.g. `2/5`
-- [ ] Completion rule: a parent cannot become `Complete` while any subtask is still `Open` or `In progress`; the message lists the blocking subtasks
-- [ ] When the last open subtask is finished, offer to complete the parent
-- [ ] Cancelling or archiving a parent asks what to do with its open subtasks
-- [ ] Subtasks inherit the parent's project and can inherit its assignee; a subtask deadline later than the parent's deadline gives a warning
-- [ ] Filters and sorting keep working: a matching subtask is shown under its parent, with the parent in grey as context
-- [ ] One level of nesting to start with (see "Decisions to make")
+- [x] `parent:` header field holding another task's ID
+- [x] "Add subtask" action when a task is open (same create flow, parent pre-filled)
+- [x] List shows subtasks indented under their parent; the parent shows progress, e.g. `2/5`
+- [x] Completion rule: a parent cannot become `Complete` while any subtask is still `Open` or `In progress`; the message lists the blocking subtasks
+- [x] When the last open subtask is finished, offer to complete the parent
+- [x] Cancelling or archiving a parent asks what to do with its open subtasks
+- [x] Subtasks inherit the parent's project and can inherit its assignee; a subtask deadline later than the parent's deadline gives a warning
+- [x] Filters and sorting keep working: a matching subtask is shown under its parent, with the parent in grey as context
+- [x] One level of nesting to start with (see "Decisions to make")
+
+#### Behavior notes
+- The completion rule lives in the library (`update_task` refuses, `BLOCKERS` names the subtasks), so the daemon and later subcommands follow it too.
+- Progress counts `Complete` subtasks out of all subtasks except `Cancelled` and `Archived` ones. A task with no counted subtasks shows no progress.
+- Cancelling a parent offers to cancel its open subtasks. Archiving a parent offers to archive every subtask not yet archived, so the group disappears together. Both can be declined, or the change abandoned.
+- Reopening a subtask of a `Complete` parent offers to set the parent back to `In progress`, so a complete parent never hides open work.
+- Subtasks cannot be added to a `Complete` parent, or to a subtask.
+- A subtask always inherits the parent's assignee for now; choosing a different one comes with section 2.
+- Deadline warnings appear when a subtask is created or given a deadline after its parent's, and when a parent's new deadline is earlier than an open subtask's.
+- Sorting orders parents among each other and subtasks within their parent; subtasks never move away from their parent.
+- A subtask whose parent is missing is shown as a top-level task.
+- On narrow terminals the progress is dropped before a parent's name is cut below 6 characters.
+- Checked by `tests/events.sh` (library rules) and the `subtasks` sessions in `tests/regression.sh`, recorded from this version.
 
 ### 2. Assign tasks to users
 - [ ] `assignee:` header field (a name, not an OS account)
@@ -137,8 +150,8 @@ Prepares the data model for a future "Plan my Bash - Project" tool. Full project
 6. Notification daemon, which needs the library and the assignee
 
 ### Decisions to make
-- **Subtask depth:** one level keeps the list and the completion rule simple. Proposal: one level, revisit later.
-- **Cancelling a parent:** cancel open subtasks automatically, or ask? Proposal: ask.
+- **Subtask depth:** decided: one level, revisit later.
+- **Cancelling a parent:** decided: ask.
 - **Daemon style:** a long-running loop, or a scheduler running a one-shot check? Proposal: build the one-shot first, since the loop is a thin wrapper around it.
 - **Users:** free-text names, or tied to OS accounts? Proposal: names, because sharing between machines only arrives with git in v2.
 

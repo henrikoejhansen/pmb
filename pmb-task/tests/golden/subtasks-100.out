@@ -1,0 +1,585 @@
+|======================|
+|===  Plan My Bash  ===|
+|=========Task=========|
+|=== 1.  Create     ===|
+|=== 2.   List      ===|
+|=== 3.   Exit      ===|
+|======================|
+Priority
+  1) Low
+  2) Medium
+  3) High
+Created TASK00001 - Pynt juletræet
+|======================|
+|===  Plan My Bash  ===|
+|=========Task=========|
+|=== 1.  Create     ===|
+|=== 2.   List      ===|
+|=== 3.   Exit      ===|
+|======================|
+Priority
+  1) Low
+  2) Medium
+  3) High
+Created TASK00002 - Ryd garagen
+|======================|
+|===  Plan My Bash  ===|
+|=========Task=========|
+|=== 1.  Create     ===|
+|=== 2.   List      ===|
+|=== 3.   Exit      ===|
+|======================|
+
+Showing 2 of 2 tasks | Filter: all except Archived, any priority | Sort: id
++---+-----------+----------------+-------------+----------+------------+------------+
+| # | ID        | Name           | Status      | Priority | Deadline   | Created    |
++---+-----------+----------------+-------------+----------+------------+------------+
+| 1 | TASK00001 | Pynt juletræet | Open        | Medium   | <DATE> | <DATE> |
+| 2 | TASK00002 | Ryd garagen    | Open        | Low      | -          | <DATE> |
++---+-----------+----------------+-------------+----------+------------+------------+
+
+
+ID:          TASK00001
+Name:        Pynt juletræet
+Status:      Open
+Priority:    Medium
+Created:     <TS>
+Deadline:    <DATE> (in 10 days)
+Description:
+  Hele familien hjælper.
+
+New subtask of TASK00001 - Pynt juletræet
+Priority
+  1) Low
+  2) Medium
+  3) High
+Created TASK00003 - Køb lys (subtask of TASK00001)
+
+ID:          TASK00001
+Name:        Pynt juletræet
+Status:      Open
+Priority:    Medium
+Created:     <TS>
+Deadline:    <DATE> (in 10 days)
+Description:
+  Hele familien hjælper.
+
+Subtasks: 0/1 complete
+  TASK00003  Open         Køb lys  <DATE>
+
+New subtask of TASK00001 - Pynt juletræet
+Priority
+  1) Low
+  2) Medium
+  3) High
+Created TASK00004 - Find pynt frem (subtask of TASK00001)
+Warning: the deadline is after the deadline of TASK00001 (<DATE>).
+
+ID:          TASK00001
+Name:        Pynt juletræet
+Status:      Open
+Priority:    Medium
+Created:     <TS>
+Deadline:    <DATE> (in 10 days)
+Description:
+  Hele familien hjælper.
+
+Subtasks: 0/2 complete
+  TASK00003  Open         Køb lys  <DATE>
+  TASK00004  Open         Find pynt frem  <DATE>
+
+New subtask of TASK00001 - Pynt juletræet
+Priority
+  1) Low
+  2) Medium
+  3) High
+Created TASK00005 - Sæt stjerne på (subtask of TASK00001)
+
+ID:          TASK00001
+Name:        Pynt juletræet
+Status:      Open
+Priority:    Medium
+Created:     <TS>
+Deadline:    <DATE> (in 10 days)
+Description:
+  Hele familien hjælper.
+
+Subtasks: 0/3 complete
+  TASK00003  Open         Køb lys  <DATE>
+  TASK00004  Open         Find pynt frem  <DATE>
+  TASK00005  Open         Sæt stjerne på
+
+
+Showing 5 of 5 tasks | Filter: all except Archived, any priority | Sort: id
++---+-----------+----------------------+-------------+----------+------------+------------+
+| # | ID        | Name                 | Status      | Priority | Deadline   | Created    |
++---+-----------+----------------------+-------------+----------+------------+------------+
+| 1 | TASK00001 | Pynt juletræet (0/3) | Open        | Medium   | <DATE> | <DATE> |
+| 2 | TASK00003 | └ Køb lys            | Open        | Low      | <DATE> | <DATE> |
+| 3 | TASK00004 | └ Find pynt frem     | Open        | Medium   | <DATE> | <DATE> |
+| 4 | TASK00005 | └ Sæt stjerne på     | Open        | High     | -          | <DATE> |
+| 5 | TASK00002 | Ryd garagen          | Open        | Low      | -          | <DATE> |
++---+-----------+----------------------+-------------+----------+------------+------------+
+
+
+ID:          TASK00001
+Name:        Pynt juletræet
+Status:      Open
+Priority:    Medium
+Created:     <TS>
+Deadline:    <DATE> (in 10 days)
+Description:
+  Hele familien hjælper.
+
+Subtasks: 0/3 complete
+  TASK00003  Open         Køb lys  <DATE>
+  TASK00004  Open         Find pynt frem  <DATE>
+  TASK00005  Open         Sæt stjerne på
+
+New state
+  1) Open
+  2) In progress
+  3) Complete
+  4) Cancelled
+  5) Archived
+TASK00001 cannot be completed while these subtasks are still open:
+  TASK00003  Open         Køb lys
+  TASK00004  Open         Find pynt frem
+  TASK00005  Open         Sæt stjerne på
+
+ID:          TASK00001
+Name:        Pynt juletræet
+Status:      Open
+Priority:    Medium
+Created:     <TS>
+Deadline:    <DATE> (in 10 days)
+Description:
+  Hele familien hjælper.
+
+Subtasks: 0/3 complete
+  TASK00003  Open         Køb lys  <DATE>
+  TASK00004  Open         Find pynt frem  <DATE>
+  TASK00005  Open         Sæt stjerne på
+
+
+Showing 5 of 5 tasks | Filter: all except Archived, any priority | Sort: id
++---+-----------+----------------------+-------------+----------+------------+------------+
+| # | ID        | Name                 | Status      | Priority | Deadline   | Created    |
++---+-----------+----------------------+-------------+----------+------------+------------+
+| 1 | TASK00001 | Pynt juletræet (0/3) | Open        | Medium   | <DATE> | <DATE> |
+| 2 | TASK00003 | └ Køb lys            | Open        | Low      | <DATE> | <DATE> |
+| 3 | TASK00004 | └ Find pynt frem     | Open        | Medium   | <DATE> | <DATE> |
+| 4 | TASK00005 | └ Sæt stjerne på     | Open        | High     | -          | <DATE> |
+| 5 | TASK00002 | Ryd garagen          | Open        | Low      | -          | <DATE> |
++---+-----------+----------------------+-------------+----------+------------+------------+
+
+
+ID:          TASK00003
+Name:        Køb lys
+Status:      Open
+Priority:    Low
+Created:     <TS>
+Deadline:    <DATE> (in 5 days)
+Parent:      TASK00001 - Pynt juletræet
+Description:
+  Til lyskæden.
+
+New state
+  1) Open
+  2) In progress
+  3) Complete
+  4) Cancelled
+  5) Archived
+State changed to Complete.
+
+ID:          TASK00003
+Name:        Køb lys
+Status:      Complete
+Priority:    Low
+Created:     <TS>
+Deadline:    <DATE>
+Parent:      TASK00001 - Pynt juletræet
+Description:
+  Til lyskæden.
+
+
+Showing 5 of 5 tasks | Filter: all except Archived, any priority | Sort: id
++---+-----------+----------------------+-------------+----------+------------+------------+
+| # | ID        | Name                 | Status      | Priority | Deadline   | Created    |
++---+-----------+----------------------+-------------+----------+------------+------------+
+| 1 | TASK00001 | Pynt juletræet (1/3) | Open        | Medium   | <DATE> | <DATE> |
+| 2 | TASK00003 | └ Køb lys            | Complete    | Low      | <DATE> | <DATE> |
+| 3 | TASK00004 | └ Find pynt frem     | Open        | Medium   | <DATE> | <DATE> |
+| 4 | TASK00005 | └ Sæt stjerne på     | Open        | High     | -          | <DATE> |
+| 5 | TASK00002 | Ryd garagen          | Open        | Low      | -          | <DATE> |
++---+-----------+----------------------+-------------+----------+------------+------------+
+
+
+ID:          TASK00004
+Name:        Find pynt frem
+Status:      Open
+Priority:    Medium
+Created:     <TS>
+Deadline:    <DATE> (in 30 days)
+Parent:      TASK00001 - Pynt juletræet
+Description:
+  Kasserne på loftet.
+
+Subtasks cannot have subtasks.
+
+ID:          TASK00004
+Name:        Find pynt frem
+Status:      Open
+Priority:    Medium
+Created:     <TS>
+Deadline:    <DATE> (in 30 days)
+Parent:      TASK00001 - Pynt juletræet
+Description:
+  Kasserne på loftet.
+
+New state
+  1) Open
+  2) In progress
+  3) Complete
+  4) Cancelled
+  5) Archived
+State changed to Cancelled.
+
+ID:          TASK00004
+Name:        Find pynt frem
+Status:      Cancelled
+Priority:    Medium
+Created:     <TS>
+Deadline:    <DATE>
+Parent:      TASK00001 - Pynt juletræet
+Description:
+  Kasserne på loftet.
+
+
+Showing 5 of 5 tasks | Filter: all except Archived, any priority | Sort: id
++---+-----------+----------------------+-------------+----------+------------+------------+
+| # | ID        | Name                 | Status      | Priority | Deadline   | Created    |
++---+-----------+----------------------+-------------+----------+------------+------------+
+| 1 | TASK00001 | Pynt juletræet (1/2) | Open        | Medium   | <DATE> | <DATE> |
+| 2 | TASK00003 | └ Køb lys            | Complete    | Low      | <DATE> | <DATE> |
+| 3 | TASK00004 | └ Find pynt frem     | Cancelled   | Medium   | <DATE> | <DATE> |
+| 4 | TASK00005 | └ Sæt stjerne på     | Open        | High     | -          | <DATE> |
+| 5 | TASK00002 | Ryd garagen          | Open        | Low      | -          | <DATE> |
++---+-----------+----------------------+-------------+----------+------------+------------+
+
+
+ID:          TASK00005
+Name:        Sæt stjerne på
+Status:      Open
+Priority:    High
+Created:     <TS>
+Deadline:    none
+Parent:      TASK00001 - Pynt juletræet
+Description:
+  
+
+New state
+  1) Open
+  2) In progress
+  3) Complete
+  4) Cancelled
+  5) Archived
+State changed to Complete.
+TASK00001 changed to Complete.
+
+ID:          TASK00005
+Name:        Sæt stjerne på
+Status:      Complete
+Priority:    High
+Created:     <TS>
+Deadline:    none
+Parent:      TASK00001 - Pynt juletræet
+Description:
+  
+
+
+Showing 5 of 5 tasks | Filter: all except Archived, any priority | Sort: id
++---+-----------+----------------------+-------------+----------+------------+------------+
+| # | ID        | Name                 | Status      | Priority | Deadline   | Created    |
++---+-----------+----------------------+-------------+----------+------------+------------+
+| 1 | TASK00001 | Pynt juletræet (2/2) | Complete    | Medium   | <DATE> | <DATE> |
+| 2 | TASK00003 | └ Køb lys            | Complete    | Low      | <DATE> | <DATE> |
+| 3 | TASK00004 | └ Find pynt frem     | Cancelled   | Medium   | <DATE> | <DATE> |
+| 4 | TASK00005 | └ Sæt stjerne på     | Complete    | High     | -          | <DATE> |
+| 5 | TASK00002 | Ryd garagen          | Open        | Low      | -          | <DATE> |
++---+-----------+----------------------+-------------+----------+------------+------------+
+
+
+ID:          TASK00005
+Name:        Sæt stjerne på
+Status:      Complete
+Priority:    High
+Created:     <TS>
+Deadline:    none
+Parent:      TASK00001 - Pynt juletræet
+Description:
+  
+
+New state
+  1) Open
+  2) In progress
+  3) Complete
+  4) Cancelled
+  5) Archived
+State changed to Open.
+TASK00001 changed to In progress.
+
+ID:          TASK00005
+Name:        Sæt stjerne på
+Status:      Open
+Priority:    High
+Created:     <TS>
+Deadline:    none
+Parent:      TASK00001 - Pynt juletræet
+Description:
+  
+
+Deadline set to <DATE>.
+Warning: the deadline is after the deadline of TASK00001 (<DATE>).
+
+ID:          TASK00005
+Name:        Sæt stjerne på
+Status:      Open
+Priority:    High
+Created:     <TS>
+Deadline:    <DATE> (in 30 days)
+Parent:      TASK00001 - Pynt juletræet
+Description:
+  
+
+
+Showing 5 of 5 tasks | Filter: all except Archived, any priority | Sort: id
++---+-----------+----------------------+-------------+----------+------------+------------+
+| # | ID        | Name                 | Status      | Priority | Deadline   | Created    |
++---+-----------+----------------------+-------------+----------+------------+------------+
+| 1 | TASK00001 | Pynt juletræet (1/2) | In progress | Medium   | <DATE> | <DATE> |
+| 2 | TASK00003 | └ Køb lys            | Complete    | Low      | <DATE> | <DATE> |
+| 3 | TASK00004 | └ Find pynt frem     | Cancelled   | Medium   | <DATE> | <DATE> |
+| 4 | TASK00005 | └ Sæt stjerne på     | Open        | High     | <DATE> | <DATE> |
+| 5 | TASK00002 | Ryd garagen          | Open        | Low      | -          | <DATE> |
++---+-----------+----------------------+-------------+----------+------------+------------+
+
+Filter by state
+  1) Everything except Archived
+  2) All states
+  3) Open
+  4) In progress
+  5) Complete
+  6) Cancelled
+  7) Archived
+Filter by priority
+  1) Any priority
+  2) Low
+  3) Medium
+  4) High
+
+Showing 2 of 5 tasks | Filter: Open, any priority | Sort: id
++---+-----------+----------------------+-------------+----------+------------+------------+
+| # | ID        | Name                 | Status      | Priority | Deadline   | Created    |
++---+-----------+----------------------+-------------+----------+------------+------------+
+| 1 | TASK00001 | Pynt juletræet (1/2) | In progress | Medium   | <DATE> | <DATE> |
+| 2 | TASK00005 | └ Sæt stjerne på     | Open        | High     | <DATE> | <DATE> |
+| 3 | TASK00002 | Ryd garagen          | Open        | Low      | -          | <DATE> |
++---+-----------+----------------------+-------------+----------+------------+------------+
+
+Sort by
+  1) ID
+  2) Priority
+  3) State
+  4) Deadline
+
+Showing 2 of 5 tasks | Filter: Open, any priority | Sort: priority
++---+-----------+----------------------+-------------+----------+------------+------------+
+| # | ID        | Name                 | Status      | Priority | Deadline   | Created    |
++---+-----------+----------------------+-------------+----------+------------+------------+
+| 1 | TASK00001 | Pynt juletræet (1/2) | In progress | Medium   | <DATE> | <DATE> |
+| 2 | TASK00005 | └ Sæt stjerne på     | Open        | High     | <DATE> | <DATE> |
+| 3 | TASK00002 | Ryd garagen          | Open        | Low      | -          | <DATE> |
++---+-----------+----------------------+-------------+----------+------------+------------+
+
+Filter by state
+  1) Everything except Archived
+  2) All states
+  3) Open
+  4) In progress
+  5) Complete
+  6) Cancelled
+  7) Archived
+Filter by priority
+  1) Any priority
+  2) Low
+  3) Medium
+  4) High
+
+Showing 5 of 5 tasks | Filter: all except Archived, any priority | Sort: priority
++---+-----------+----------------------+-------------+----------+------------+------------+
+| # | ID        | Name                 | Status      | Priority | Deadline   | Created    |
++---+-----------+----------------------+-------------+----------+------------+------------+
+| 1 | TASK00001 | Pynt juletræet (1/2) | In progress | Medium   | <DATE> | <DATE> |
+| 2 | TASK00005 | └ Sæt stjerne på     | Open        | High     | <DATE> | <DATE> |
+| 3 | TASK00004 | └ Find pynt frem     | Cancelled   | Medium   | <DATE> | <DATE> |
+| 4 | TASK00003 | └ Køb lys            | Complete    | Low      | <DATE> | <DATE> |
+| 5 | TASK00002 | Ryd garagen          | Open        | Low      | -          | <DATE> |
++---+-----------+----------------------+-------------+----------+------------+------------+
+
+
+ID:          TASK00001
+Name:        Pynt juletræet
+Status:      In progress
+Priority:    Medium
+Created:     <TS>
+Deadline:    <DATE> (in 10 days)
+Description:
+  Hele familien hjælper.
+
+Subtasks: 1/2 complete
+  TASK00003  Complete     Køb lys  <DATE>
+  TASK00004  Cancelled    Find pynt frem  <DATE>
+  TASK00005  Open         Sæt stjerne på  <DATE>
+
+Deadline set to <DATE>.
+Warning: these subtasks are due after the new deadline:
+  TASK00005 (<DATE>)
+
+ID:          TASK00001
+Name:        Pynt juletræet
+Status:      In progress
+Priority:    Medium
+Created:     <TS>
+Deadline:    <DATE> (in 5 days)
+Description:
+  Hele familien hjælper.
+
+Subtasks: 1/2 complete
+  TASK00003  Complete     Køb lys  <DATE>
+  TASK00004  Cancelled    Find pynt frem  <DATE>
+  TASK00005  Open         Sæt stjerne på  <DATE>
+
+New state
+  1) Open
+  2) In progress
+  3) Complete
+  4) Cancelled
+  5) Archived
+TASK00001 has 1 open subtask(s). What should happen to them?
+  1) Cancel them too
+  2) Leave them as they are
+  3) Don't change TASK00001
+State not changed.
+
+ID:          TASK00001
+Name:        Pynt juletræet
+Status:      In progress
+Priority:    Medium
+Created:     <TS>
+Deadline:    <DATE> (in 5 days)
+Description:
+  Hele familien hjælper.
+
+Subtasks: 1/2 complete
+  TASK00003  Complete     Køb lys  <DATE>
+  TASK00004  Cancelled    Find pynt frem  <DATE>
+  TASK00005  Open         Sæt stjerne på  <DATE>
+
+New state
+  1) Open
+  2) In progress
+  3) Complete
+  4) Cancelled
+  5) Archived
+TASK00001 has 1 open subtask(s). What should happen to them?
+  1) Cancel them too
+  2) Leave them as they are
+  3) Don't change TASK00001
+State changed to Cancelled.
+TASK00005 changed to Cancelled.
+
+ID:          TASK00001
+Name:        Pynt juletræet
+Status:      Cancelled
+Priority:    Medium
+Created:     <TS>
+Deadline:    <DATE>
+Description:
+  Hele familien hjælper.
+
+Subtasks: 1/1 complete
+  TASK00003  Complete     Køb lys  <DATE>
+  TASK00004  Cancelled    Find pynt frem  <DATE>
+  TASK00005  Cancelled    Sæt stjerne på  <DATE>
+
+New state
+  1) Open
+  2) In progress
+  3) Complete
+  4) Cancelled
+  5) Archived
+TASK00001 has 3 unarchived subtask(s). What should happen to them?
+  1) Archive them too
+  2) Leave them as they are
+  3) Don't change TASK00001
+State changed to Archived.
+TASK00003 changed to Archived.
+TASK00004 changed to Archived.
+TASK00005 changed to Archived.
+
+ID:          TASK00001
+Name:        Pynt juletræet
+Status:      Archived
+Priority:    Medium
+Created:     <TS>
+Deadline:    <DATE>
+Description:
+  Hele familien hjælper.
+
+Subtasks:
+  TASK00003  Archived     Køb lys  <DATE>
+  TASK00004  Archived     Find pynt frem  <DATE>
+  TASK00005  Archived     Sæt stjerne på  <DATE>
+
+
+Showing 1 of 5 tasks | Filter: all except Archived, any priority | Sort: priority
++---+-----------+-------------+-------------+----------+------------+------------+
+| # | ID        | Name        | Status      | Priority | Deadline   | Created    |
++---+-----------+-------------+-------------+----------+------------+------------+
+| 1 | TASK00002 | Ryd garagen | Open        | Low      | -          | <DATE> |
++---+-----------+-------------+-------------+----------+------------+------------+
+
+Filter by state
+  1) Everything except Archived
+  2) All states
+  3) Open
+  4) In progress
+  5) Complete
+  6) Cancelled
+  7) Archived
+Filter by priority
+  1) Any priority
+  2) Low
+  3) Medium
+  4) High
+
+Showing 5 of 5 tasks | Filter: all states, any priority | Sort: priority
++---+-----------+------------------+-------------+----------+------------+------------+
+| # | ID        | Name             | Status      | Priority | Deadline   | Created    |
++---+-----------+------------------+-------------+----------+------------+------------+
+| 1 | TASK00001 | Pynt juletræet   | Archived    | Medium   | <DATE> | <DATE> |
+| 2 | TASK00005 | └ Sæt stjerne på | Archived    | High     | <DATE> | <DATE> |
+| 3 | TASK00004 | └ Find pynt frem | Archived    | Medium   | <DATE> | <DATE> |
+| 4 | TASK00003 | └ Køb lys        | Archived    | Low      | <DATE> | <DATE> |
+| 5 | TASK00002 | Ryd garagen      | Open        | Low      | -          | <DATE> |
++---+-----------+------------------+-------------+----------+------------+------------+
+
+|======================|
+|===  Plan My Bash  ===|
+|=========Task=========|
+|=== 1.  Create     ===|
+|=== 2.   List      ===|
+|=== 3.   Exit      ===|
+|======================|
+Goodbye!

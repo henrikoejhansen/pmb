@@ -269,9 +269,21 @@ task_body() {
 # KEY: status | priority | deadline | parent | assignee | project (empty VALUE clears it).
 # Writes the change and logs it; every other field, and the body, is kept.
 # Setting the value a task already has does nothing.
+# Returns 2, and changes nothing, when VALUE is Complete for a task that still
+# has open subtasks; BLOCKERS then holds their IDs (the completion rule).
 update_task() {
-	local file="$1" key="$2" value body old=""
+	local file="$1" key="$2" value body old="" id
 	value=$(one_line "$3")
+	id=${file##*/}
+	id=${id%.txt}
+	BLOCKERS=()
+	if [[ $key == status && $value == Complete ]]; then
+		load_subtasks "$id"
+		if ((${#SUB_OPEN[@]} > 0)); then
+			BLOCKERS=("${SUB_OPEN[@]}")
+			return 2
+		fi
+	fi
 	load_task "$file"
 	body=$(task_body "$file")
 	case $key in
@@ -375,6 +387,70 @@ add_task() {
 		[[ -n ${!key} ]] && log_event "$NEW_TASK_ID" "$key" "" "${!key}" "$created"
 	done
 	return 0
+}
+
+# ---------- Subtasks ----------
+#
+# A subtask is a task whose header has "parent: TASK00001". One level only: a
+# subtask's parent is always a top-level task. A parent can only become
+# Complete when none of its subtasks is still Open or In progress (update_task
+# enforces it). Functions here call load_task, so they overwrite T_*.
+
+# is_open_status STATUS: true for Open and In progress (work still to do)
+is_open_status() {
+	[[ $1 == "Open" || $1 == "In progress" ]]
+}
+
+# subtask_ids PARENT_ID: print the IDs of its subtasks, one per line, in ID order.
+# Only the header is searched, so a description mentioning "parent:" never counts.
+subtask_ids() {
+	local files=("$TASK_DIR"/TASK*.txt)
+	[[ -e ${files[0]} ]] || return 0
+	awk -v want="parent: $1" '
+		FNR == 1 { header = 1 }
+		header && $0 == "" { header = 0 }
+		header && $0 == want { f = FILENAME; sub(/.*\//, "", f); sub(/\.txt$/, "", f); print f }
+	' "${files[@]}"
+}
+
+# load_subtasks PARENT_ID: its subtasks, in ID order, as SUB_IDS, SUB_NAMES,
+# SUB_STATUSES and SUB_DEADLINES; SUB_OPEN holds the IDs still Open or In
+# progress. Progress (e.g. 2/5) is SUB_DONE (Complete) of SUB_COUNTED (every
+# subtask except Cancelled and Archived ones).
+load_subtasks() {
+	SUB_IDS=() SUB_NAMES=() SUB_STATUSES=() SUB_DEADLINES=() SUB_OPEN=()
+	SUB_DONE=0 SUB_COUNTED=0
+	local id
+	while IFS= read -r id; do
+		[[ -n $id ]] || continue
+		load_task "$TASK_DIR/$id.txt"
+		SUB_IDS+=("$id")
+		SUB_NAMES+=("$T_NAME")
+		SUB_STATUSES+=("$T_STATUS")
+		SUB_DEADLINES+=("$T_DEADLINE")
+		case $T_STATUS in
+			Open | "In progress") SUB_OPEN+=("$id"); SUB_COUNTED=$((SUB_COUNTED + 1)) ;;
+			Complete) SUB_DONE=$((SUB_DONE + 1)); SUB_COUNTED=$((SUB_COUNTED + 1)) ;;
+		esac
+	done < <(subtask_ids "$1")
+}
+
+# add_subtask PARENT_ID NAME DESCRIPTION PRIORITY DEADLINE: create a subtask that
+# inherits the parent's project and assignee. Sets NEW_TASK_ID.
+# Returns 2 if the parent does not exist, 3 if the parent is itself a subtask
+# (one level only), 4 if the parent is Complete, 1 if saving failed.
+add_subtask() {
+	local parent="$1" pfile="$TASK_DIR/$1.txt"
+	[[ -f $pfile ]] || return 2
+	load_task "$pfile"
+	[[ -z $T_PARENT ]] || return 3
+	[[ $T_STATUS != "Complete" ]] || return 4
+	add_task "$2" "$3" "$4" "$5" "$parent" "$T_ASSIGNEE" "$T_PROJECT"
+}
+
+# deadline_after A B: true when both are set and A is later than B
+deadline_after() {
+	[[ -n $1 && -n $2 && $1 > $2 ]]
 }
 
 # storage_init: set the paths, make sure the directory and counter exist, and
