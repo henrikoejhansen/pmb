@@ -16,6 +16,7 @@ attached: plan-my-bash
 - **One repository** for the whole family, with pmb-task's history kept.
 - **Documentation** for the whole family in `pmb-docs`.
 - Fixed: [ISSUE00009](issues/archive/ISSUE00009.md) quoted a link that led nowhere from where it stood ([ISSUE00010](issues/archive/ISSUE00010.md)).
+- **`.gitignore`** for editor and system leftovers, such as Vim's swap files, after one was committed by mistake ([ISSUE00014](issues/archive/ISSUE00014.md)).
 - **Issues and features name other records by ID:** inside a record, another record is named by its ID and a file by its path from the repository root, so nothing breaks when a record moves to the archive. The navigation pages keep their links ([FEAT00025](features/archive/FEAT00025.md)).
 - **Archive for finished issues and features:** closed, done and cancelled records move to `pmb-docs/issues/archive/` and `pmb-docs/features/archive/`, so the folders themselves show the work still to do ([FEAT00024](features/archive/FEAT00024.md)).
 - **Issues and features can be cancelled:** an issue that won't be fixed and a feature that won't be built get `status: Cancelled` and a section saying why, instead of being deleted ([FEAT00024](features/archive/FEAT00024.md)).

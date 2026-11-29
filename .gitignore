@@ -1,0 +1,20 @@
+# Editor and system leftovers. Nothing Plan my Bash makes or needs is here.
+
+# Vim: swap files, backups, undo files
+[._]*.s[a-v][a-z]
+!*.svg
+[._]*.sw[a-p]
+[._]s[a-rt-v][a-z]
+[._]ss[a-gi-z]
+[._]sw[a-p]
+*~
+*.un~
+Session.vim
+
+# Emacs: auto-save and lock files
+\#*\#
+.\#*
+
+# macOS and Windows folder metadata
+.DS_Store
+Thumbs.db
