@@ -44,7 +44,7 @@ Any error, failed test or problem you find gets an issue, always. That includes:
 - a test that fails, even when the fix is quick;
 - mistakes in your own work, code or tests, found before you commit it.
 
-A mistake that is found and fixed before its work is committed is filed as a closed issue: its sections as usual, a line saying it was found and fixed while building the feature or fix it belonged to, and **Fixed in** naming that commit. [ISSUE00002](pmb-docs/issues/ISSUE00002.md) to [ISSUE00004](pmb-docs/issues/ISSUE00004.md) are examples.
+A mistake that is found and fixed before its work is committed is filed as a closed issue, straight into `pmb-docs/issues/archive/`: its sections as usual, a line saying it was found and fixed while building the feature or fix it belonged to, and **Fixed in** naming that commit. [ISSUE00002](pmb-docs/issues/archive/ISSUE00002.md) to [ISSUE00004](pmb-docs/issues/archive/ISSUE00004.md) are examples.
 
 Filing it is not the same as fixing it now: an error outside what you're doing stays an open issue, to fix as its own piece of work (see [One thing at a time](#one-thing-at-a-time)).
 
@@ -54,7 +54,7 @@ Filing it is not the same as fixing it now: an error outside what you're doing s
 3. **Make the fix.**
 4. **Test it.** Add or update a test that fails without the fix, and run every suite (see [Tests](#tests)).
 5. **Update the docs** in the same commit: the pages in [pmb-docs](pmb-docs/README.md) the fix affects, and an entry under *Unreleased* in the [changelog](pmb-docs/changelog.md).
-6. **Close the issue** in the same commit: `status: Closed`, a `closed:` date, and a **Fix** section in the issue (see [Closing an issue](#closing-an-issue)).
+6. **Close the issue** in the same commit: `status: Closed`, a `closed:` date, a **Fix** section in the issue (see [Closing an issue](#closing-an-issue)), and the issue moved to `pmb-docs/issues/archive/`, with every link to and from it updated (see [Moving to the archive](pmb-docs/issues/README.md#moving-to-the-archive)).
 7. **Commit** (see [Commits](#commits)). The message ends with "Closes ISSUE0000N".
 8. **Record the commit** in the issue, in a second small commit (see below).
 
@@ -71,7 +71,7 @@ A commit can't contain its own hash, so this takes two commits:
 1. **The fix**, with its tests, docs, changelog entry and the closed issue, where "Fixed in" still says `PENDING`. Its message ends with "Closes ISSUE0000N".
 2. **"Record the fix commit for ISSUE0000N"**, right after, which only replaces `PENDING` with the fix commit's short hash and subject.
 
-[ISSUE00001](pmb-docs/issues/ISSUE00001.md) (`1b7d2fd` and `9074bbb`) is the example to follow.
+[ISSUE00001](pmb-docs/issues/archive/ISSUE00001.md) (`1b7d2fd` and `9074bbb`) is the example to follow.
 
 ### Building a feature
 1. **Write the feature**, or pick an open one: what, why, and the scope.
@@ -89,13 +89,13 @@ A finished feature documents itself, so anyone can later see what was built, why
 - **Tests:** what now checks it.
 - **Built in:** every commit of the feature.
 
-The last step's commit sets `status: Done`, adds a `done:` date and adds the **Done** section, with "Built in" still saying `PENDING`. Right after, **"Record the commits for FEAT0000N"** replaces `PENDING` with the short hash and subject of each commit, and does nothing else.
+The last step's commit sets `status: Done`, adds a `done:` date and adds the **Done** section, with "Built in" still saying `PENDING`, and moves the feature to `pmb-docs/features/archive/`, with every link to and from it updated (see [Moving to the archive](pmb-docs/features/README.md#moving-to-the-archive)). Right after, **"Record the commits for FEAT0000N"** replaces `PENDING` with the short hash and subject of each commit, and does nothing else.
 
 ### Cancelling an issue or a feature
 An issue that won't be fixed, or a feature that won't be built, is cancelled, not deleted, so the reason stays on record.
 
 1. **Agree on it** first: cancelling is a decision, like a scope.
-2. **Cancel it** in one commit: `status: Cancelled`, a `cancelled:` date, and a **Cancelled** section saying why (see [Issues](pmb-docs/issues/README.md#the-life-of-an-issue) and [Features](pmb-docs/features/README.md#the-life-of-a-feature)). Update or remove links that call it open or planned, such as a roadmap item. The message ends with "Cancels ISSUE0000N" or "Cancels FEAT0000N".
+2. **Cancel it** in one commit: `status: Cancelled`, a `cancelled:` date, and a **Cancelled** section saying why (see [Issues](pmb-docs/issues/README.md#the-life-of-an-issue) and [Features](pmb-docs/features/README.md#the-life-of-a-feature)). Move it to the `archive` folder next to it, and update every link to and from it. Update or remove links that call it open or planned, such as a roadmap item. The message ends with "Cancels ISSUE0000N" or "Cancels FEAT0000N".
 
 No code changes, so there is no hash to record afterwards.
 

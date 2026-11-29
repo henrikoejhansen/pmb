@@ -54,7 +54,7 @@ $ pmb ──► pmb (finds the repository through any symlink)
 | `lib/records.sh`        | Reading the shared record format (`read_record`, `header_value`) |
 | `lib/products.sh`       | Finding products (`discover_products`, `find_product`)          |
 | `lib/screen.sh`         | Drawing (`render_home`), colors, text helpers (`fit`, `fit_to`, `wrap`), the terminal (`term_enter`, `term_leave`, `screen_start`, `screen_stop`, `read_key`) and the dialogs |
-| `lib/splash.sh`         | The splash screen's frames (`render_splash`, `splash_fits`). Not played yet: see [FEAT00001](../features/FEAT00001.md) |
+| `lib/splash.sh`         | The splash screen's frames (`render_splash`, `splash_fits`). Not played yet: see [FEAT00001](../features/archive/FEAT00001.md) |
 | `tests/tui.sh`          | Tests for all of the above, including the full screen           |
 | `tests/pty_drive.py`    | Runs the full screen in a pseudo-terminal for the tests         |
 

@@ -35,7 +35,7 @@ Where Plan my Bash is heading. Every planned item has a [feature](features/READM
 Products can have a full screen of their own, opened inside pmb without leaving the full screen. Shared dialogs for choosing, typing, confirming and messages. pmb-task's full screen is the first.
 
 ### Splash screen (done)
-`pmb` opens with "Plan my Bash" fading in on a field of stars; any key skips it, `PMB_NO_SPLASH=1` turns it off ([FEAT00001](features/FEAT00001.md)).
+`pmb` opens with "Plan my Bash" fading in on a field of stars; any key skips it, `PMB_NO_SPLASH=1` turns it off ([FEAT00001](features/archive/FEAT00001.md)).
 
 ### Next
 - **An overview on the home screen:** overdue and due-soon tasks, active projects, using the shared deadline rule ([FEAT00005](features/FEAT00005.md))
@@ -85,5 +85,5 @@ Edit name and description in the app ([FEAT00016](features/FEAT00016.md)); delet
 - **pmb-docs:** doc IDs, and which side holds the link. See [pmb-docs](products/pmb-docs.md); the first step of [FEAT00010](features/FEAT00010.md).
 - **pmb-project:** project states, dates, owner. See [pmb-project](products/pmb-project.md); the first step of [FEAT00006](features/FEAT00006.md).
 - **pmb-calendar:** view-only or editable. See [pmb-calendar](products/pmb-calendar.md); the first step of [FEAT00009](features/FEAT00009.md).
-- **pmb-tui:** Add an animated intro splash screen, ASCII art, that "fades in" Plan My Bash with stars. The splash screen can then be disabled in a new module called "pmb-settings". Now [FEAT00001](features/FEAT00001.md).
+- **pmb-tui:** Add an animated intro splash screen, ASCII art, that "fades in" Plan My Bash with stars. The splash screen can then be disabled in a new module called "pmb-settings". Now [FEAT00001](features/archive/FEAT00001.md).
 - **pmb-settings:** Stores all properties and settings related to Plan My Bash. Now [FEAT00012](features/FEAT00012.md).

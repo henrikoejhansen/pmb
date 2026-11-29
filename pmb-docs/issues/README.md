@@ -5,7 +5,10 @@ attached: plan-my-bash
 
 An issue is an error in Plan my Bash: something crashes, gives the wrong result, or does not do what the docs say. Every error gets one, however small, and however quickly it is fixed. New things, and changes to something that works, are [features](../features/README.md) instead.
 
-Each issue is a record of its own, in this folder: `ISSUE00001.md`, `ISSUE00002.md`, ... The record is the only place that tracks the issue. There is no list to keep up to date: to see what is open, ask the records (see [Finding issues](#finding-issues)).
+Each issue is a record of its own: `ISSUE00001.md`, `ISSUE00002.md`, ... The record is the only place that tracks the issue. There is no list to keep up to date: to see what is open, ask the records (see [Finding issues](#finding-issues)).
+
+- **This folder** holds the open issues: the errors still to fix.
+- **[archive/](archive/)** holds the closed and cancelled ones. They stay in the repository, because they explain why the code looks the way it does.
 
 ## What an issue is for
 An issue does two jobs:
@@ -52,11 +55,11 @@ The sections:
 - **Fix:** added when the issue is closed (see below).
 - **Cancelled:** added instead of a Fix when the issue is cancelled (see below).
 
-The number is one higher than the highest `ISSUE` file here. Numbers are never reused, not even when an issue turns out to be wrong.
+The number is one higher than the highest `ISSUE` file, in this folder or in the archive. Numbers are never reused, not even when an issue turns out to be wrong.
 
 ## The life of an issue
 1. **Open.** Filed as soon as the error is found, with `status: Open`. Filing it is not fixing it: an error found while doing something else stays open, to be fixed as a piece of work of its own.
-2. **Closed.** The commit that fixes it also closes it: `status: Closed`, a `closed:` date, and a **Fix** section at the end:
+2. **Closed.** The commit that fixes it also closes it: `status: Closed`, a `closed:` date, and a **Fix** section at the end. The same commit moves it to the archive (`git mv pmb-docs/issues/ISSUE0000N.md pmb-docs/issues/archive/`) and updates every link to and from it (see [Moving to the archive](#moving-to-the-archive)).
 
 ```
 ## Fix
@@ -70,7 +73,7 @@ Mention suggestions that were left out, and why.
 **Fixed in:** commit `PENDING` (recorded after the commit).
 ```
 
-3. **Recorded.** A commit can't name its own hash, so the next commit replaces `PENDING` with the fix commit's short hash and subject.
+3. **Recorded.** A commit can't name its own hash, so the next commit replaces `PENDING` with the fix commit's short hash and subject, in the archived record.
 
 An issue that is not fixed is **cancelled** instead: `status: Cancelled`, a `cancelled:` date, and a **Cancelled** section at the end saying why:
 
@@ -80,11 +83,23 @@ An issue that is not fixed is **cancelled** instead: `status: Cancelled`, a `can
 of which issue, can't be reproduced, or won't be fixed, and why not.
 ```
 
-Nothing in the code changes, so cancelling is one commit, and there is no hash to record. An issue that turns out to be a wish, not an error, is cancelled with a link to the [feature](../features/README.md) that takes it over.
+Nothing in the code changes, so cancelling is one commit, and there is no hash to record. That commit moves the issue to the archive, like a closed one. An issue that turns out to be a wish, not an error, is cancelled with a link to the [feature](../features/README.md) that takes it over.
 
-A mistake in your own work that is found and fixed before that work is committed still gets an issue. It is filed already closed, with a line under its heading saying where it was found ("Found and fixed while building step 1 of FEAT00001, before it was committed."), and **Fixed in** names the commit that holds the fix. [ISSUE00002](ISSUE00002.md) is an example.
+A mistake in your own work that is found and fixed before that work is committed still gets an issue. It is filed already closed, with a line under its heading saying where it was found ("Found and fixed while building step 1 of FEAT00001, before it was committed."), and **Fixed in** names the commit that holds the fix. It goes straight into the archive. [ISSUE00002](archive/ISSUE00002.md) is an example.
 
-[ISSUE00001](ISSUE00001.md) shows a complete closed issue. [CONTRIBUTING](../../CONTRIBUTING.md#fixing-an-issue) has the working steps: agreeing the scope, tests, docs and the two commits.
+[ISSUE00001](archive/ISSUE00001.md) shows a complete closed issue. [CONTRIBUTING](../../CONTRIBUTING.md#fixing-an-issue) has the working steps: agreeing the scope, tests, docs and the two commits.
+
+## Moving to the archive
+Links are relative, so moving a record breaks the links to it and the links in it. Update both in the commit that moves it:
+
+- **Links to it,** from other docs and records: `issues/ISSUE00001.md` becomes `issues/archive/ISSUE00001.md`, and from another issue in this folder, `ISSUE00001.md` becomes `archive/ISSUE00001.md`.
+- **Links in it,** which are now one folder deeper: `../reference/colors.md` becomes `../../reference/colors.md`, `../features/FEAT00005.md` becomes `../../features/FEAT00005.md`, and a link to another archived issue loses its `archive/`.
+
+To find the links to it:
+
+```bash
+grep -rn 'ISSUE00001\.md' --include='*.md' .
+```
 
 ## How issues tie in
 - **Commits:** the fix commit's message ends with "Closes ISSUE0000N" (or "Cancels ISSUE0000N" when it is cancelled), so `git log --grep=ISSUE0000N` finds everything about an issue.
@@ -92,17 +107,23 @@ A mistake in your own work that is found and fixed before that work is committed
 - **Other docs** can link an issue while it is open, for example the [roadmap](../roadmap.md) when an error holds something up. Those links are removed or updated when it is closed.
 
 ## Finding issues
-The records are plain text, so `grep` answers most questions:
+The records are plain text, so `grep` answers most questions. `-s` keeps `grep` quiet when there are no open records at all:
 
 ```bash
 # Open issues, with their titles
-grep -l '^status: Open' pmb-docs/issues/ISSUE*.md | xargs grep -H '^title:'
+grep -sH '^title:' pmb-docs/issues/ISSUE*.md
 
 # Open issues for one product
-grep -l '^status: Open' pmb-docs/issues/ISSUE*.md | xargs grep -l '^attached:.*pmb-task'
+grep -sl '^attached:.*pmb-task' pmb-docs/issues/ISSUE*.md
 
 # Open issues with high priority
-grep -l '^status: Open' pmb-docs/issues/ISSUE*.md | xargs grep -l '^priority: High'
+grep -sl '^priority: High' pmb-docs/issues/ISSUE*.md
+
+# Every issue ever, open or archived
+find pmb-docs/issues -name 'ISSUE*.md' | sort
+
+# The highest number so far, for a new issue
+find pmb-docs/issues -name 'ISSUE*.md' | sed 's/.*ISSUE//; s/\.md//' | sort -n | tail -1
 
 # Everything about one issue, in the history
 git log --grep='ISSUE00001'

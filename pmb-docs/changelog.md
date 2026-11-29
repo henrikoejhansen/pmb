@@ -6,7 +6,7 @@ attached: plan-my-bash
 ## Plan my Bash
 
 ### Unreleased
-- **Splash screen:** `pmb` opens with "Plan my Bash" in ASCII art fading in on a field of twinkling stars, for about two seconds. Any key skips it; `PMB_NO_SPLASH=1` turns it off ([FEAT00001](features/FEAT00001.md)).
+- **Splash screen:** `pmb` opens with "Plan my Bash" in ASCII art fading in on a field of twinkling stars, for about two seconds. Any key skips it; `PMB_NO_SPLASH=1` turns it off ([FEAT00001](features/archive/FEAT00001.md)).
 - **The `pmb` command** opens pmb-tui, the full-screen ASCII home of Plan my Bash. It lists every product, opens the available ones and explains the planned ones. `pmb PRODUCT` starts a product directly and `pmb --list` lists them.
 - **Products describe themselves** in a `product.txt` in their folder, so new products appear in the TUI by themselves.
 - **Product screens:** a product can have its own full screen, which opens inside pmb without leaving the full screen. Shared dialogs for choosing, typing, confirming and messages.
@@ -15,17 +15,18 @@ attached: plan-my-bash
 - **One ID scheme:** a prefix and five digits for every record type, e.g. `TASK00001`, `PROJ00001`.
 - **One repository** for the whole family, with pmb-task's history kept.
 - **Documentation** for the whole family in `pmb-docs`.
-- **Issues and features can be cancelled:** an issue that won't be fixed and a feature that won't be built get `status: Cancelled` and a section saying why, instead of being deleted ([FEAT00024](features/FEAT00024.md)).
-- **Issues and features track themselves:** the issue and feature READMEs explain what the records are, how they move from status to status and how to find them with `grep`, instead of keeping a table of every record ([FEAT00023](features/FEAT00023.md)).
+- **Archive for finished issues and features:** closed, done and cancelled records move to `pmb-docs/issues/archive/` and `pmb-docs/features/archive/`, so the folders themselves show the work still to do ([FEAT00024](features/archive/FEAT00024.md)).
+- **Issues and features can be cancelled:** an issue that won't be fixed and a feature that won't be built get `status: Cancelled` and a section saying why, instead of being deleted ([FEAT00024](features/archive/FEAT00024.md)).
+- **Issues and features track themselves:** the issue and feature READMEs explain what the records are, how they move from status to status and how to find them with `grep`, instead of keeping a table of every record ([FEAT00023](features/archive/FEAT00023.md)).
 
 ## pmb-task
 
 ### Unreleased
 - **Full screen (v3):** pmb-task opens inside pmb, with the list and subtask tree, a task's details and history, single-key commands and dialogs for every action. `pmb task` opens it directly. The line menu stays, as `pmb-task.sh`.
 - The list logic (filter, sort, subtask tree) moved to `lib/view.sh`, shared by the line menu and the full screen.
-- Fixed: the color regression test (`color-pty`) had no expected output, so it failed wherever the `script` command was installed. Its output is now recorded and checked ([ISSUE00006](issues/ISSUE00006.md)).
-- Fixed: pmb-task's roadmap still said the color test's recording was missing ([ISSUE00009](issues/ISSUE00009.md)).
-- Fixed: the full screen's task list flickered on every key, because the screen was cleared after each one ([ISSUE00001](issues/ISSUE00001.md)).
+- Fixed: the color regression test (`color-pty`) had no expected output, so it failed wherever the `script` command was installed. Its output is now recorded and checked ([ISSUE00006](issues/archive/ISSUE00006.md)).
+- Fixed: pmb-task's roadmap still said the color test's recording was missing ([ISSUE00009](issues/archive/ISSUE00009.md)).
+- Fixed: the full screen's task list flickered on every key, because the screen was cleared after each one ([ISSUE00001](issues/archive/ISSUE00001.md)).
 - Tasks now live in `~/.pmb/task`. Tasks in `~/.pmb-task`, or in `~/.taskman` from before the rename, are moved there on the first start.
 - Fixed: starting pmb-task through a symlink (e.g. `~/.local/bin/pmb-task`) failed with `Cannot load .../lib/storage.sh`. The script now follows symlinks to find its library.
 
