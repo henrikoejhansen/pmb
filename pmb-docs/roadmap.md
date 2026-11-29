@@ -3,7 +3,7 @@ attached: plan-my-bash
 
 # Roadmap
 
-Where Plan my Bash is heading. When work on an item starts, it becomes a [feature](features/README.md), with its scope and steps. The detailed, checklist-level plan for pmb-task lives in [pmb-task/roadmap.md](../pmb-task/roadmap.md).
+Where Plan my Bash is heading. Every planned item has a [feature](features/README.md) (`FEAT00001`, ...), with its scope and steps; the links below lead to them. The detailed, checklist-level plan for pmb-task lives in [pmb-task/roadmap.md](../pmb-task/roadmap.md).
 
 ## The family
 
@@ -25,7 +25,7 @@ Where Plan my Bash is heading. When work on an item starts, it becomes a [featur
 | `product.txt` in every product folder                  | Done   |
 | The `pmb` command and the full-screen home (pmb-tui)   | Done   |
 | One ID scheme: a prefix and five digits (`TASK00001`, `PROJ00001`) | Done   |
-| Install script that links `pmb` into the `PATH`        | Planned |
+| Install script that links `pmb` into the `PATH`        | Planned: [FEAT00002](features/FEAT00002.md) |
 
 ## pmb-tui
 ### Groundwork (done)
@@ -35,10 +35,11 @@ Where Plan my Bash is heading. When work on an item starts, it becomes a [featur
 Products can have a full screen of their own, opened inside pmb without leaving the full screen. Shared dialogs for choosing, typing, confirming and messages. pmb-task's full screen is the first.
 
 ### Next
-- **An overview on the home screen:** overdue and due-soon tasks, active projects, using the shared deadline rule
-- **Search** across products
-- **Docs** attached to the selected product or record (with pmb-docs)
-- **Help screen** instead of the one-line key list
+- **An overview on the home screen:** overdue and due-soon tasks, active projects, using the shared deadline rule ([FEAT00005](features/FEAT00005.md))
+- **Search** across products ([FEAT00015](features/FEAT00015.md))
+- **Docs** attached to the selected product or record (with pmb-docs) ([FEAT00011](features/FEAT00011.md))
+- **Help screen** instead of the one-line key list ([FEAT00013](features/FEAT00013.md))
+- **Splash screen** when `pmb` starts ([FEAT00001](features/FEAT00001.md), in progress)
 
 ## pmb-task
 
@@ -48,24 +49,24 @@ Menu; one file per task; IDs that are never reused; states; priority; validated 
 ### v1.5: Subtasks, users, notifications and reports (in progress)
 | Part                    | Status |
 |-------------------------|--------|
-| Groundwork: storage library, event log, counter locking, optional fields, regression tests | Done (color test output still to record) |
+| Groundwork: storage library, event log, counter locking, optional fields, regression tests | Done (color test output still to record: [ISSUE00006](issues/ISSUE00006.md)) |
 | Subtasks                | Done   |
 | Assignees               | Done   |
-| Report view: summary by state and priority, time ranges, per-task timeline, per-assignee breakdown, metrics, Markdown export | Next |
-| Notification daemon `pmb-taskd.sh`: deadline notifications (3 days, today, overdue) via `notify-send` or `osascript`, once per level per task | After the report |
-| Showing projects in tasks and the list | Once pmb-project defines its records |
+| Report view: summary by state and priority, time ranges, per-task timeline, per-assignee breakdown, metrics, Markdown export | Next: [FEAT00003](features/FEAT00003.md) |
+| Notification daemon `pmb-taskd.sh`: deadline notifications (3 days, today, overdue) via `notify-send` or `osascript`, once per level per task | After the report: [FEAT00004](features/FEAT00004.md) |
+| Showing projects in tasks and the list | Once pmb-project defines its records: [FEAT00007](features/FEAT00007.md) |
 
 ### v2: Git-backed
-Data folder as a Git repository: a commit per change, undo, history per task, optional sync with a remote. With all data in `~/.pmb`, this can cover every tool at once.
+Data folder as a Git repository: a commit per change, undo, history per task, optional sync with a remote. With all data in `~/.pmb`, this can cover every tool at once. [FEAT00018](features/FEAT00018.md).
 
 ### v3: Full-screen client (done)
 pmb-task's full screen, opened from the `pmb` home screen or with `pmb task`: the list with the subtask tree, a task's details and history, `j`/`k` navigation, single-key commands, and dialogs for every action, with the same rules as the line menu. The line menu stays, as `pmb-task.sh`.
 
 ### v4: Polish
-Non-interactive commands (`pmb-task add`, `pmb-task done 3`, `--help`), ShellCheck-clean code, tests ported to `bats`, a README with a demo.
+Non-interactive commands (`pmb-task add`, `pmb-task done 3`, `--help`: [FEAT00019](features/FEAT00019.md)), ShellCheck-clean code ([FEAT00020](features/FEAT00020.md)), tests ported to `bats`, a README with a demo ([FEAT00021](features/FEAT00021.md)). The install script is [FEAT00002](features/FEAT00002.md).
 
 ### Ideas for later
-Edit name and description in the app; delete tasks; a "due soon" view; tags; deeper subtask nesting.
+Edit name and description in the app ([FEAT00016](features/FEAT00016.md)); delete tasks ([FEAT00017](features/FEAT00017.md)); search in the full screen ([FEAT00014](features/FEAT00014.md)); a "due soon" view; tags; deeper subtask nesting.
 
 ## Decisions
 ### Made
@@ -77,8 +78,9 @@ Edit name and description in the app; delete tasks; a "due soon" view; tags; dee
 
 ### Still open
 - **Notification daemon:** a long-running loop, or a one-shot check run by cron or a systemd timer? Proposal: build the one-shot first; the loop wraps it.
-- **Users:** free-text names or IDs, and tied to system accounts or not. To be settled with pmb-user.
-- **pmb-docs:** doc IDs, and which side holds the link. See [pmb-docs](products/pmb-docs.md).
-- **pmb-project:** project states, dates, owner. See [pmb-project](products/pmb-project.md).
+- **Users:** free-text names or IDs, and tied to system accounts or not. To be settled with pmb-user ([FEAT00008](features/FEAT00008.md)).
+- **pmb-docs:** doc IDs, and which side holds the link. See [pmb-docs](products/pmb-docs.md); the first step of [FEAT00010](features/FEAT00010.md).
+- **pmb-project:** project states, dates, owner. See [pmb-project](products/pmb-project.md); the first step of [FEAT00006](features/FEAT00006.md).
+- **pmb-calendar:** view-only or editable. See [pmb-calendar](products/pmb-calendar.md); the first step of [FEAT00009](features/FEAT00009.md).
 - **pmb-tui:** Add an animated intro splash screen, ASCII art, that "fades in" Plan My Bash with stars. The splash screen can then be disabled in a new module called "pmb-settings". Now [FEAT00001](features/FEAT00001.md).
-- **pmb-setting:** Stores all properties and settings related to Plan My Bash
+- **pmb-settings:** Stores all properties and settings related to Plan My Bash. Now [FEAT00012](features/FEAT00012.md).

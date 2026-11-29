@@ -131,4 +131,4 @@ These hold across all of Plan my Bash. The [architecture](pmb-docs/developer/arc
 ## Docs
 - Every page in `pmb-docs` starts with a header in the shared format: `title:` and `attached:` (the products it belongs to).
 - Write for everyone: plain words, short sentences, examples taken from real output.
-- The docs describe what the code does now. Plans go in the [roadmap](pmb-docs/roadmap.md), not on the product pages. When work on a roadmap item starts, it becomes a [feature](pmb-docs/features/README.md).
+- The docs describe what the code does now. Plans go in the [roadmap](pmb-docs/roadmap.md), not on the product pages. Every planned roadmap item has a [feature](pmb-docs/features/README.md), linked from the roadmap.
