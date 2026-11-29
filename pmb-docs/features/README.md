@@ -48,10 +48,11 @@ created: 2026-11-29
 | `title`    | One line, saying what we get                                    |
 | `attached` | The products it concerns, separated by commas (as for all docs) |
 | `type`     | `Addition` (something new) or `Change` (something that exists works differently) |
-| `status`   | `Planned`, `In progress` or `Done`                              |
+| `status`   | `Planned`, `In progress`, `Done` or `Cancelled`                 |
 | `priority` | `Low`, `Medium` or `High`, as for tasks                         |
 | `created`  | `YYYY-MM-DD`                                                    |
 | `done`     | `YYYY-MM-DD`, added when the feature is done                    |
+| `cancelled`| `YYYY-MM-DD`, added when the feature is cancelled               |
 
 The sections:
 
@@ -60,6 +61,7 @@ The sections:
 - **Scope:** what is **in**, and what is deliberately **out**. Things left out can become features of their own; link them.
 - **Steps:** the work split into [one thing at a time](../../CONTRIBUTING.md#one-thing-at-a-time). Each step is one commit, working and tested on its own, and is ticked off (`1. [x] ...`) in the commit that does it. A small feature has one step. Leave the section out until the steps are known.
 - **Done:** added when the feature is finished (see below).
+- **Cancelled:** added instead of Done when the feature is dropped (see below).
 
 The number is one higher than the highest `FEAT` file here. Numbers are never reused, not even when a feature is dropped.
 
@@ -83,10 +85,24 @@ Anything that turned out different from the plan, and why.
 
 4. **Recorded.** A commit can't name its own hash, so the next commit replaces `PENDING` with the short hash and subject of every commit in the feature, one per line.
 
+A feature that won't be built is **cancelled** instead, whether it is planned or in progress: `status: Cancelled`, a `cancelled:` date, and a **Cancelled** section at the end:
+
+```
+## Cancelled
+**Why.** Why it is dropped: no longer needed, replaced by another
+feature, or not worth what it costs.
+
+**What happens to it.** Where the idea went (another feature, the
+roadmap, or nowhere), and, if steps were already built, what stays and
+in which commits.
+```
+
+Cancelling is one commit, and there is no hash to record. A roadmap item that links the feature is removed or updated in the same commit.
+
 [FEAT00001](FEAT00001.md) shows a complete finished feature. [CONTRIBUTING](../../CONTRIBUTING.md#building-a-feature) has the working steps: agreeing the scope, tests, docs and commits.
 
 ## How features tie in
-- **Commits:** each step's message ends with "Part of FEAT0000N", and the last one's with "Completes FEAT0000N", so `git log --grep=FEAT0000N` finds the whole feature.
+- **Commits:** each step's message ends with "Part of FEAT0000N", and the last one's with "Completes FEAT0000N" (or "Cancels FEAT0000N" for the commit that cancels it), so `git log --grep=FEAT0000N` finds the whole feature.
 - **Roadmap:** every planned item on the [roadmap](../roadmap.md) links its feature. The roadmap says where things are heading; the feature holds the detail.
 - **Changelog:** each step that changes what people see gets an entry under *Unreleased* in the [changelog](../changelog.md), linking the feature.
 

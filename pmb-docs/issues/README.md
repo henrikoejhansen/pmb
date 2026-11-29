@@ -37,10 +37,11 @@ created: 2026-11-29
 | `title`    | One line, saying what is wrong                                  |
 | `attached` | The products it concerns, separated by commas (as for all docs) |
 | `type`     | `Bug`. Wishes are [features](../features/README.md)             |
-| `status`   | `Open` or `Closed`                                              |
+| `status`   | `Open`, `Closed` or `Cancelled`                                 |
 | `priority` | `Low`, `Medium` or `High`, as for tasks                         |
 | `created`  | `YYYY-MM-DD`                                                    |
 | `closed`   | `YYYY-MM-DD`, added when the issue is closed                    |
+| `cancelled`| `YYYY-MM-DD`, added when the issue is cancelled                 |
 
 The sections:
 
@@ -49,6 +50,7 @@ The sections:
 - **Cause:** why it happens. Leave it out until it is known.
 - **Suggested fix:** how it could be fixed. Leave it out until there is an idea.
 - **Fix:** added when the issue is closed (see below).
+- **Cancelled:** added instead of a Fix when the issue is cancelled (see below).
 
 The number is one higher than the highest `ISSUE` file here. Numbers are never reused, not even when an issue turns out to be wrong.
 
@@ -70,12 +72,22 @@ Mention suggestions that were left out, and why.
 
 3. **Recorded.** A commit can't name its own hash, so the next commit replaces `PENDING` with the fix commit's short hash and subject.
 
+An issue that is not fixed is **cancelled** instead: `status: Cancelled`, a `cancelled:` date, and a **Cancelled** section at the end saying why:
+
+```
+## Cancelled
+**Why.** Not an error after all (and what is really going on), a duplicate
+of which issue, can't be reproduced, or won't be fixed, and why not.
+```
+
+Nothing in the code changes, so cancelling is one commit, and there is no hash to record. An issue that turns out to be a wish, not an error, is cancelled with a link to the [feature](../features/README.md) that takes it over.
+
 A mistake in your own work that is found and fixed before that work is committed still gets an issue. It is filed already closed, with a line under its heading saying where it was found ("Found and fixed while building step 1 of FEAT00001, before it was committed."), and **Fixed in** names the commit that holds the fix. [ISSUE00002](ISSUE00002.md) is an example.
 
 [ISSUE00001](ISSUE00001.md) shows a complete closed issue. [CONTRIBUTING](../../CONTRIBUTING.md#fixing-an-issue) has the working steps: agreeing the scope, tests, docs and the two commits.
 
 ## How issues tie in
-- **Commits:** the fix commit's message ends with "Closes ISSUE0000N", so `git log --grep=ISSUE0000N` finds everything about an issue.
+- **Commits:** the fix commit's message ends with "Closes ISSUE0000N" (or "Cancels ISSUE0000N" when it is cancelled), so `git log --grep=ISSUE0000N` finds everything about an issue.
 - **Changelog:** the fix gets an entry under *Unreleased* in the [changelog](../changelog.md), linking the issue.
 - **Other docs** can link an issue while it is open, for example the [roadmap](../roadmap.md) when an error holds something up. Those links are removed or updated when it is closed.
 

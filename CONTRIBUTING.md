@@ -91,6 +91,14 @@ A finished feature documents itself, so anyone can later see what was built, why
 
 The last step's commit sets `status: Done`, adds a `done:` date and adds the **Done** section, with "Built in" still saying `PENDING`. Right after, **"Record the commits for FEAT0000N"** replaces `PENDING` with the short hash and subject of each commit, and does nothing else.
 
+### Cancelling an issue or a feature
+An issue that won't be fixed, or a feature that won't be built, is cancelled, not deleted, so the reason stays on record.
+
+1. **Agree on it** first: cancelling is a decision, like a scope.
+2. **Cancel it** in one commit: `status: Cancelled`, a `cancelled:` date, and a **Cancelled** section saying why (see [Issues](pmb-docs/issues/README.md#the-life-of-an-issue) and [Features](pmb-docs/features/README.md#the-life-of-a-feature)). Update or remove links that call it open or planned, such as a roadmap item. The message ends with "Cancels ISSUE0000N" or "Cancels FEAT0000N".
+
+No code changes, so there is no hash to record afterwards.
+
 ## Tests
 Every commit leaves every suite passing:
 
@@ -111,7 +119,7 @@ See [Testing](pmb-docs/developer/testing.md) for writing tests.
 ## Commits
 - **Subject:** what the commit does, in the imperative, under about 72 characters: "Fix launching pmb-task through a symlink".
 - **Body:** why, and anything a reader would not see from the diff. Wrap at about 72 characters.
-- **Issues and features:** name the record the commit belongs to: "Closes ISSUE00001", "Part of FEAT00001" or "Completes FEAT00001". The follow-ups that record hashes are the only commits allowed to do nothing else.
+- **Issues and features:** name the record the commit belongs to: "Closes ISSUE00001", "Part of FEAT00001", "Completes FEAT00001", or "Cancels" either one. The follow-ups that record hashes are the only commits allowed to do nothing else.
 - One thing per commit (see above). If the body needs a bullet list of unrelated changes, split the commit.
 
 ## Conventions
