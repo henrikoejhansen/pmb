@@ -789,8 +789,10 @@ task_screen() {
 		((rc == 1)) && continue
 		((rc == 2)) && break
 		handle_key || break
-		# A dialog may have covered part of the screen
-		printf '\e[2J'
+		# No clearing here: every frame covers the whole screen (each line is
+		# padded to the full width), so the next draw also covers anything a
+		# dialog drew. Clearing after every key made the screen flicker
+		# (ISSUE00001). It is only cleared after a resize, above.
 	done
 	screen_stop
 }

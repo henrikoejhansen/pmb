@@ -182,6 +182,18 @@ assert_contains "detail: and q goes back to the list" "$out" "EXIT 0"
 
 out=$(drive "$dir" "? x q")
 assert_contains "help: lists every key" "$(plain "$out")" "set or remove the deadline"
+
+# ISSUE00001: moving through the list must not clear the screen (it flickered).
+# The screen is cleared twice when it starts; never again after that.
+clears() { grep -o $'\e\[2J' <<< "$1" | wc -l | tr -d ' '; }
+start=$(clears "$(drive "$dir" "q")")
+out=$(drive "$dir" "j k j k ENTER j k q q")
+assert_eq "no flicker: moving and opening a task clear nothing after the start" "$start" "$(clears "$out")"
+# last_frame OUT: what the last full redraw printed (frames start at \e[H)
+last_frame() { plain "${1##*$'\e[H'}"; }
+out=$(drive "$dir" "n ESC s ESC q")
+assert_not_contains "no flicker: a closed dialog leaves nothing behind" "$(last_frame "$out")" "Esc cancel"
+assert_contains "no flicker: the last frame is the full list" "$(last_frame "$out")" "j/k move  Enter open"
 rm -rf "$dir"
 
 # ---------- Result ----------

@@ -20,6 +20,7 @@ attached: plan-my-bash
 ### Unreleased
 - **Full screen (v3):** pmb-task opens inside pmb, with the list and subtask tree, a task's details and history, single-key commands and dialogs for every action. `pmb task` opens it directly. The line menu stays, as `pmb-task.sh`.
 - The list logic (filter, sort, subtask tree) moved to `lib/view.sh`, shared by the line menu and the full screen.
+- Fixed: the full screen's task list flickered on every key, because the screen was cleared after each one ([ISSUE00001](issues/ISSUE00001.md)).
 - Tasks now live in `~/.pmb/task`. Tasks in `~/.pmb-task`, or in `~/.taskman` from before the rename, are moved there on the first start.
 - Fixed: starting pmb-task through a symlink (e.g. `~/.local/bin/pmb-task`) failed with `Cannot load .../lib/storage.sh`. The script now follows symlinks to find its library.
 

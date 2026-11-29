@@ -9,11 +9,12 @@ Known bugs and wishes for Plan my Bash. Each issue is a record in the shared Pla
 
 | ID                                | Title                                         | Product            | Type | Priority |
 |-----------------------------------|-----------------------------------------------|--------------------|------|----------|
-| [ISSUE00001](ISSUE00001.md)       | Task list flickers when moving through it     | pmb-task, pmb-tui  | Bug  | Medium   |
 
 ## Closed
 
-None yet.
+| ID                                | Title                                         | Product            | Type | Closed     |
+|-----------------------------------|-----------------------------------------------|--------------------|------|------------|
+| [ISSUE00001](ISSUE00001.md)       | Task list flickers when moving through it     | pmb-task, pmb-tui  | Bug  | 2026-11-29 |
 
 ## Adding an issue
 1. Take the next free number: one higher than the highest `ISSUE` file here. Numbers are never reused.
