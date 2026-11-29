@@ -15,6 +15,7 @@ attached: plan-my-bash
 - **One ID scheme:** a prefix and five digits for every record type, e.g. `TASK00001`, `PROJ00001`.
 - **One repository** for the whole family, with pmb-task's history kept.
 - **Documentation** for the whole family in `pmb-docs`.
+- Fixed: [ISSUE00009](issues/archive/ISSUE00009.md) quoted a link that led nowhere from where it stood ([ISSUE00010](issues/archive/ISSUE00010.md)).
 - **Archive for finished issues and features:** closed, done and cancelled records move to `pmb-docs/issues/archive/` and `pmb-docs/features/archive/`, so the folders themselves show the work still to do ([FEAT00024](features/archive/FEAT00024.md)).
 - **Issues and features can be cancelled:** an issue that won't be fixed and a feature that won't be built get `status: Cancelled` and a section saying why, instead of being deleted ([FEAT00024](features/archive/FEAT00024.md)).
 - **Issues and features track themselves:** the issue and feature READMEs explain what the records are, how they move from status to status and how to find them with `grep`, instead of keeping a table of every record ([FEAT00023](features/archive/FEAT00023.md)).
