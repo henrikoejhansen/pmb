@@ -22,6 +22,8 @@ Each issue is a record in the shared Plan my Bash format, in this folder: `ISSUE
 | [ISSUE00003](ISSUE00003.md)       | Splash margin test reads the art as a tr character range | pmb-tui | Bug  | 2026-11-29 |
 | [ISSUE00004](ISSUE00004.md)       | Splash color test expects a color reset that never comes | pmb-tui | Bug  | 2026-11-29 |
 | [ISSUE00005](ISSUE00005.md)       | Splash tests don't catch stars everywhere or letters appearing at once | pmb-tui | Bug  | 2026-11-29 |
+| [ISSUE00007](ISSUE00007.md)       | Splash ends after its first frame, because a timeout counted as a key | pmb-tui | Bug  | 2026-11-29 |
+| [ISSUE00008](ISSUE00008.md)       | Splash tests run a shell function through env | pmb-tui | Bug  | 2026-11-29 |
 
 ## Adding an issue
 1. Take the next free number: one higher than the highest `ISSUE` file here. Numbers are never reused.
