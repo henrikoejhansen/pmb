@@ -54,7 +54,7 @@ Filing it is not the same as fixing it now: an error outside what you're doing s
 3. **Make the fix.**
 4. **Test it.** Add or update a test that fails without the fix, and run every suite (see [Tests](#tests)).
 5. **Update the docs** in the same commit: the pages in [pmb-docs](pmb-docs/README.md) the fix affects, and an entry under *Unreleased* in the [changelog](pmb-docs/changelog.md).
-6. **Close the issue** in the same commit: `status: Closed`, a `closed:` date, its row moved to Closed in the issue list, and a **Fix** section in the issue (see [Closing an issue](#closing-an-issue)).
+6. **Close the issue** in the same commit: `status: Closed`, a `closed:` date, and a **Fix** section in the issue (see [Closing an issue](#closing-an-issue)).
 7. **Commit** (see [Commits](#commits)). The message ends with "Closes ISSUE0000N".
 8. **Record the commit** in the issue, in a second small commit (see below).
 
@@ -89,7 +89,7 @@ A finished feature documents itself, so anyone can later see what was built, why
 - **Tests:** what now checks it.
 - **Built in:** every commit of the feature.
 
-The last step's commit sets `status: Done`, adds a `done:` date, moves the row to Done in the feature list and adds the **Done** section, with "Built in" still saying `PENDING`. Right after, **"Record the commits for FEAT0000N"** replaces `PENDING` with the short hash and subject of each commit, and does nothing else.
+The last step's commit sets `status: Done`, adds a `done:` date and adds the **Done** section, with "Built in" still saying `PENDING`. Right after, **"Record the commits for FEAT0000N"** replaces `PENDING` with the short hash and subject of each commit, and does nothing else.
 
 ## Tests
 Every commit leaves every suite passing:

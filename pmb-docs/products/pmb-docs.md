@@ -44,7 +44,7 @@ grep -l '^attached:.*TASK00001' ~/.pmb/docs/*.md
 ```
 
 ## Issues and features
-The [issue tracker](../issues/README.md) and the [feature list](../features/README.md) are built the same way: each issue or feature is a doc in the shared format, attached to the products it concerns, with its own `ISSUE00001` or `FEAT00001` style ID. It shows how far plain records go before pmb-docs has any code.
+[Issues](../issues/README.md) and [features](../features/README.md) are built the same way: each issue or feature is a doc in the shared format, attached to the products it concerns, with its own `ISSUE00001` or `FEAT00001` style ID. It shows how far plain records go before pmb-docs has any code.
 
 ## Decided
 - **Header format:** the shared Plan my Bash record format, the same as tasks.

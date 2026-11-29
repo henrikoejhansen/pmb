@@ -15,6 +15,7 @@ attached: plan-my-bash
 - **One ID scheme:** a prefix and five digits for every record type, e.g. `TASK00001`, `PROJ00001`.
 - **One repository** for the whole family, with pmb-task's history kept.
 - **Documentation** for the whole family in `pmb-docs`.
+- **Issues and features track themselves:** the issue and feature READMEs explain what the records are, how they move from status to status and how to find them with `grep`, instead of keeping a table of every record ([FEAT00023](features/FEAT00023.md)).
 
 ## pmb-task
 
