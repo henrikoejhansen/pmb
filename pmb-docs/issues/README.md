@@ -44,6 +44,7 @@ created: 2026-11-29
 
 3. Add it to the table above.
 
+Every error, failed test or problem found gets an issue, including mistakes in your own work found before you commit it (see [CONTRIBUTING](../../CONTRIBUTING.md#every-error-gets-an-issue)). One found and fixed before its work was committed is filed already closed: below its heading, a line saying where it was found ("Found and fixed while building step 1 of FEAT00001, before it was committed."), then the sections as usual, a **Fix** section, and **Fixed in** naming the commit that holds the fix. [ISSUE00002](ISSUE00002.md) is an example.
 
 | Field      | Values                                                        |
 |------------|---------------------------------------------------------------|

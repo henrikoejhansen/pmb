@@ -35,7 +35,18 @@ Every piece of work starts from a record in pmb-docs:
 - **An issue** (`ISSUE00001`) for an error: something crashes, gives the wrong result, or does not do what the docs say. See [Issues](pmb-docs/issues/README.md).
 - **A feature** (`FEAT00001`) for a change or an addition: something new, or something that works but should work differently, refactors included. See [Features](pmb-docs/features/README.md).
 
-Tiny, obvious fixes (a typo, a broken link) can skip the record. Anything worth discussing gets one first.
+Changes and additions worth discussing get a feature first; a tiny, obvious one (a typo in the docs, a broken link) can skip it. Errors never skip their issue (see below).
+
+### Every error gets an issue
+Any error, failed test or problem you find gets an issue, always. That includes:
+
+- errors in code that is already committed, found while doing something else;
+- a test that fails, even when the fix is quick;
+- mistakes in your own work, code or tests, found before you commit it.
+
+A mistake that is found and fixed before its work is committed is filed as a closed issue: its sections as usual, a line saying it was found and fixed while building the feature or fix it belonged to, and **Fixed in** naming that commit. [ISSUE00002](pmb-docs/issues/ISSUE00002.md) to [ISSUE00004](pmb-docs/issues/ISSUE00004.md) are examples.
+
+Filing it is not the same as fixing it now: an error outside what you're doing stays an open issue, to fix as its own piece of work (see [One thing at a time](#one-thing-at-a-time)).
 
 ### Fixing an issue
 1. **File the issue**, or pick an open one.
@@ -90,6 +101,7 @@ pmb-task/tests/tui.sh           # pmb-task: the full screen
 pmb-tui/tests/tui.sh            # pmb-tui and the pmb command
 ```
 
+- A failing test gets an issue (see [Every error gets an issue](#every-error-gets-an-issue)).
 - Tests never touch your real `~/.pmb`; they use temporary folders.
 - A change that is meant to change the line menu's output needs `pmb-task/tests/regression.sh --record`, and a careful read of `git diff pmb-task/tests/golden/` to check it contains only what you meant.
 - Full-screen tests need `python3`, and are skipped without it. Say so if they were skipped.
