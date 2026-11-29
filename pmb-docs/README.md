@@ -34,6 +34,7 @@ These pages are written for everyone. Start at the top and stop when you have wh
 - [Color design manual](reference/colors.md): what each color means, in every pmb tool
 
 ## Developer guide
+- [Contributing](../CONTRIBUTING.md): how we work, one thing at a time
 - [Architecture](developer/architecture.md): how Plan my Bash is built, and how to add a new product
 - [Storage library API](developer/storage-api.md): every function in pmb-task's `lib/storage.sh`
 - [Testing](developer/testing.md): running and recording the tests

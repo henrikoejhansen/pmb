@@ -46,3 +46,7 @@ pmb-tui/tests/tui.sh
 ```
 
 See [Testing](pmb-docs/developer/testing.md).
+
+## Contributing
+
+One thing at a time, with its tests and docs. See [CONTRIBUTING.md](CONTRIBUTING.md).
