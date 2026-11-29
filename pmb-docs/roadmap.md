@@ -80,3 +80,5 @@ Edit name and description in the app; delete tasks; a "due soon" view; tags; dee
 - **Users:** free-text names or IDs, and tied to system accounts or not. To be settled with pmb-user.
 - **pmb-docs:** doc IDs, and which side holds the link. See [pmb-docs](products/pmb-docs.md).
 - **pmb-project:** project states, dates, owner. See [pmb-project](products/pmb-project.md).
+- **pmb-tui:** Add an animated intro splash screen, ASCII art, that "fades in" Plan My Bash with stars. The splash screen can then be disabled in a new module called "pmb-settings"
+- **pmb-setting:** Stores all properties and settings related to Plan My Bash
