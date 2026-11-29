@@ -157,6 +157,24 @@ done
 out=$(lib 'render_splash 80 24 41')
 assert_contains "splash: stars are drawn" "$out" "+"
 
+# The letters come in a few at a time: halfway, some are fading in, some are in
+out=$(lib 'render_splash 80 24 $((SPLASH_STEPS / 2))')
+half=$(printf '%s\n' "$out" | sed -n '10,14p' | cut -c12-69)
+assert_contains "splash halfway: some letters are still fading in" "$half" ":"
+assert_contains "splash halfway: some letters are in" "$half" "|"
+
+# stars FRAME: the number of stars, outside the art and its margin (80x24)
+stars() {
+	printf '%s\n' "$1" | awk '{ for (x = 1; x <= 80; x++)
+		if (!(NR >= 9 && NR <= 15 && x >= 10 && x <= 71) && substr($0, x, 1) != " ") n++ }
+		END { print n + 0 }'
+}
+first=$(stars "$(lib 'render_splash 80 24 0')")
+all=$(stars "$(lib 'render_splash 80 24 "$SPLASH_STEPS"')")
+# 1486 cells are open sky; SPLASH_STAR_RARITY makes about 1 in 37 of them a star
+if ((all >= 15 && all <= 90)); then pass "splash: stars are rare ($all in 1486 cells)"; else fail "splash: stars are rare" "expected 15 to 90 stars, got $all"; fi
+if ((first < all)); then pass "splash: stars come out over time ($first, then $all)"; else fail "splash: stars come out over time" "step 0 has $first, SPLASH_STEPS has $all"; fi
+
 res=$(lib 'C_GREY="<g>" C_BLUE="<b>" C_RESET="</>"; render_splash 80 24 0; echo; echo ---; render_splash 80 24 "$SPLASH_STEPS"')
 assert_not_contains "splash colors: no letter is blue while fading in" "${res%%---*}" "<b>"
 assert_contains "splash colors: letters are blue once in" "${res#*---}" "<b>___"
