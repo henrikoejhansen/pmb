@@ -1,7 +1,25 @@
 #!/usr/bin/env bash
 
+generate_task_id() {
+
+	# Hidden directory ~/$TASK_DIR/.counter
+	# Adds the latest generated TASK ID to the folder
+	# Reads the folder to find next TASK ID
+}
+
 create_task() {
-	echo "Create something"
+	local task_name
+	local task_description
+	local next_task_id=generate_task_id
+	
+	read -rp " Task name " task_name
+	read -rp " Task description " task_description
+	
+	local new_task="$next_task_id - $task_name.txt"
+	echo "$task_description" > "$new_task"
+	
+	mv "$new_task" "$TASK_DIR"	
+	echo "Created $new_task"
 	exit 0
 }
 
@@ -19,11 +37,14 @@ see_tasks() {
 main_menu() {
 	local choice
 	while true; do
-		echo "=== Bash Task ==="
-		echo " 1. Create Task"
-		echo " 2. Open Task"
-		echo " 3. See tasks"
-		echo " 4. Exit"
+		echo "|======================|"
+		echo "|===  Plan My Bash  ===|"
+		echo "|=========Task=========|"
+		echo "|=== 1.  Create     ===|"
+		echo "|=== 2.   Open      ===|"
+		echo "|=== 3.   List      ===|"
+		echo "|=== 4.   Exit      ===|"
+		echo "|======================|"
 		read -rp "Choose an option [1-4]: " choice
 
 		case $choice in
@@ -47,6 +68,9 @@ main_menu() {
 	done
 }
 
-	mkdir -p ~/.taskman
+# We make sure the task directory exists
+TASK_DIR=~/.taskman
+mkdir -p "$TASK_DIR"
 
-	main_menu
+# We launch the menu
+main_menu
