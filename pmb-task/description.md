@@ -10,81 +10,81 @@ Select one of 3 options:
 3. Exit
 
 Tasks are stored as plain text files in `~/.taskman`.
+Set `TASKMAN_DIR` to use a different directory.
+Set `NO_COLOR` to turn colors off.
 
 
 ### Create Task
-- Asks for the name of the task (required; whitespace is trimmed, `/` is replaced with `-`)
+- Asks for the name of the task (required, any characters allowed)
 - Asks for the description of the task
-- Assigns the next free task ID (`TASK00001`, `TASK00002`, ...)
+- Asks for priority: Low, Medium (default) or High
+- Asks for an optional deadline (`YYYY-MM-DD`, validated)
+- Assigns the next free task ID (`TASK00001`, `TASK00002`, ...), state `Open` and a creation timestamp
 
 ### List Tasks
-- Shows an ASCII table of all tasks with ID, name and creation date
-- Input to select a task, by number (`3`, `00003`) or full ID (`TASK00003`)
-- Selecting a task opens it
+- Shows an ASCII table with row number, ID, name, state, priority, deadline and (on wide terminals) creation date
+- Type a **row number** (`3`) or a full **ID** (`TASK00003`) to open a task
+- `f` filters by state and priority, `s` sorts by ID, priority, state or deadline
+- Archived tasks are hidden by default (filter on "All states" or "Archived" to see them)
 - A blank input returns to the menu
 
 ### Open Task
 - Reached from the list
-- Shows ID, name, creation date and description
-- Press Enter to return
+- Shows ID, name, state, priority, creation timestamp, deadline (with days left or overdue) and description
+- `s` changes state, `p` changes priority, `d` sets or removes the deadline
+- Enter returns to the list
+
+### States
+`Open` → `In progress` → `Complete`, or `Cancelled`, and finally `Archived` to tuck a task away. Any state can be set from any other.
 
 ### Exit
-Exits
+Exits (Ctrl-D also exits)
 
 
 ## Storage
-One file per task in `~/.taskman`, named by ID and name:
+One file per task in `~/.taskman`, named by ID:
 
 ```
 ~/.taskman/.counter
-~/.taskman/TASK00001 - Clean the living room.txt
-~/.taskman/TASK00002 - Buy presents.txt
+~/.taskman/TASK00001.txt
+~/.taskman/TASK00002.txt
 ```
 
-The file body is the task description:
-
-```
-The whole living room must be tidied so we can decorate.
-```
-
-- IDs come from a counter in `~/.taskman/.counter`. They only go up, so an ID is never reused, even if a task is deleted.
-- The creation date shown is the file's modification time. A proper stored timestamp is planned.
-- The format is plain text, so it works with `grep`, `cat` and any editor.
-
-
-## Planned storage format
-State, creation timestamp and deadline need somewhere to live, so tasks will get a small metadata header followed by a free-form body, and the filename will become just the ID (task names can then contain any characters):
+Each file has a small header, a blank line, and a free-form body:
 
 ```
 name: Clean the living room
 status: Open
+priority: Medium
 created: 2026-11-28 14:05:00
 deadline: 2026-12-20
 
 The whole living room must be tidied so we can decorate.
 ```
 
-Allowed states: `Open`, `In progress`, `Complete`, `Cancelled`, `Archived`.
-Priority (`Low`, `Medium`, `High`) is also planned. See `roadmap.md`.
+- IDs come from a counter in `~/.taskman/.counter`. They only go up, so an ID is never reused.
+- Task names live in the header, so they can contain any characters.
+- The format is plain text, so it works with `grep`, `cat` and any editor.
+- Tasks from the earlier format (`TASK00001 - name.txt`) are migrated automatically on startup.
 
 
 ## Color design manual
-Colors are planned (see `roadmap.md`). They follow a fixed set of meanings:
+Colors only appear in a terminal, and never when `NO_COLOR` is set.
 
-| Color  | Meaning            |
-|--------|--------------------|
-| Red    | Urgent             |
-| Yellow | Important          |
-| Green  | Good / Approved    |
-| Grey   | Expired / Disabled |
-| Blue   | Information        |
-| Purple | Descriptive text   |
+| Color  | Meaning            | Used for                                                  |
+|--------|--------------------|-----------------------------------------------------------|
+| Red    | Urgent             | Overdue or due-today deadlines, `High` priority           |
+| Yellow | Important          | Deadline within 3 days, `Medium` priority, warnings       |
+| Green  | Good / Approved    | `Complete` tasks, success messages                        |
+| Grey   | Expired / Disabled | `Cancelled` and `Archived` tasks                          |
+| Blue   | Information        | Menu, table headers, labels, prompts, `In progress`       |
+| Purple | Descriptive text   | Task descriptions                                         |
 
 
 ## Project layout
 | File          | Purpose                                              | Status             |
 |---------------|------------------------------------------------------|--------------------|
-| `taskman.sh`  | Storage backend, interactive menu, entry point       | v1, in progress    |
+| `taskman.sh`  | Storage backend, interactive menu, entry point       | v1, done           |
 | `git.sh`      | Git-backed storage (commit on every change)          | v2, planned        |
 | `tui.sh`      | Full-screen terminal client                          | v3, planned        |
 
