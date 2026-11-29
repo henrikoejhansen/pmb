@@ -36,8 +36,24 @@ Compare "Fix launching pmb-task through a symlink" (`d613183`): one fix, its tes
 3. **Make the change.**
 4. **Test it.** Add or update a test that fails without the change, and run every suite (see [Tests](#tests)).
 5. **Update the docs** in the same commit: the pages in [pmb-docs](pmb-docs/README.md) the change affects, and an entry under *Unreleased* in the [changelog](pmb-docs/changelog.md).
-6. **Close the issue** in the same commit: `status: Closed`, a `closed:` date, a "Fixed in" note, and its row moved to Closed in the issue list.
+6. **Close the issue** in the same commit: `status: Closed`, a `closed:` date, its row moved to Closed in the issue list, and a **Fix** section in the issue (see [Closing an issue](#closing-an-issue)).
 7. **Commit** (see [Commits](#commits)).
+8. **Record the commit** in the issue, in a second small commit (see below).
+
+### Closing an issue
+A fixed issue documents itself, so anyone can later see what went wrong and why the code looks the way it does. Its **Fix** section says:
+
+- **What the problem was:** the cause, in plain words.
+- **How we fixed it:** what changed, and why that is the right fix. Mention suggestions that were left out, and why.
+- **Tests:** what now checks it, and that it failed before the fix.
+- **Fixed in:** the commit that fixed it.
+
+A commit can't contain its own hash, so this takes two commits:
+
+1. **The fix**, with its tests, docs, changelog entry and the closed issue, where "Fixed in" still says `PENDING`. Its message ends with "Closes ISSUE0000N".
+2. **"Record the fix commit for ISSUE0000N"**, right after, which only replaces `PENDING` with the fix commit's short hash and subject.
+
+[ISSUE00001](pmb-docs/issues/ISSUE00001.md) (`1b7d2fd` and `9074bbb`) is the example to follow.
 
 ## Tests
 Every commit leaves every suite passing:
@@ -58,7 +74,7 @@ See [Testing](pmb-docs/developer/testing.md) for writing tests.
 ## Commits
 - **Subject:** what the commit does, in the imperative, under about 72 characters: "Fix launching pmb-task through a symlink".
 - **Body:** why, and anything a reader would not see from the diff. Wrap at about 72 characters.
-- **Issues:** name the issue the commit closes: "Closes ISSUE00001".
+- **Issues:** name the issue the commit closes: "Closes ISSUE00001". The follow-up that records the hash is the one commit allowed to do nothing else.
 - One thing per commit (see above). If the body needs a bullet list of unrelated changes, split the commit.
 
 ## Conventions

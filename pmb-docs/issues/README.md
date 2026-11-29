@@ -48,10 +48,31 @@ created: 2026-11-29
 | `created`  | `YYYY-MM-DD`                                                  |
 | `closed`   | `YYYY-MM-DD`, added when the issue is closed                  |
 
-Leave out the Cause and Suggested fix sections when they're not known yet.
+Leave out the Cause and Suggested fix sections when they're not known yet. The Fix section is added when the issue is closed.
 
 ## Closing an issue
-Set `status: Closed`, add `closed:` with the date and a short "Fixed in" note at the end (the commit or what changed), and move its row to Closed.
+A closed issue documents what the problem was and how it was fixed, and names the commit that fixed it.
+
+1. Set `status: Closed` and add `closed:` with the date.
+2. Add a **Fix** section at the end of the issue:
+
+```
+## Fix
+**What the problem was.** The cause, in plain words.
+
+**How we fixed it.** What changed, and why that is the right fix.
+Mention suggestions that were left out, and why.
+
+**Tests:** what now checks it, and that it failed before the fix.
+
+**Fixed in:** commit `PENDING` (recorded after the commit).
+```
+
+3. Move its row from Open to Closed, with the closing date.
+4. Commit the fix together with the closed issue; the message ends with "Closes ISSUE0000N".
+5. A commit can't name its own hash, so right after, replace `PENDING` with the fix commit's short hash and subject, and commit that on its own: "Record the fix commit for ISSUE0000N".
+
+[ISSUE00001](ISSUE00001.md) shows a closed issue. See also [CONTRIBUTING](../../CONTRIBUTING.md#closing-an-issue).
 
 Finding issues from the terminal:
 
