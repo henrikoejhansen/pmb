@@ -1,0 +1,485 @@
+[94m|======================|[0m
+[94m|===  Plan My Bash  ===|[0m
+[94m|=========Task=========|[0m
+[94m|=== 1.  Create     ===|[0m
+[94m|=== 2.   List      ===|[0m
+[94m|=== 3.   Exit      ===|[0m
+[94m|======================|[0m
+Choose an option [1-3]: Task name: Task description: [94mPriority[0m
+  1) Low
+  2) Medium
+  3) High
+Choose [1-3] (Enter = 2): Deadline YYYY-MM-DD (Enter for none): [94mAssignee[0m
+  1) tester
+  2) Unassigned
+  3) Someone new
+Choose [1-3] (Enter = 1): [32mCreated TASK00001 - Ryd op i stuen[0m
+[94m|======================|[0m
+[94m|===  Plan My Bash  ===|[0m
+[94m|=========Task=========|[0m
+[94m|=== 1.  Create     ===|[0m
+[94m|=== 2.   List      ===|[0m
+[94m|=== 3.   Exit      ===|[0m
+[94m|======================|[0m
+Choose an option [1-3]: Task name: Task description: [94mPriority[0m
+  1) Low
+  2) Medium
+  3) High
+Choose [1-3] (Enter = 2): Deadline YYYY-MM-DD (Enter for none): [94mAssignee[0m
+  1) tester
+  2) Unassigned
+  3) Someone new
+Choose [1-3] (Enter = 1): [32mCreated TASK00002 - Køb gaver til børnene og bedsteforældrene inden jul, helst i god tid så der er ro på[0m
+[94m|======================|[0m
+[94m|===  Plan My Bash  ===|[0m
+[94m|=========Task=========|[0m
+[94m|=== 1.  Create     ===|[0m
+[94m|=== 2.   List      ===|[0m
+[94m|=== 3.   Exit      ===|[0m
+[94m|======================|[0m
+Choose an option [1-3]: Task name: Task description: [94mPriority[0m
+  1) Low
+  2) Medium
+  3) High
+Choose [1-3] (Enter = 2): Deadline YYYY-MM-DD (Enter for none): [94mAssignee[0m
+  1) tester
+  2) Unassigned
+  3) Someone new
+Choose [1-3] (Enter = 1): [32mCreated TASK00003 - Betal regning[0m
+[94m|======================|[0m
+[94m|===  Plan My Bash  ===|[0m
+[94m|=========Task=========|[0m
+[94m|=== 1.  Create     ===|[0m
+[94m|=== 2.   List      ===|[0m
+[94m|=== 3.   Exit      ===|[0m
+[94m|======================|[0m
+Choose an option [1-3]: Task name: Task description: [94mPriority[0m
+  1) Low
+  2) Medium
+  3) High
+Choose [1-3] (Enter = 2): [33mInvalid choice.[0m
+Choose [1-3] (Enter = 2): Deadline YYYY-MM-DD (Enter for none): [94mAssignee[0m
+  1) tester
+  2) Unassigned
+  3) Someone new
+Choose [1-3] (Enter = 1): [32mCreated TASK00004 - Ring til tandlægen[0m
+[94m|======================|[0m
+[94m|===  Plan My Bash  ===|[0m
+[94m|=========Task=========|[0m
+[94m|=== 1.  Create     ===|[0m
+[94m|=== 2.   List      ===|[0m
+[94m|=== 3.   Exit      ===|[0m
+[94m|======================|[0m
+Choose an option [1-3]: Task name: Task description: [94mPriority[0m
+  1) Low
+  2) Medium
+  3) High
+Choose [1-3] (Enter = 2): Deadline YYYY-MM-DD (Enter for none): [94mAssignee[0m
+  1) tester
+  2) Unassigned
+  3) Someone new
+Choose [1-3] (Enter = 1): [32mCreated TASK00005 - Skriv julekort[0m
+[94m|======================|[0m
+[94m|===  Plan My Bash  ===|[0m
+[94m|=========Task=========|[0m
+[94m|=== 1.  Create     ===|[0m
+[94m|=== 2.   List      ===|[0m
+[94m|=== 3.   Exit      ===|[0m
+[94m|======================|[0m
+Choose an option [1-3]: Task name: [33mTask name cannot be empty.[0m
+[94m|======================|[0m
+[94m|===  Plan My Bash  ===|[0m
+[94m|=========Task=========|[0m
+[94m|=== 1.  Create     ===|[0m
+[94m|=== 2.   List      ===|[0m
+[94m|=== 3.   Exit      ===|[0m
+[94m|======================|[0m
+Choose an option [1-3]: Task name: Task description: [94mPriority[0m
+  1) Low
+  2) Medium
+  3) High
+Choose [1-3] (Enter = 2): Deadline YYYY-MM-DD (Enter for none): [33mInvalid date. Use YYYY-MM-DD, for example <DATE>.[0m
+Deadline YYYY-MM-DD (Enter for none): [94mAssignee[0m
+  1) tester
+  2) Unassigned
+  3) Someone new
+Choose [1-3] (Enter = 1): [32mCreated TASK00006 - Ugyldig dato[0m
+[94m|======================|[0m
+[94m|===  Plan My Bash  ===|[0m
+[94m|=========Task=========|[0m
+[94m|=== 1.  Create     ===|[0m
+[94m|=== 2.   List      ===|[0m
+[94m|=== 3.   Exit      ===|[0m
+[94m|======================|[0m
+Choose an option [1-3]: 
+[94mShowing 6 of 6 tasks | Filter: all except Archived, any priority | Sort: id[0m
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| [94m#[0m | [94mID       [0m | [94mName                           [0m | [94mStatus     [0m | [94mPriority[0m | [94mDeadline  [0m | [94mAssignee[0m |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| 1 | TASK00001 | Ryd op i stuen                  | Open        | [33mMedium  [0m | <DATE> | tester   |
+| 2 | TASK00002 | Køb gaver til børnene og bed... | Open        | [31mHigh    [0m | [33m<DATE>[0m | tester   |
+| 3 | TASK00003 | Betal regning                   | Open        | Low      | [31m<DATE>[0m | tester   |
+| 4 | TASK00004 | Ring til tandlægen              | Open        | Low      | [31m<DATE>[0m | tester   |
+| 5 | TASK00005 | Skriv julekort                  | Open        | [33mMedium  [0m | -          | tester   |
+| 6 | TASK00006 | Ugyldig dato                    | Open        | [33mMedium  [0m | [31m<DATE>[0m | tester   |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+
+[94mRow number or ID to open | [f] filter  [s] sort  [Enter] back: [0m
+[94mID:          [0mTASK00002
+[94mName:        [0mKøb gaver til børnene og bedsteforældrene inden jul, helst i god tid så der er ro på
+[94mStatus:      [0mOpen
+[94mPriority:    [0m[31mHigh[0m
+[94mCreated:     [0m<TS>
+[94mDeadline:    [0m[33m<DATE> (due in 2 days)[0m
+[94mAssignee:    [0mtester
+[94mDescription:[0m
+  [35mListe ligger på køleskabet.[0m
+
+[94m[s] State  [p] Priority  [d] Deadline  [u] Assignee  [a] Add subtask  [h] History  [Enter] Back: [0m[94mNew state[0m
+  1) Open
+  2) In progress
+  3) Complete
+  4) Cancelled
+  5) Archived
+Choose [1-5] (Enter = 1): [32mState changed to In progress.[0m
+
+[94mID:          [0mTASK00002
+[94mName:        [0mKøb gaver til børnene og bedsteforældrene inden jul, helst i god tid så der er ro på
+[94mStatus:      [0m[94mIn progress[0m
+[94mPriority:    [0m[31mHigh[0m
+[94mCreated:     [0m<TS>
+[94mDeadline:    [0m[33m<DATE> (due in 2 days)[0m
+[94mAssignee:    [0mtester
+[94mDescription:[0m
+  [35mListe ligger på køleskabet.[0m
+
+[94m[s] State  [p] Priority  [d] Deadline  [u] Assignee  [a] Add subtask  [h] History  [Enter] Back: [0m[94mNew priority[0m
+  1) Low
+  2) Medium
+  3) High
+Choose [1-3] (Enter = 3): [32mPriority changed to High.[0m
+
+[94mID:          [0mTASK00002
+[94mName:        [0mKøb gaver til børnene og bedsteforældrene inden jul, helst i god tid så der er ro på
+[94mStatus:      [0m[94mIn progress[0m
+[94mPriority:    [0m[31mHigh[0m
+[94mCreated:     [0m<TS>
+[94mDeadline:    [0m[33m<DATE> (due in 2 days)[0m
+[94mAssignee:    [0mtester
+[94mDescription:[0m
+  [35mListe ligger på køleskabet.[0m
+
+[94m[s] State  [p] Priority  [d] Deadline  [u] Assignee  [a] Add subtask  [h] History  [Enter] Back: [0mNew deadline (YYYY-MM-DD, '-' to remove, Enter to cancel): [32mDeadline set to <DATE>.[0m
+
+[94mID:          [0mTASK00002
+[94mName:        [0mKøb gaver til børnene og bedsteforældrene inden jul, helst i god tid så der er ro på
+[94mStatus:      [0m[94mIn progress[0m
+[94mPriority:    [0m[31mHigh[0m
+[94mCreated:     [0m<TS>
+[94mDeadline:    [0m<DATE> (in 30 days)
+[94mAssignee:    [0mtester
+[94mDescription:[0m
+  [35mListe ligger på køleskabet.[0m
+
+[94m[s] State  [p] Priority  [d] Deadline  [u] Assignee  [a] Add subtask  [h] History  [Enter] Back: [0m
+[94mShowing 6 of 6 tasks | Filter: all except Archived, any priority | Sort: id[0m
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| [94m#[0m | [94mID       [0m | [94mName                           [0m | [94mStatus     [0m | [94mPriority[0m | [94mDeadline  [0m | [94mAssignee[0m |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| 1 | TASK00001 | Ryd op i stuen                  | Open        | [33mMedium  [0m | <DATE> | tester   |
+| 2 | TASK00002 | Køb gaver til børnene og bed... | [94mIn progress[0m | [31mHigh    [0m | <DATE> | tester   |
+| 3 | TASK00003 | Betal regning                   | Open        | Low      | [31m<DATE>[0m | tester   |
+| 4 | TASK00004 | Ring til tandlægen              | Open        | Low      | [31m<DATE>[0m | tester   |
+| 5 | TASK00005 | Skriv julekort                  | Open        | [33mMedium  [0m | -          | tester   |
+| 6 | TASK00006 | Ugyldig dato                    | Open        | [33mMedium  [0m | [31m<DATE>[0m | tester   |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+
+[94mRow number or ID to open | [f] filter  [s] sort  [Enter] back: [0m
+[94mID:          [0mTASK00003
+[94mName:        [0mBetal regning
+[94mStatus:      [0mOpen
+[94mPriority:    [0mLow
+[94mCreated:     [0m<TS>
+[94mDeadline:    [0m[31m<DATE> (overdue by 5 days)[0m
+[94mAssignee:    [0mtester
+[94mDescription:[0m
+  [35mElregningen.[0m
+
+[94m[s] State  [p] Priority  [d] Deadline  [u] Assignee  [a] Add subtask  [h] History  [Enter] Back: [0m[94mNew state[0m
+  1) Open
+  2) In progress
+  3) Complete
+  4) Cancelled
+  5) Archived
+Choose [1-5] (Enter = 1): [32mState changed to Complete.[0m
+
+[94mID:          [0mTASK00003
+[94mName:        [0mBetal regning
+[94mStatus:      [0m[32mComplete[0m
+[94mPriority:    [0mLow
+[94mCreated:     [0m<TS>
+[94mDeadline:    [0m<DATE>
+[94mAssignee:    [0mtester
+[94mDescription:[0m
+  [35mElregningen.[0m
+
+[94m[s] State  [p] Priority  [d] Deadline  [u] Assignee  [a] Add subtask  [h] History  [Enter] Back: [0m
+[94mShowing 6 of 6 tasks | Filter: all except Archived, any priority | Sort: id[0m
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| [94m#[0m | [94mID       [0m | [94mName                           [0m | [94mStatus     [0m | [94mPriority[0m | [94mDeadline  [0m | [94mAssignee[0m |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| 1 | TASK00001 | Ryd op i stuen                  | Open        | [33mMedium  [0m | <DATE> | tester   |
+| 2 | TASK00002 | Køb gaver til børnene og bed... | [94mIn progress[0m | [31mHigh    [0m | <DATE> | tester   |
+| 3 | TASK00003 | [32mBetal regning                  [0m | [32mComplete   [0m | Low      | <DATE> | tester   |
+| 4 | TASK00004 | Ring til tandlægen              | Open        | Low      | [31m<DATE>[0m | tester   |
+| 5 | TASK00005 | Skriv julekort                  | Open        | [33mMedium  [0m | -          | tester   |
+| 6 | TASK00006 | Ugyldig dato                    | Open        | [33mMedium  [0m | [31m<DATE>[0m | tester   |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+
+[94mRow number or ID to open | [f] filter  [s] sort  [Enter] back: [0m
+[94mID:          [0mTASK00004
+[94mName:        [0mRing til tandlægen
+[94mStatus:      [0mOpen
+[94mPriority:    [0mLow
+[94mCreated:     [0m<TS>
+[94mDeadline:    [0m[31m<DATE> (due today)[0m
+[94mAssignee:    [0mtester
+[94mDescription:[0m
+  [35m[0m
+
+[94m[s] State  [p] Priority  [d] Deadline  [u] Assignee  [a] Add subtask  [h] History  [Enter] Back: [0m[94mNew state[0m
+  1) Open
+  2) In progress
+  3) Complete
+  4) Cancelled
+  5) Archived
+Choose [1-5] (Enter = 1): [32mState changed to Archived.[0m
+
+[94mID:          [0mTASK00004
+[94mName:        [0mRing til tandlægen
+[94mStatus:      [0m[90mArchived[0m
+[94mPriority:    [0m[90mLow[0m
+[94mCreated:     [0m<TS>
+[94mDeadline:    [0m[90m<DATE>[0m
+[94mAssignee:    [0mtester
+[94mDescription:[0m
+  [35m[0m
+
+[94m[s] State  [p] Priority  [d] Deadline  [u] Assignee  [a] Add subtask  [h] History  [Enter] Back: [0m
+[94mShowing 5 of 6 tasks | Filter: all except Archived, any priority | Sort: id[0m
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| [94m#[0m | [94mID       [0m | [94mName                           [0m | [94mStatus     [0m | [94mPriority[0m | [94mDeadline  [0m | [94mAssignee[0m |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| 1 | TASK00001 | Ryd op i stuen                  | Open        | [33mMedium  [0m | <DATE> | tester   |
+| 2 | TASK00002 | Køb gaver til børnene og bed... | [94mIn progress[0m | [31mHigh    [0m | <DATE> | tester   |
+| 3 | TASK00003 | [32mBetal regning                  [0m | [32mComplete   [0m | Low      | <DATE> | tester   |
+| 4 | TASK00005 | Skriv julekort                  | Open        | [33mMedium  [0m | -          | tester   |
+| 5 | TASK00006 | Ugyldig dato                    | Open        | [33mMedium  [0m | [31m<DATE>[0m | tester   |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+
+[94mRow number or ID to open | [f] filter  [s] sort  [Enter] back: [0m
+[94mID:          [0mTASK00006
+[94mName:        [0mUgyldig dato
+[94mStatus:      [0mOpen
+[94mPriority:    [0m[33mMedium[0m
+[94mCreated:     [0m<TS>
+[94mDeadline:    [0m[31m<DATE> (overdue by 1 day)[0m
+[94mAssignee:    [0mtester
+[94mDescription:[0m
+  [35mTest af validering.[0m
+
+[94m[s] State  [p] Priority  [d] Deadline  [u] Assignee  [a] Add subtask  [h] History  [Enter] Back: [0m[94mNew state[0m
+  1) Open
+  2) In progress
+  3) Complete
+  4) Cancelled
+  5) Archived
+Choose [1-5] (Enter = 1): [32mState changed to Cancelled.[0m
+
+[94mID:          [0mTASK00006
+[94mName:        [0mUgyldig dato
+[94mStatus:      [0m[90mCancelled[0m
+[94mPriority:    [0m[90mMedium[0m
+[94mCreated:     [0m<TS>
+[94mDeadline:    [0m[90m<DATE>[0m
+[94mAssignee:    [0mtester
+[94mDescription:[0m
+  [35mTest af validering.[0m
+
+[94m[s] State  [p] Priority  [d] Deadline  [u] Assignee  [a] Add subtask  [h] History  [Enter] Back: [0mNew deadline (YYYY-MM-DD, '-' to remove, Enter to cancel): [32mDeadline removed.[0m
+
+[94mID:          [0mTASK00006
+[94mName:        [0mUgyldig dato
+[94mStatus:      [0m[90mCancelled[0m
+[94mPriority:    [0m[90mMedium[0m
+[94mCreated:     [0m<TS>
+[94mDeadline:    [0mnone
+[94mAssignee:    [0mtester
+[94mDescription:[0m
+  [35mTest af validering.[0m
+
+[94m[s] State  [p] Priority  [d] Deadline  [u] Assignee  [a] Add subtask  [h] History  [Enter] Back: [0m
+[94mShowing 5 of 6 tasks | Filter: all except Archived, any priority | Sort: id[0m
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| [94m#[0m | [94mID       [0m | [94mName                           [0m | [94mStatus     [0m | [94mPriority[0m | [94mDeadline  [0m | [94mAssignee[0m |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| 1 | TASK00001 | Ryd op i stuen                  | Open        | [33mMedium  [0m | <DATE> | tester   |
+| 2 | TASK00002 | Køb gaver til børnene og bed... | [94mIn progress[0m | [31mHigh    [0m | <DATE> | tester   |
+| 3 | TASK00003 | [32mBetal regning                  [0m | [32mComplete   [0m | Low      | <DATE> | tester   |
+| 4 | TASK00005 | Skriv julekort                  | Open        | [33mMedium  [0m | -          | tester   |
+| [90m5[0m | [90mTASK00006[0m | [90mUgyldig dato                   [0m | [90mCancelled  [0m | [90mMedium  [0m | [90m-         [0m | [90mtester  [0m |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+
+[94mRow number or ID to open | [f] filter  [s] sort  [Enter] back: [0m[33mThere is no row 99 in the list.[0m
+
+[94mShowing 5 of 6 tasks | Filter: all except Archived, any priority | Sort: id[0m
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| [94m#[0m | [94mID       [0m | [94mName                           [0m | [94mStatus     [0m | [94mPriority[0m | [94mDeadline  [0m | [94mAssignee[0m |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| 1 | TASK00001 | Ryd op i stuen                  | Open        | [33mMedium  [0m | <DATE> | tester   |
+| 2 | TASK00002 | Køb gaver til børnene og bed... | [94mIn progress[0m | [31mHigh    [0m | <DATE> | tester   |
+| 3 | TASK00003 | [32mBetal regning                  [0m | [32mComplete   [0m | Low      | <DATE> | tester   |
+| 4 | TASK00005 | Skriv julekort                  | Open        | [33mMedium  [0m | -          | tester   |
+| [90m5[0m | [90mTASK00006[0m | [90mUgyldig dato                   [0m | [90mCancelled  [0m | [90mMedium  [0m | [90m-         [0m | [90mtester  [0m |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+
+[94mRow number or ID to open | [f] filter  [s] sort  [Enter] back: [0m[33mEnter a row number or a task ID such as TASK00003.[0m
+
+[94mShowing 5 of 6 tasks | Filter: all except Archived, any priority | Sort: id[0m
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| [94m#[0m | [94mID       [0m | [94mName                           [0m | [94mStatus     [0m | [94mPriority[0m | [94mDeadline  [0m | [94mAssignee[0m |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| 1 | TASK00001 | Ryd op i stuen                  | Open        | [33mMedium  [0m | <DATE> | tester   |
+| 2 | TASK00002 | Køb gaver til børnene og bed... | [94mIn progress[0m | [31mHigh    [0m | <DATE> | tester   |
+| 3 | TASK00003 | [32mBetal regning                  [0m | [32mComplete   [0m | Low      | <DATE> | tester   |
+| 4 | TASK00005 | Skriv julekort                  | Open        | [33mMedium  [0m | -          | tester   |
+| [90m5[0m | [90mTASK00006[0m | [90mUgyldig dato                   [0m | [90mCancelled  [0m | [90mMedium  [0m | [90m-         [0m | [90mtester  [0m |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+
+[94mRow number or ID to open | [f] filter  [s] sort  [Enter] back: [0m[94mFilter by state[0m
+  1) Everything except Archived
+  2) All states
+  3) Open
+  4) In progress
+  5) Complete
+  6) Cancelled
+  7) Archived
+Choose [1-7]: [94mFilter by priority[0m
+  1) Any priority
+  2) Low
+  3) Medium
+  4) High
+Choose [1-4]: [94mFilter by assignee[0m
+  1) Anyone
+  2) Mine (tester)
+  3) Unassigned
+Choose [1-3]: 
+[94mShowing 6 of 6 tasks | Filter: all states, any priority | Sort: id[0m
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| [94m#[0m | [94mID       [0m | [94mName                           [0m | [94mStatus     [0m | [94mPriority[0m | [94mDeadline  [0m | [94mAssignee[0m |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| 1 | TASK00001 | Ryd op i stuen                  | Open        | [33mMedium  [0m | <DATE> | tester   |
+| 2 | TASK00002 | Køb gaver til børnene og bed... | [94mIn progress[0m | [31mHigh    [0m | <DATE> | tester   |
+| 3 | TASK00003 | [32mBetal regning                  [0m | [32mComplete   [0m | Low      | <DATE> | tester   |
+| [90m4[0m | [90mTASK00004[0m | [90mRing til tandlægen             [0m | [90mArchived   [0m | [90mLow     [0m | [90m<DATE>[0m | [90mtester  [0m |
+| 5 | TASK00005 | Skriv julekort                  | Open        | [33mMedium  [0m | -          | tester   |
+| [90m6[0m | [90mTASK00006[0m | [90mUgyldig dato                   [0m | [90mCancelled  [0m | [90mMedium  [0m | [90m-         [0m | [90mtester  [0m |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+
+[94mRow number or ID to open | [f] filter  [s] sort  [Enter] back: [0m[94mSort by[0m
+  1) ID
+  2) Priority
+  3) State
+  4) Deadline
+  5) Assignee
+  6) Created (newest first)
+Choose [1-6]: 
+[94mShowing 6 of 6 tasks | Filter: all states, any priority | Sort: priority[0m
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| [94m#[0m | [94mID       [0m | [94mName                           [0m | [94mStatus     [0m | [94mPriority[0m | [94mDeadline  [0m | [94mAssignee[0m |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| 1 | TASK00002 | Køb gaver til børnene og bed... | [94mIn progress[0m | [31mHigh    [0m | <DATE> | tester   |
+| 2 | TASK00001 | Ryd op i stuen                  | Open        | [33mMedium  [0m | <DATE> | tester   |
+| 3 | TASK00005 | Skriv julekort                  | Open        | [33mMedium  [0m | -          | tester   |
+| [90m4[0m | [90mTASK00006[0m | [90mUgyldig dato                   [0m | [90mCancelled  [0m | [90mMedium  [0m | [90m-         [0m | [90mtester  [0m |
+| 5 | TASK00003 | [32mBetal regning                  [0m | [32mComplete   [0m | Low      | <DATE> | tester   |
+| [90m6[0m | [90mTASK00004[0m | [90mRing til tandlægen             [0m | [90mArchived   [0m | [90mLow     [0m | [90m<DATE>[0m | [90mtester  [0m |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+
+[94mRow number or ID to open | [f] filter  [s] sort  [Enter] back: [0m[94mSort by[0m
+  1) ID
+  2) Priority
+  3) State
+  4) Deadline
+  5) Assignee
+  6) Created (newest first)
+Choose [1-6]: 
+[94mShowing 6 of 6 tasks | Filter: all states, any priority | Sort: deadline[0m
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| [94m#[0m | [94mID       [0m | [94mName                           [0m | [94mStatus     [0m | [94mPriority[0m | [94mDeadline  [0m | [94mAssignee[0m |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| 1 | TASK00003 | [32mBetal regning                  [0m | [32mComplete   [0m | Low      | <DATE> | tester   |
+| [90m2[0m | [90mTASK00004[0m | [90mRing til tandlægen             [0m | [90mArchived   [0m | [90mLow     [0m | [90m<DATE>[0m | [90mtester  [0m |
+| 3 | TASK00001 | Ryd op i stuen                  | Open        | [33mMedium  [0m | <DATE> | tester   |
+| 4 | TASK00002 | Køb gaver til børnene og bed... | [94mIn progress[0m | [31mHigh    [0m | <DATE> | tester   |
+| 5 | TASK00005 | Skriv julekort                  | Open        | [33mMedium  [0m | -          | tester   |
+| [90m6[0m | [90mTASK00006[0m | [90mUgyldig dato                   [0m | [90mCancelled  [0m | [90mMedium  [0m | [90m-         [0m | [90mtester  [0m |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+
+[94mRow number or ID to open | [f] filter  [s] sort  [Enter] back: [0m[94mFilter by state[0m
+  1) Everything except Archived
+  2) All states
+  3) Open
+  4) In progress
+  5) Complete
+  6) Cancelled
+  7) Archived
+Choose [1-7]: [94mFilter by priority[0m
+  1) Any priority
+  2) Low
+  3) Medium
+  4) High
+Choose [1-4]: [94mFilter by assignee[0m
+  1) Anyone
+  2) Mine (tester)
+  3) Unassigned
+Choose [1-3]: 
+[94mShowing 0 of 6 tasks | Filter: Archived, Medium priority | Sort: deadline[0m
+No tasks match the current filter.
+[94mRow number or ID to open | [f] filter  [s] sort  [Enter] back: [0m[94mFilter by state[0m
+  1) Everything except Archived
+  2) All states
+  3) Open
+  4) In progress
+  5) Complete
+  6) Cancelled
+  7) Archived
+Choose [1-7]: [94mFilter by priority[0m
+  1) Any priority
+  2) Low
+  3) Medium
+  4) High
+Choose [1-4]: [94mFilter by assignee[0m
+  1) Anyone
+  2) Mine (tester)
+  3) Unassigned
+Choose [1-3]: 
+[94mShowing 5 of 6 tasks | Filter: all except Archived, any priority | Sort: deadline[0m
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| [94m#[0m | [94mID       [0m | [94mName                           [0m | [94mStatus     [0m | [94mPriority[0m | [94mDeadline  [0m | [94mAssignee[0m |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+| 1 | TASK00003 | [32mBetal regning                  [0m | [32mComplete   [0m | Low      | <DATE> | tester   |
+| 2 | TASK00001 | Ryd op i stuen                  | Open        | [33mMedium  [0m | <DATE> | tester   |
+| 3 | TASK00002 | Køb gaver til børnene og bed... | [94mIn progress[0m | [31mHigh    [0m | <DATE> | tester   |
+| 4 | TASK00005 | Skriv julekort                  | Open        | [33mMedium  [0m | -          | tester   |
+| [90m5[0m | [90mTASK00006[0m | [90mUgyldig dato                   [0m | [90mCancelled  [0m | [90mMedium  [0m | [90m-         [0m | [90mtester  [0m |
++---+-----------+---------------------------------+-------------+----------+------------+----------+
+
+[94mRow number or ID to open | [f] filter  [s] sort  [Enter] back: [0m[94m|======================|[0m
+[94m|===  Plan My Bash  ===|[0m
+[94m|=========Task=========|[0m
+[94m|=== 1.  Create     ===|[0m
+[94m|=== 2.   List      ===|[0m
+[94m|=== 3.   Exit      ===|[0m
+[94m|======================|[0m
+Choose an option [1-3]: Goodbye!

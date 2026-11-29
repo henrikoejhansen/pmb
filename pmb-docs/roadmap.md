@@ -52,7 +52,7 @@ Menu; one file per task; IDs that are never reused; states; priority; validated 
 ### v1.5: Subtasks, users, notifications and reports (in progress)
 | Part                    | Status |
 |-------------------------|--------|
-| Groundwork: storage library, event log, counter locking, optional fields, regression tests | Done (color test output still to record: [ISSUE00006](issues/ISSUE00006.md)) |
+| Groundwork: storage library, event log, counter locking, optional fields, regression tests | Done |
 | Subtasks                | Done   |
 | Assignees               | Done   |
 | Report view: summary by state and priority, time ranges, per-task timeline, per-assignee breakdown, metrics, Markdown export | Next: [FEAT00003](features/FEAT00003.md) |

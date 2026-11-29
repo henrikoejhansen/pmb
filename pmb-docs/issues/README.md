@@ -11,7 +11,6 @@ Each issue is a record in the shared Plan my Bash format, in this folder: `ISSUE
 
 | ID                                | Title                                         | Product            | Type | Priority |
 |-----------------------------------|-----------------------------------------------|--------------------|------|----------|
-| [ISSUE00006](ISSUE00006.md)       | The color regression test has no recording, so it fails wherever it can run | pmb-task | Bug  | Medium   |
 
 ## Closed
 
@@ -24,6 +23,7 @@ Each issue is a record in the shared Plan my Bash format, in this folder: `ISSUE
 | [ISSUE00005](ISSUE00005.md)       | Splash tests don't catch stars everywhere or letters appearing at once | pmb-tui | Bug  | 2026-11-29 |
 | [ISSUE00007](ISSUE00007.md)       | Splash ends after its first frame, because a timeout counted as a key | pmb-tui | Bug  | 2026-11-29 |
 | [ISSUE00008](ISSUE00008.md)       | Splash tests run a shell function through env | pmb-tui | Bug  | 2026-11-29 |
+| [ISSUE00006](ISSUE00006.md)       | The color regression test has no recording, so it fails wherever it can run | pmb-task | Bug  | 2026-11-29 |
 
 ## Adding an issue
 1. Take the next free number: one higher than the highest `ISSUE` file here. Numbers are never reused.

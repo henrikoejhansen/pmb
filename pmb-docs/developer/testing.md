@@ -95,7 +95,7 @@ git diff tests/golden/
 Read the diff and check that it contains only the changes you intended before committing it.
 
 ### The color test
-`color-pty` needs the `script` command (from util-linux) and is skipped without it. Its expected output has not been recorded yet; see the [roadmap](../roadmap.md).
+`color-pty` runs a session in a pseudo-terminal, so pmb-task turns its colors on, and compares the output, escape codes included, with `golden/color-pty.out`. It needs the `script` command (from util-linux) and is skipped without it; say so when it was skipped. When you record it, check that every color in the diff matches the [color design manual](../reference/colors.md).
 
 ## pmb-task/tests/tui.sh
 Tests pmb-task's full screen.

@@ -68,10 +68,10 @@ The daemon and the report both need the same storage code as the menu, and the a
   - [x] Checked with 30 parallel creates, with both lock types
 - [x] Existing v1 tasks open, list and migrate without the new fields (checked by `tests/regression.sh`)
   - [x] Expected output recorded from the V1 release (`d9c672b`), so the split is checked against real V1 behavior: a full session at 100 and 60 columns, and migration of old-format tasks
-  - [ ] Expected output for the color test (`color-pty`): needs the `script` command, and must be recorded from the current code, since the open-task prompt now includes `[h] History`
+  - [x] Expected output for the color test (`color-pty`), recorded in a pseudo-terminal with the `script` command from the current code, including `[h] History` in the open-task prompt
 - [x] `tests/events.sh`: event log and library tests, including 40 parallel log appends with no interleaved lines
 
-The groundwork is done, apart from the color test's expected output. Appending a single log line is safe without a lock (covered by `tests/events.sh`). Two processes changing the *same task* at the same moment can still lose one of the changes; that is acceptable while the daemon only reads tasks, and should be revisited if it ever writes them.
+The groundwork is done. Appending a single log line is safe without a lock (covered by `tests/events.sh`). Two processes changing the *same task* at the same moment can still lose one of the changes; that is acceptable while the daemon only reads tasks, and should be revisited if it ever writes them.
 
 ### 1. Tasks and subtasks (done)
 A task with subtasks can only be completed when every subtask is `Complete` or `Cancelled`.
