@@ -32,6 +32,7 @@ Set `NO_COLOR` to turn colors off.
 - Reached from the list
 - Shows ID, name, state, priority, creation timestamp, deadline (with days left or overdue) and description
 - `s` changes state, `p` changes priority, `d` sets or removes the deadline
+- `h` shows the task's history: when it was created and every change to state, priority and deadline
 - Enter returns to the list
 
 ### States
@@ -46,6 +47,7 @@ One file per task in `~/.taskman`, named by ID:
 
 ```
 ~/.taskman/.counter
+~/.taskman/.history
 ~/.taskman/TASK00001.txt
 ~/.taskman/TASK00002.txt
 ```
@@ -62,6 +64,7 @@ deadline: 2026-12-20
 The whole living room must be tidied so we can decorate.
 ```
 
+- `.history` is an append-only event log, one tab-separated line per event: `timestamp, task ID, event, old value, new value`. Events are `created`, `status`, `priority` and `deadline`. Changes that don't change anything are not logged, and tasks that pre-date the log show "No history recorded".
 - IDs come from a counter in `~/.taskman/.counter`. They only go up, so an ID is never reused.
 - Task names live in the header, so they can contain any characters.
 - The format is plain text, so it works with `grep`, `cat` and any editor.
@@ -84,7 +87,10 @@ Colors only appear in a terminal, and never when `NO_COLOR` is set.
 ## Project layout
 | File          | Purpose                                              | Status             |
 |---------------|------------------------------------------------------|--------------------|
-| `taskman.sh`  | Storage backend, interactive menu, entry point       | v1, done           |
+| `taskman.sh`  | Interactive menu and screens, entry point            | v1, done           |
+| `lib/storage.sh` | Reading and writing tasks, event log, date and deadline rules (no output, safe to source) | v1.5, done |
+| `tests/regression.sh` | Scripted sessions compared with saved output | v1.5, done |
+| `tests/events.sh` | Event log and library tests                      | v1.5, done         |
 | `git.sh`      | Git-backed storage (commit on every change)          | v2, planned        |
 | `tui.sh`      | Full-screen terminal client                          | v3, planned        |
 

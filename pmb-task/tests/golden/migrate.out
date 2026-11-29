@@ -1,0 +1,63 @@
+Migrated 2 task(s) to the new format.
+|======================|
+|===  Plan My Bash  ===|
+|=========Task=========|
+|=== 1.  Create     ===|
+|=== 2.   List      ===|
+|=== 3.   Exit      ===|
+|======================|
+
+Showing 2 of 2 tasks | Filter: all except Archived, any priority | Sort: id
++---+-----------+----------------+-------------+----------+------------+------------+
+| # | ID        | Name           | Status      | Priority | Deadline   | Created    |
++---+-----------+----------------+-------------+----------+------------+------------+
+| 1 | TASK00001 | Ryd op i stuen | Open        | Medium   | -          | <DATE> |
+| 2 | TASK00002 | Køb gaver      | Open        | Medium   | -          | <DATE> |
++---+-----------+----------------+-------------+----------+------------+------------+
+
+
+ID:          TASK00001
+Name:        Ryd op i stuen
+Status:      Open
+Priority:    Medium
+Created:     <TS>
+Deadline:    none
+Description:
+  Hele stuen skal ryddes op så der kan dekoreres.
+
+
+Showing 2 of 2 tasks | Filter: all except Archived, any priority | Sort: id
++---+-----------+----------------+-------------+----------+------------+------------+
+| # | ID        | Name           | Status      | Priority | Deadline   | Created    |
++---+-----------+----------------+-------------+----------+------------+------------+
+| 1 | TASK00001 | Ryd op i stuen | Open        | Medium   | -          | <DATE> |
+| 2 | TASK00002 | Køb gaver      | Open        | Medium   | -          | <DATE> |
++---+-----------+----------------+-------------+----------+------------+------------+
+
+
+ID:          TASK00002
+Name:        Køb gaver
+Status:      Open
+Priority:    Medium
+Created:     <TS>
+Deadline:    none
+Description:
+  Til børnene
+
+
+Showing 2 of 2 tasks | Filter: all except Archived, any priority | Sort: id
++---+-----------+----------------+-------------+----------+------------+------------+
+| # | ID        | Name           | Status      | Priority | Deadline   | Created    |
++---+-----------+----------------+-------------+----------+------------+------------+
+| 1 | TASK00001 | Ryd op i stuen | Open        | Medium   | -          | <DATE> |
+| 2 | TASK00002 | Køb gaver      | Open        | Medium   | -          | <DATE> |
++---+-----------+----------------+-------------+----------+------------+------------+
+
+|======================|
+|===  Plan My Bash  ===|
+|=========Task=========|
+|=== 1.  Create     ===|
+|=== 2.   List      ===|
+|=== 3.   Exit      ===|
+|======================|
+Goodbye!

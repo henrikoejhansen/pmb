@@ -43,17 +43,23 @@ Fully local, saved as plain text in `~/.taskman`.
 | Blue   | Information        | Menu, table headers, labels, prompts, `In progress`             |
 | Purple | Descriptive text   | Task descriptions                                               |
 
-## v1.5: Subtasks, users, notifications and reports (planned)
+## v1.5: Subtasks, users, notifications and reports (in progress)
 Tasks can be broken down, handed to someone, watched for deadlines, reported on, and linked to a project. Everything stays plain text, and tasks created in v1 keep working unchanged.
 
 ### Groundwork (do first)
 The daemon and the report both need the same storage code as the menu, and the app and the daemon will run at the same time, so a few foundations come first.
 
-- [ ] Split `taskman.sh` into a storage library (`lib/storage.sh`) and the menu, so the daemon and report can reuse it (pulled forward from v3)
+- [x] Split `taskman.sh` into a storage library (`lib/storage.sh`) and the menu, so the daemon and report can reuse it (pulled forward from v3)
+  - [x] The deadline rule now lives in the library as `deadline_level`; the menu only maps levels to colors, and the daemon will reuse the same rule
+  - [x] The library only defines functions; `storage_init` does the setup, so it can be sourced without side effects
 - [ ] New optional header fields, all backward compatible (a missing field means "none"): `parent`, `assignee`, `project`
-- [ ] Append-only event log `~/.taskman/.history`: timestamp, task ID, event, old value, new value. Written on create and on every change. The report view depends on it.
+- [x] Append-only event log `~/.taskman/.history`: timestamp, task ID, event, old value, new value. Written on create and on every change. The report view depends on it.
+  - [x] `[h] History` in the open-task screen shows a task's timeline
+  - [x] Changes that don't change anything are not logged; migrated tasks get no invented history
 - [ ] Locking around the ID counter and the event log: `flock` where available, with a `mkdir`-based lock as fallback (macOS has no `flock`)
-- [ ] Existing v1 tasks open, list and migrate without the new fields
+- [x] Existing v1 tasks open, list and migrate without the new fields (checked by `tests/regression.sh`)
+
+Still open in the groundwork: the new header fields (`parent`, `assignee`, `project`) and locking around the ID counter. Appending a single log line is safe without a lock; the counter is the one real race.
 
 ### 1. Tasks and subtasks
 A task with subtasks can only be completed when every subtask is `Complete` or `Cancelled`.

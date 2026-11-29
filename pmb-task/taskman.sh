@@ -2,9 +2,15 @@
 
 # Plan My Bash: an interactive task manager in plain Bash.
 # Tasks live as plain text files in ~/.taskman (override with TASKMAN_DIR).
+# This file is the menu and every screen. Reading and writing tasks lives in
+# lib/storage.sh.
 
-STATUSES=("Open" "In progress" "Complete" "Cancelled" "Archived")
-PRIORITIES=("Low" "Medium" "High")
+SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+# shellcheck source=lib/storage.sh
+source "$SCRIPT_DIR/lib/storage.sh" || {
+	echo "Cannot load $SCRIPT_DIR/lib/storage.sh" >&2
+	exit 1
+}
 
 # View settings for the task list
 FILTER_STATUS="default"   # default (hide Archived) | all | one of STATUSES
@@ -60,14 +66,6 @@ priority_color() {
 }
 
 # ---------- Text helpers ----------
-
-# Strip leading and trailing whitespace
-trim() {
-	local s="$1"
-	s="${s#"${s%%[![:space:]]*}"}"
-	s="${s%"${s##*[![:space:]]}"}"
-	printf '%s' "$s"
-}
 
 # Repeat a character N times: repeat_char "=" 10
 repeat_char() {
@@ -131,71 +129,31 @@ select_option() {
 	done
 }
 
-# ---------- Dates ----------
+# ---------- Deadlines ----------
 
-# valid_date YYYY-MM-DD (checks month lengths and leap years)
-valid_date() {
-	[[ $1 =~ ^([0-9]{4})-([0-9]{2})-([0-9]{2})$ ]] || return 1
-	local y=$((10#${BASH_REMATCH[1]}))
-	local m=$((10#${BASH_REMATCH[2]}))
-	local d=$((10#${BASH_REMATCH[3]}))
-	local dim
-	((m >= 1 && m <= 12 && d >= 1)) || return 1
-	case $m in
-		2)
-			dim=28
-			((y % 4 == 0 && (y % 100 != 0 || y % 400 == 0))) && dim=29
-			;;
-		4 | 6 | 9 | 11) dim=30 ;;
-		*) dim=31 ;;
-	esac
-	((d <= dim))
-}
-
-# date_to_days YYYY-MM-DD: days since 1970-01-01 (pure Bash, works on Linux and macOS)
-date_to_days() {
-	local y=$((10#${1:0:4})) m=$((10#${1:5:2})) d=$((10#${1:8:2}))
-	y=$((y - (m <= 2 ? 1 : 0)))
-	local era=$(((y >= 0 ? y : y - 399) / 400))
-	local yoe=$((y - era * 400))
-	local doy=$(((153 * ((m + 9) % 12) + 2) / 5 + d - 1))
-	local doe=$((yoe * 365 + yoe / 4 - yoe / 100 + doy))
-	echo $((era * 146097 + doe - 719468))
-}
-
-refresh_today() {
-	TODAY_DAYS=$(date_to_days "$(date +%F)")
-}
-
-fmt_days() {
-	if (($1 == 1)); then echo "1 day"; else echo "$1 days"; fi
-}
-
-# deadline_info DEADLINE STATUS: sets DL_COLOR and DL_NOTE
+# deadline_info DEADLINE STATUS: sets DL_COLOR and DL_NOTE from the library's rule
 #   overdue / due today = red, due within 3 days = yellow,
 #   cancelled or archived = grey, complete = no highlighting
 deadline_info() {
 	DL_COLOR=""
 	DL_NOTE=""
-	local deadline="$1" status="$2" diff
-	[[ -z $deadline ]] && return
-	case $status in
-		Cancelled | Archived) DL_COLOR=$C_GREY; return ;;
-		Complete) return ;;
+	deadline_level "$1" "$2"
+	case $DL_LEVEL in
+		inactive) DL_COLOR=$C_GREY ;;
+		overdue)
+			DL_COLOR=$C_RED
+			DL_NOTE="overdue by $(fmt_days $((-DL_DIFF)))"
+			;;
+		today)
+			DL_COLOR=$C_RED
+			DL_NOTE="due today"
+			;;
+		soon)
+			DL_COLOR=$C_YELLOW
+			DL_NOTE="due in $(fmt_days "$DL_DIFF")"
+			;;
+		later) DL_NOTE="in $(fmt_days "$DL_DIFF")" ;;
 	esac
-	diff=$(($(date_to_days "$deadline") - TODAY_DAYS))
-	if ((diff < 0)); then
-		DL_COLOR=$C_RED
-		DL_NOTE="overdue by $(fmt_days $((-diff)))"
-	elif ((diff == 0)); then
-		DL_COLOR=$C_RED
-		DL_NOTE="due today"
-	elif ((diff <= 3)); then
-		DL_COLOR=$C_YELLOW
-		DL_NOTE="due in $(fmt_days "$diff")"
-	else
-		DL_NOTE="in $(fmt_days "$diff")"
-	fi
 }
 
 # read_deadline PROMPT: sets DEADLINE_INPUT to a valid date, "-" or "" (blank).
@@ -213,107 +171,10 @@ read_deadline() {
 	done
 }
 
-# ---------- Storage ----------
-#
-# One file per task: ~/.taskman/TASK00001.txt
-#
-#   name: Clean the living room
-#   status: Open
-#   priority: Medium
-#   created: 2026-11-29 14:05:00
-#   deadline: 2026-12-20
-#
-#   Free-form description below the blank line.
-
-generate_task_id() {
-	local id
-	id=$(cat "$COUNTER_FILE" 2>/dev/null || echo 0)
-	id=$((id + 1))
-	echo "$id" > "$COUNTER_FILE"
-	printf 'TASK%05d' "$id"
-}
-
-# write_task FILE NAME STATUS PRIORITY CREATED DEADLINE BODY
-write_task() {
-	{
-		printf 'name: %s\n' "$2"
-		printf 'status: %s\n' "$3"
-		printf 'priority: %s\n' "$4"
-		printf 'created: %s\n' "$5"
-		printf 'deadline:%s\n' "${6:+ $6}"
-		printf '\n%s\n' "$7"
-	} > "$1.tmp" && mv "$1.tmp" "$1"
-}
-
-# load_task FILE: reads the header into T_ID, T_NAME, T_STATUS, ...
-load_task() {
-	local file="$1" line key val
-	T_ID=${file##*/}
-	T_ID=${T_ID%.txt}
-	T_NAME=""
-	T_STATUS="Open"
-	T_PRIORITY="Medium"
-	T_CREATED=""
-	T_DEADLINE=""
-
-	while IFS= read -r line || [[ -n $line ]]; do
-		[[ -z $line ]] && break
-		key=${line%%:*}
-		val=${line#*:}
-		val=${val# }
-		case $key in
-			name)     T_NAME=$val ;;
-			status)   T_STATUS=$val ;;
-			priority) T_PRIORITY=$val ;;
-			created)  T_CREATED=$val ;;
-			deadline) T_DEADLINE=$val ;;
-		esac
-	done < "$file"
-}
-
-# task_body FILE: everything below the header
-task_body() {
-	sed '1,/^$/d' "$1"
-}
-
-# update_task FILE KEY VALUE (key: status | priority | deadline)
-update_task() {
-	local file="$1" key="$2" value="$3" body
-	load_task "$file"
-	body=$(task_body "$file")
-	case $key in
-		status)   T_STATUS=$value ;;
-		priority) T_PRIORITY=$value ;;
-		deadline) T_DEADLINE=$value ;;
-	esac
-	write_task "$file" "$T_NAME" "$T_STATUS" "$T_PRIORITY" "$T_CREATED" "$T_DEADLINE" "$body"
-}
-
-# Convert tasks from the old format ("TASK00001 - name.txt", body only)
-migrate_old_tasks() {
-	local f base id name created body new count=0
-	for f in "$TASK_DIR"/TASK*" - "*.txt; do
-		[[ -f $f ]] || continue
-		base=${f##*/}
-		id=${base%% - *}
-		name=${base#* - }
-		name=${name%.txt}
-		new="$TASK_DIR/$id.txt"
-		[[ -e $new ]] && continue
-		created=$(date -r "$f" '+%Y-%m-%d %H:%M:%S')
-		body=$(<"$f")
-		if write_task "$new" "$name" "Open" "Medium" "$created" "" "$body"; then
-			rm "$f"
-			count=$((count + 1))
-		fi
-	done
-	((count > 0)) && paintln "$C_BLUE" "Migrated $count task(s) to the new format."
-}
-
 # ---------- Features ----------
 
 create_task() {
-	local task_name task_description task_id priority deadline created
+	local task_name task_description priority deadline
 
 	read -rp "Task name: " task_name || return
 	task_name=$(trim "$task_name")
@@ -331,11 +192,12 @@ create_task() {
 	deadline=$DEADLINE_INPUT
 	[[ $deadline == "-" ]] && deadline=""
 
-	task_id=$(generate_task_id)
-	created=$(date '+%Y-%m-%d %H:%M:%S')
-	write_task "$TASK_DIR/$task_id.txt" "$task_name" "Open" "$priority" "$created" "$deadline" "$task_description"
+	if ! add_task "$task_name" "$task_description" "$priority" "$deadline"; then
+		paintln "$C_RED" "Could not save the task."
+		return
+	fi
 
-	paintln "$C_GREEN" "Created $task_id - $task_name"
+	paintln "$C_GREEN" "Created $NEW_TASK_ID - $task_name"
 }
 
 # field LABEL VALUE [COLOR]
@@ -406,6 +268,33 @@ change_deadline() {
 	esac
 }
 
+# show_history TASK_ID: the task's timeline from the event log
+show_history() {
+	local id="$1" events line text
+	events=$(task_history "$id")
+	echo
+	paintln "$C_BLUE" "History:"
+	if [[ -z $events ]]; then
+		echo "  No history recorded (the task was created before the event log existed)."
+		echo
+		return
+	fi
+	while IFS= read -r line; do
+		parse_event "$line"
+		if [[ $EV_EVENT == "created" ]]; then
+			text="Created: $EV_NEW"
+		elif [[ -z $EV_OLD ]]; then
+			text="$EV_EVENT set to $EV_NEW"
+		elif [[ -z $EV_NEW ]]; then
+			text="$EV_EVENT removed (was $EV_OLD)"
+		else
+			text="$EV_EVENT: $EV_OLD -> $EV_NEW"
+		fi
+		printf '  %s  %s\n' "$(paint "$C_BLUE" "$EV_TS")" "$text"
+	done <<< "$events"
+	echo
+}
+
 # Usage: open_task TASK00001
 open_task() {
 	local id="$1" file="$TASK_DIR/$1.txt" action
@@ -417,34 +306,19 @@ open_task() {
 
 	while true; do
 		show_task "$file"
-		read -rp "$(paint "$C_BLUE" "[s] State  [p] Priority  [d] Deadline  [Enter] Back: ")" action || return
+		read -rp "$(paint "$C_BLUE" "[s] State  [p] Priority  [d] Deadline  [h] History  [Enter] Back: ")" action || return
 		case $action in
 			"")        return ;;
 			s | S)     change_state "$file" ;;
 			p | P)     change_priority "$file" ;;
 			d | D)     change_deadline "$file" ;;
+			h | H)     show_history "$id" ;;
 			*)         paintln "$C_YELLOW" "Invalid option." ;;
 		esac
 	done
 }
 
 # ---------- Task list ----------
-
-# Read every task into parallel arrays R_ID, R_NAME, ...
-load_rows() {
-	R_ID=() R_NAME=() R_STATUS=() R_PRIO=() R_DEADLINE=() R_CREATED=()
-	local f
-	for f in "$TASK_DIR"/TASK*.txt; do
-		[[ -f $f ]] || continue
-		load_task "$f"
-		R_ID+=("$T_ID")
-		R_NAME+=("$T_NAME")
-		R_STATUS+=("$T_STATUS")
-		R_PRIO+=("$T_PRIORITY")
-		R_DEADLINE+=("$T_DEADLINE")
-		R_CREATED+=("${T_CREATED:0:10}")
-	done
-}
 
 task_visible() {
 	local status="$1" priority="$2"
@@ -676,11 +550,10 @@ main_menu() {
 
 # ---------- Setup ----------
 
-TASK_DIR="${TASKMAN_DIR:-$HOME/.taskman}"
-COUNTER_FILE="$TASK_DIR/.counter"
-
-mkdir -p "$TASK_DIR"
-[[ -f "$COUNTER_FILE" ]] || echo 0 > "$COUNTER_FILE"
-migrate_old_tasks
+storage_init || {
+	echo "Cannot use the task directory." >&2
+	exit 1
+}
+((MIGRATED_COUNT > 0)) && paintln "$C_BLUE" "Migrated $MIGRATED_COUNT task(s) to the new format."
 
 main_menu

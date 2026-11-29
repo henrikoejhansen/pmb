@@ -1,0 +1,74 @@
+1
+Ryd op i stuen
+Hele stuen skal ryddes op så der kan dekoreres.
+2
+{D+10}
+1
+Køb gaver til børnene og bedsteforældrene inden jul, helst i god tid så der er ro på
+Liste ligger på køleskabet.
+3
+{D+2}
+1
+   Betal regning   
+Elregningen.
+1
+{D-5}
+1
+Ring til tandlægen
+
+5
+1
+{D+0}
+1
+Skriv julekort
+
+2
+
+1
+   
+1
+Ugyldig dato
+Test af validering.
+2
+2026-02-30
+{D-1}
+2
+2
+s
+2
+p
+3
+d
+{D+30}
+
+TASK00003
+s
+3
+
+4
+s
+5
+
+5
+s
+4
+d
+-
+
+99
+abc
+f
+2
+1
+s
+2
+s
+4
+f
+7
+3
+f
+1
+1
+
+3
