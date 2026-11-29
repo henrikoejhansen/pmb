@@ -39,7 +39,7 @@ assert_not_contains() {
 
 # lib CODE [ARG...]: run Bash CODE with the TUI libraries loaded; ARGs are $1, $2, ...
 lib() {
-	bash -c 'tui=$1 code=$2; shift 2; for l in records products screen; do source "$tui/lib/$l.sh"; done; eval "$code"' _ "$TUI" "$@"
+	bash -c 'tui=$1 code=$2; shift 2; for l in records products screen splash; do source "$tui/lib/$l.sh"; done; eval "$code"' _ "$TUI" "$@"
 }
 
 # ---------- 1. Records ----------
@@ -113,6 +113,54 @@ assert_contains "draw too small: says so" "$FRAME" "Terminal too small."
 
 out=$(lib 'P_NAME=(); init_colors; render_home 60 20 0 ""; echo')
 assert_contains "draw: no products" "$out" "No products found."
+
+# ---------- 3b. The splash screen ----------
+
+res=$(lib 'splash_fits 62 9 && echo yes; splash_fits 61 9 || echo no; splash_fits 62 8 || echo no')
+assert_eq "splash: fits only with 2 cells to spare around the art" "yes
+no
+no" "$res"
+out=$(lib 'render_splash 61 24 0; echo "rc=$?"')
+assert_eq "splash: too small draws nothing and returns 1" "rc=1" "$out"
+
+# The art, as it should show when complete, and its rows in the 80x24 frame
+art=$(lib 'printf "%s\n" "${SPLASH_ART[@]}"')
+for step in 0 10 20 41; do
+	out=$(lib 'init_colors; render_splash 80 24 "$1"; echo' "$step")
+	assert_eq "splash step $step: 24 lines" "24" "$(printf '%s\n' "$out" | wc -l | tr -d ' ')"
+	assert_eq "splash step $step: every line is 80 characters wide" "" "$(printf '%s\n' "$out" | awk 'length($0) != 80')"
+done
+assert_not_contains "splash: no color without a terminal" "$out" $'\e'
+
+out=$(lib 'render_splash 80 24 0')
+assert_not_contains "splash step 0: no letter is in yet" "$out" "|_|"
+out=$(lib 'render_splash 80 24 "$SPLASH_STEPS"')
+assert_eq "splash: complete at SPLASH_STEPS, centred" "$art" "$(printf '%s\n' "$out" | sed -n '10,14p' | cut -c12-69)"
+assert_eq "splash: the same frame every time" "$out" "$(lib 'render_splash 80 24 "$SPLASH_STEPS"')"
+
+res=$(lib 'render_splash 80 24 0 >/dev/null
+	for i in "${!SPLASH_CH[@]}"; do [[ ${SPLASH_CH[i]} == "|" ]] && break; done
+	for ((s = SPLASH_T[i]; s < SPLASH_T[i] + 4; s++)); do
+		mapfile -t f < <(render_splash 80 24 "$s"); printf "%s" "${f[SPLASH_Y[i]]:SPLASH_X[i]:1}"
+	done')
+assert_eq "splash: a letter fades in as . then : then itself" ".:||" "$res"
+
+a=$(lib 'render_splash 80 24 40'); b=$(lib 'render_splash 80 24 41')
+if [[ $a != "$b" ]]; then pass "splash: stars twinkle after the picture is complete"; else fail "splash: stars twinkle after the picture is complete"; fi
+assert_eq "splash: but the letters stay" "$(printf '%s\n' "$a" | sed -n '10,14p' | cut -c12-69)" "$(printf '%s\n' "$b" | sed -n '10,14p' | cut -c12-69)"
+# The art with its margin: a blank row above and below, 2 blank columns each side
+around=$(printf '%62s\n' ""; printf '%s\n' "$art" | sed 's/.*/  &  /'; printf '%62s' "")
+for step in 40 41 42 43 44 45; do
+	out=$(lib 'render_splash 80 24 "$1"' "$step")
+	assert_eq "splash step $step: no stars on or next to the letters" "$around" "$(printf '%s\n' "$out" | sed -n '9,15p' | cut -c10-71)"
+done
+out=$(lib 'render_splash 80 24 41')
+assert_contains "splash: stars are drawn" "$out" "+"
+
+res=$(lib 'C_GREY="<g>" C_BLUE="<b>" C_RESET="</>"; render_splash 80 24 0; echo; echo ---; render_splash 80 24 "$SPLASH_STEPS"')
+assert_not_contains "splash colors: no letter is blue while fading in" "${res%%---*}" "<b>"
+assert_contains "splash colors: letters are blue once in" "${res#*---}" "<b>___"
+assert_contains "splash colors: stars are grey" "${res#*---}" "<g>.</>"
 
 # ---------- 4. The pmb command ----------
 

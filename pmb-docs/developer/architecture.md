@@ -54,10 +54,11 @@ $ pmb ──► pmb (finds the repository through any symlink)
 | `lib/records.sh`        | Reading the shared record format (`read_record`, `header_value`) |
 | `lib/products.sh`       | Finding products (`discover_products`, `find_product`)          |
 | `lib/screen.sh`         | Drawing (`render_home`), colors, text helpers (`fit`, `fit_to`, `wrap`), the terminal (`term_enter`, `term_leave`, `screen_start`, `screen_stop`, `read_key`) and the dialogs |
+| `lib/splash.sh`         | The splash screen's frames (`render_splash`, `splash_fits`). Not played yet: see [FEAT00001](../features/FEAT00001.md) |
 | `tests/tui.sh`          | Tests for all of the above, including the full screen           |
 | `tests/pty_drive.py`    | Runs the full screen in a pseudo-terminal for the tests         |
 
-**Drawing is separate from the terminal.** `render_home COLS ROWS SELECTED MESSAGE` only prints a frame of exactly that size; it doesn't know about the terminal. That keeps it testable at any size without a terminal. The loop in `pmb-tui.sh` measures the terminal, moves the cursor home, prints the frame, and waits for a key. Every line of the frame is padded to the full width, so a redraw overwrites the old frame without clearing (no flicker); the screen is only cleared after a resize.
+**Drawing is separate from the terminal.** `render_home COLS ROWS SELECTED MESSAGE` (and `render_splash COLS ROWS STEP`) only prints a frame of exactly that size; it doesn't know about the terminal. That keeps it testable at any size without a terminal. The loop in `pmb-tui.sh` measures the terminal, moves the cursor home, prints the frame, and waits for a key. Every line of the frame is padded to the full width, so a redraw overwrites the old frame without clearing (no flicker); the screen is only cleared after a resize.
 
 **The terminal is always restored.** `term_enter` saves the `stty` settings, switches to the alternate screen and hides the cursor; `term_leave` undoes all of it. It runs on quit, on exit (including Ctrl-C, through a trap), and before a product starts.
 
