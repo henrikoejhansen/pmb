@@ -43,6 +43,9 @@ Because the link lives in the doc, nothing has to change in a task or project fi
 grep -l '^attached:.*TASK00001' ~/.pmb/docs/*.md
 ```
 
+## Issues
+The [issue tracker](../issues/README.md) is built the same way: each issue is a doc in the shared format, attached to the products it concerns, with its own `ISSUE00001`-style ID. It shows how far plain records go before pmb-docs has any code.
+
 ## Decided
 - **Header format:** the shared Plan my Bash record format, the same as tasks.
 - **Where your docs live:** `~/.pmb/docs`, like every tool's data. Product docs like these ship with the code in `pmb-docs/`.

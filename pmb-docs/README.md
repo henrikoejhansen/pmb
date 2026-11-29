@@ -15,6 +15,7 @@ These pages are written for everyone. Start at the top and stop when you have wh
 | Read or write pmb files from your own code | [Reference](#reference)                                  |
 | Contribute, or build a new pmb tool        | [Developer guide](#developer-guide)                      |
 | See what is coming                         | [Roadmap](roadmap.md) and [Changelog](changelog.md)      |
+| Report or look up a bug                    | [Issues](issues/README.md)                               |
 
 ## Products
 
