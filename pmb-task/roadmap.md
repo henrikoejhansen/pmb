@@ -43,6 +43,90 @@ Fully local, saved as plain text in `~/.taskman`.
 | Blue   | Information        | Menu, table headers, labels, prompts, `In progress`             |
 | Purple | Descriptive text   | Task descriptions                                               |
 
+## v1.5: Subtasks, users, notifications and reports (planned)
+Tasks can be broken down, handed to someone, watched for deadlines, reported on, and linked to a project. Everything stays plain text, and tasks created in v1 keep working unchanged.
+
+### Groundwork (do first)
+The daemon and the report both need the same storage code as the menu, and the app and the daemon will run at the same time, so a few foundations come first.
+
+- [ ] Split `taskman.sh` into a storage library (`lib/storage.sh`) and the menu, so the daemon and report can reuse it (pulled forward from v3)
+- [ ] New optional header fields, all backward compatible (a missing field means "none"): `parent`, `assignee`, `project`
+- [ ] Append-only event log `~/.taskman/.history`: timestamp, task ID, event, old value, new value. Written on create and on every change. The report view depends on it.
+- [ ] Locking around the ID counter and the event log: `flock` where available, with a `mkdir`-based lock as fallback (macOS has no `flock`)
+- [ ] Existing v1 tasks open, list and migrate without the new fields
+
+### 1. Tasks and subtasks
+A task with subtasks can only be completed when every subtask is `Complete` or `Cancelled`.
+
+- [ ] `parent:` header field holding another task's ID
+- [ ] "Add subtask" action when a task is open (same create flow, parent pre-filled)
+- [ ] List shows subtasks indented under their parent; the parent shows progress, e.g. `2/5`
+- [ ] Completion rule: a parent cannot become `Complete` while any subtask is still `Open` or `In progress`; the message lists the blocking subtasks
+- [ ] When the last open subtask is finished, offer to complete the parent
+- [ ] Cancelling or archiving a parent asks what to do with its open subtasks
+- [ ] Subtasks inherit the parent's project and can inherit its assignee; a subtask deadline later than the parent's deadline gives a warning
+- [ ] Filters and sorting keep working: a matching subtask is shown under its parent, with the parent in grey as context
+- [ ] One level of nesting to start with (see "Decisions to make")
+
+### 2. Assign tasks to users
+- [ ] `assignee:` header field (a name, not an OS account)
+- [ ] New tasks default to the current user (`$USER`, overridable with `TASKMAN_USER`), and can be left unassigned
+- [ ] Known users in `~/.taskman/users` (one per line): pick from the list or add a new one
+- [ ] Assign and reassign when a task is open
+- [ ] Assignee column in the list (hidden on narrow terminals, like Created)
+- [ ] Filter by assignee, "mine" and "unassigned"
+- [ ] Assignments recorded in the event log
+
+### 3. Notification daemon
+Tasks with deadlines generate notifications.
+
+- [ ] `taskmand.sh`, sourcing the storage library
+- [ ] One-shot mode (`taskmand.sh --once`) for cron or a systemd timer, and a loop mode (`start`, `stop`, `status`, with a PID file in `~/.taskman`)
+- [ ] Rules: notify when a deadline is 3 days away, when it is due today, and when it is overdue
+- [ ] Only active tasks (`Open`, `In progress`) and only tasks assigned to the current user or unassigned
+- [ ] Each notification is sent once per level per task, tracked in `~/.taskman/.notified`; the record resets when the deadline changes
+- [ ] Delivery: `notify-send` on Linux, `osascript` on macOS, with `~/.taskman/notifications.log` as the fallback
+- [ ] A one-line summary when the app starts, e.g. "2 overdue, 1 due today", using the same rules
+- [ ] Settings in `~/.taskman/config`: check interval and lead time in days
+
+### 4. Report view
+A historical overview of all tasks. Unlike the normal list, it includes `Complete` and `Archived` tasks.
+
+- [ ] New menu option: Report
+- [ ] Summary: tasks by state and priority, currently overdue, created versus completed in the period
+- [ ] Time range: last 7 days, last 30 days, this year, or a custom range
+- [ ] Per-task timeline from the event log: created, state changes, deadline changes, reassignments
+- [ ] Breakdown per assignee and per project
+- [ ] Metrics: average time from created to complete, deadlines met versus missed
+- [ ] Export to Markdown (moved up from "Ideas for later")
+- [ ] Tasks that pre-date the event log are included from their `created` date and current state, marked as "no history"
+
+### 5. Project integration (preparation)
+Prepares the data model for a future "Plan my Bash - Project" tool. Full project management (milestones, plans, progress) is out of scope here.
+
+- [ ] Project records in `~/.taskman/projects/PROJ0001.txt`: header (`name`, `status`, `created`) and a free-form body, with their own counter
+- [ ] Optional `project:` field on tasks holding a project ID
+- [ ] Minimal "Projects" menu: create and list projects
+- [ ] Link and unlink a task from a project when it is open; subtasks follow their parent
+- [ ] Project shown in the task view, and as a column and filter in the list
+- [ ] Report grouped by project
+- [ ] A missing or archived project never breaks a task: the reference is kept and shown as unknown or grey
+- [ ] The project record format is documented as a stable contract, so a later project tool can read and write projects without changing task files
+
+### Suggested order
+1. Groundwork, since everything else builds on it
+2. Subtasks, the biggest change to the data model and the list
+3. Assignee
+4. Project fields
+5. Report, which is only meaningful once history, assignee and project exist
+6. Notification daemon, which needs the library and the assignee
+
+### Decisions to make
+- **Subtask depth:** one level keeps the list and the completion rule simple. Proposal: one level, revisit later.
+- **Cancelling a parent:** cancel open subtasks automatically, or ask? Proposal: ask.
+- **Daemon style:** a long-running loop, or a scheduler running a one-shot check? Proposal: build the one-shot first, since the loop is a thin wrapper around it.
+- **Users:** free-text names, or tied to OS accounts? Proposal: names, because sharing between machines only arrives with git in v2.
+
 ## v2: Git-backed
 Your tasks become a repository, with history and optional sync.
 
@@ -53,6 +137,9 @@ Your tasks become a repository, with history and optional sync.
 - [ ] Undo the last change
 - [ ] Optional remote: `sync` command to pull and push
 - [ ] Conflict handling, which is easy because each task is its own file
+- [ ] `.gitattributes` with `merge=union` for the append-only `.history`, and a `.gitignore` for machine-local files (`.notified`, daemon PID file, `notifications.log`)
+
+The v1.5 event log keeps feeding the report view. Git history complements it with file-level history and undo.
 
 ## v3: Full-screen client
 A real TUI on top of the same backend. No dependencies, only `tput` and ANSI escapes.
@@ -61,15 +148,15 @@ A real TUI on top of the same backend. No dependencies, only `tput` and ANSI esc
 - [ ] Navigation with `j` / `k`
 - [ ] Single-key commands: `n` new, `e` edit, `d` done, `x` delete, `/` search, `q` quit
 - [ ] Colors by state and priority, reusing the v1 color manual
+- [ ] Subtask tree, assignee and project visible in the list and detail pane
 - [ ] Always restore the terminal on exit or Ctrl-C (`trap`)
-- [ ] Split `taskman.sh` into a storage library and the menu, so both clients share one backend
 
 ## v4: Polish
 
 - [ ] Non-interactive subcommands: `taskman add`, `taskman list --done`, `taskman done 3`, `--help`
 - [ ] `bashtask` launcher / install script
 - [ ] ShellCheck-clean
-- [ ] Tests with `bats`, using a temporary `TASKMAN_DIR`
+- [ ] Tests with `bats`, using a temporary `TASKMAN_DIR`, including the subtask completion rule and the notification rules (with a fake clock)
 - [ ] README with demo
 
 ## Ideas for later
@@ -77,5 +164,5 @@ A real TUI on top of the same backend. No dependencies, only `tput` and ANSI esc
 - Delete a task for good (today: set it to `Archived` or `Cancelled`)
 - "Due soon" view
 - Tags
-- Export to Markdown
-- Locking around the ID counter if two instances ever run at once
+- Deeper subtask nesting
+- Full project management on top of the v1.5 project records
