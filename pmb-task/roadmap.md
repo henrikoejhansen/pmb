@@ -209,7 +209,6 @@ pmb-task's full screen (`tui.sh`), opened inside pmb-tui, the Plan my Bash full 
 - [ ] Non-interactive subcommands: `pmb-task add`, `pmb-task list --done`, `pmb-task done 3`, `--help`
 - [ ] `pmb-task` launcher / install script
 - [ ] ShellCheck-clean
-- [ ] Tests with `bats`, using a temporary `PMB_TASK_DIR`, including the subtask completion rule and the notification rules (with a fake clock). The plain-Bash tests in `tests/` (v1.5) already use a temporary `PMB_TASK_DIR` and can be ported.
 - [ ] README with demo
 
 ## Ideas for later
@@ -218,3 +217,4 @@ pmb-task's full screen (`tui.sh`), opened inside pmb-tui, the Plan my Bash full 
 - "Due soon" view
 - Tags
 - Deeper subtask nesting
+- Port the tests to `bats` (moved down from v4: it would be a dependency, which CONTRIBUTING rules out)
