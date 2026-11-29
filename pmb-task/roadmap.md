@@ -1,5 +1,5 @@
 # pmb-task roadmap
-Each open item below has a feature in [pmb-docs/features](../pmb-docs/features/README.md): the report is FEAT00003, notifications FEAT00004, projects in tasks FEAT00007, search FEAT00014, editing FEAT00016, deleting FEAT00017, Git FEAT00018, subcommands FEAT00019, ShellCheck FEAT00020, the README demo FEAT00021 and the install script FEAT00002. The missing color recording is [ISSUE00006](../pmb-docs/issues/ISSUE00006.md).
+Each open item below has a feature in [pmb-docs/features](../pmb-docs/features/README.md): the report is FEAT00003, notifications FEAT00004, projects in tasks FEAT00007, search FEAT00014, editing FEAT00016, deleting FEAT00017, Git FEAT00018, subcommands FEAT00019, ShellCheck FEAT00020, the README demo FEAT00021 and the install script FEAT00002.
 
 pmb-task (Plan my Bash - Task) was called taskman until v1.5. The script is now `pmb-task.sh`, tasks live in `~/.pmb/task`, inside the shared Plan my Bash data folder (tasks in `~/.pmb-task` or `~/.taskman` are moved there on first start), and the variables are `PMB_TASK_DIR` and `PMB_TASK_USER` (the old `TASKMAN_*` names still work). Projects are a separate tool, pmb-project; see section 5 of v1.5.
 
