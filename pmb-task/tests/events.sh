@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 
 # Tests for the event log (.history) and the storage library (lib/storage.sh).
-# Every test uses its own temporary directory, never your real ~/.taskman.
+# Every test uses its own temporary directory, never your real ~/.pmb-task.
 #
 #   tests/events.sh
-#   TASKMAN_BIN=/path/to/taskman.sh tests/events.sh   test another copy
+#   PMB_TASK_BIN=/path/to/pmb-task.sh tests/events.sh   test another copy
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-BIN=${TASKMAN_BIN:-$ROOT/taskman.sh}
+BIN=${PMB_TASK_BIN:-$ROOT/pmb-task.sh}
 LIB=$ROOT/lib/storage.sh
 PASS=0
 FAIL=0
 TAB=$'\t'
 
-export LANG=C.UTF-8 TERM=xterm TASKMAN_USER=tester
+export LANG=C.UTF-8 TERM=xterm PMB_TASK_USER=tester
 unset NO_COLOR
 
 # ---------- Helpers ----------
@@ -55,11 +55,11 @@ assert_not_contains() {
 	if [[ $2 != *"$3"* ]]; then pass "$1"; else fail "$1" "should not contain: $3"; fi
 }
 
-# run_app DIR LINE...: feed lines to taskman.sh as typed input
+# run_app DIR LINE...: feed lines to pmb-task.sh as typed input
 run_app() {
 	local dir=$1
 	shift
-	printf '%s\n' "$@" | TASKMAN_DIR=$dir COLUMNS=100 timeout 30 bash "$BIN" 2>&1
+	printf '%s\n' "$@" | PMB_TASK_DIR=$dir COLUMNS=100 timeout 30 bash "$BIN" 2>&1
 }
 
 # ---------- 1. A full session logs exactly the real changes ----------
@@ -132,7 +132,7 @@ rm -rf "$dir"
 # ---------- 4. The library works without the menu ----------
 
 dir=$(mktemp -d)
-res=$(TASKMAN_DIR=$dir bash -c '
+res=$(PMB_TASK_DIR=$dir bash -c '
 	source "$1"; storage_init
 	add_task "Lib task" "desc" High ""
 	echo "id=$NEW_TASK_ID"
@@ -148,7 +148,7 @@ status${TAB}Open${TAB}Complete" "$res"
 rm -rf "$dir"
 
 dir=$(mktemp -d)
-res=$(TASKMAN_DIR=$dir bash -c '
+res=$(PMB_TASK_DIR=$dir bash -c '
 	source "$1"; storage_init
 	add_task "First" "a" Low "2030-01-01"
 	add_task "Second" "b" Medium ""
@@ -159,7 +159,7 @@ assert_eq "task_history only returns the requested task" "first=3 second=3" "$re
 rm -rf "$dir"
 
 dir=$(mktemp -d)
-res=$(TASKMAN_DIR=$dir bash -c 'source "$1"; storage_init; echo "migrated=$MIGRATED_COUNT"' _ "$LIB" 2>&1)
+res=$(PMB_TASK_DIR=$dir bash -c 'source "$1"; storage_init; echo "migrated=$MIGRATED_COUNT"' _ "$LIB" 2>&1)
 assert_eq "storage_init prints nothing of its own and migrates nothing in a fresh directory" "migrated=0" "$res"
 res=$(bash -c 'source "$1"' _ "$LIB" 2>&1)
 assert_eq "sourcing the library prints nothing" "" "$res"
@@ -187,7 +187,7 @@ inactive:0" "$res"
 
 dir=$(mktemp -d)
 mkdir "$dir/.history" # makes the log unwritable
-res=$(TASKMAN_DIR=$dir bash -c '
+res=$(PMB_TASK_DIR=$dir bash -c '
 	source "$1"; storage_init
 	add_task "Still saved" d Low ""
 	echo "status=$?"
@@ -199,7 +199,7 @@ assert_contains "unwritable log: the task is still saved" "$res" "TASK00001.txt"
 rm -rf "$dir"
 
 dir=$(mktemp -d)
-TASKMAN_DIR=$dir bash -c '
+PMB_TASK_DIR=$dir bash -c '
 	source "$1"; storage_init
 	for i in $(seq 1 40); do log_event TASK00001 status "Old $i" "New $i" & done
 	wait
@@ -214,7 +214,7 @@ dir=$(mktemp -d)
 printf 'name: Old task\nstatus: Open\npriority: Low\ncreated: 2026-01-01 10:00:00\ndeadline:\n\nBody text\n' > "$dir/TASK00001.txt"
 cp "$dir/TASK00001.txt" "$dir/v1-copy"
 echo 1 > "$dir/.counter"
-res=$(TASKMAN_DIR=$dir bash -c '
+res=$(PMB_TASK_DIR=$dir bash -c '
 	source "$1"; storage_init
 	load_task "$TASK_DIR/TASK00001.txt"
 	echo "[$T_PARENT][$T_ASSIGNEE][$T_PROJECT][$T_EXTRA]"
@@ -226,7 +226,7 @@ assert_eq "v1 file: rewriting it adds no new header lines" \
 rm -rf "$dir"
 
 dir=$(mktemp -d)
-res=$(TASKMAN_DIR=$dir bash -c '
+res=$(PMB_TASK_DIR=$dir bash -c '
 	source "$1"; storage_init
 	add_task "Parent" "p" Medium ""
 	add_task "Child" "c" Low "" TASK00001 "Henrik" PROJ0001
@@ -260,12 +260,12 @@ rm -rf "$dir"
 dir=$(mktemp -d)
 printf 'name: From the future\nstatus: Open\npriority: Low\ncreated: 2026-01-01 10:00:00\ndeadline:\ncolor: teal\n\nBody\n' > "$dir/TASK00001.txt"
 echo 1 > "$dir/.counter"
-TASKMAN_DIR=$dir bash -c 'source "$1"; storage_init; update_task "$TASK_DIR/TASK00001.txt" assignee "Anna"' _ "$LIB"
+PMB_TASK_DIR=$dir bash -c 'source "$1"; storage_init; update_task "$TASK_DIR/TASK00001.txt" assignee "Anna"' _ "$LIB"
 assert_contains "unknown header lines are kept when a task is rewritten" "$(cat "$dir/TASK00001.txt")" "color: teal"
 rm -rf "$dir"
 
 dir=$(mktemp -d)
-res=$(TASKMAN_DIR=$dir bash -c '
+res=$(PMB_TASK_DIR=$dir bash -c '
 	source "$1"; storage_init
 	add_task "Name" "d" Low "" "" $'"'"'Two\nlines'"'"' ""
 	load_task "$TASK_DIR/TASK00001.txt"; echo "[$T_ASSIGNEE]"
@@ -276,7 +276,7 @@ d" "$res"
 rm -rf "$dir"
 
 dir=$(mktemp -d)
-TASKMAN_DIR=$dir bash -c 'source "$1"; storage_init
+PMB_TASK_DIR=$dir bash -c 'source "$1"; storage_init
 	add_task "A" d Low "" TASK00009 "Anna" PROJ0002; add_task "B" d Low ""
 	load_rows; printf "%s|%s|%s\n" "${R_PARENT[0]}" "${R_ASSIGNEE[0]}" "${R_PROJECT[0]}" "${R_PARENT[1]}" "${R_ASSIGNEE[1]}" "${R_PROJECT[1]}"
 ' _ "$LIB" > "$dir/out" 2>&1
@@ -287,7 +287,7 @@ rm -rf "$dir"
 # ---------- 8. Subtasks ----------
 
 dir=$(mktemp -d)
-res=$(TASKMAN_DIR=$dir bash -c '
+res=$(PMB_TASK_DIR=$dir bash -c '
 	source "$1"; storage_init
 	add_task "Parent" "p" Medium "" "" "Anna" PROJ0001
 	add_subtask TASK00001 "Sub A" "a" Low ""; echo "sub=$? $NEW_TASK_ID"
@@ -305,7 +305,7 @@ count=3" "$res"
 rm -rf "$dir"
 
 dir=$(mktemp -d)
-res=$(TASKMAN_DIR=$dir bash -c '
+res=$(PMB_TASK_DIR=$dir bash -c '
 	source "$1"; storage_init
 	add_task "Parent" "" Medium ""
 	add_subtask TASK00001 "A" "" Low ""
@@ -336,7 +336,7 @@ complete parent=4
 rm -rf "$dir"
 
 dir=$(mktemp -d)
-res=$(TASKMAN_DIR=$dir bash -c '
+res=$(PMB_TASK_DIR=$dir bash -c '
 	source "$1"; storage_init
 	add_task "Parent" "" Medium ""
 	add_task "Mentions it" "parent: TASK00001" Low ""
@@ -368,13 +368,45 @@ rm -rf "$dir"
 
 # ---------- 9. Users and assignees ----------
 
-res=$(env -u TASKMAN_USER USER=alice bash -c 'source "$1"; current_user; echo; TASKMAN_USER="  Bob  " current_user' _ "$LIB" 2>&1)
-assert_eq "current_user: TASKMAN_USER wins over USER, and is trimmed" "alice
-Bob" "$res"
+res=$(env -u PMB_TASK_USER -u TASKMAN_USER USER=alice bash -c '
+	source "$1"; current_user; echo
+	PMB_TASK_USER="  Bob  " current_user; echo
+	TASKMAN_USER=Old current_user; echo
+	PMB_TASK_USER=New TASKMAN_USER=Old current_user' _ "$LIB" 2>&1)
+assert_eq "current_user: PMB_TASK_USER, then the old TASKMAN_USER, then USER; trimmed" "alice
+Bob
+Old
+New" "$res"
+
+# ---------- 9b. The rename from taskman to pmb-task ----------
+
+home=$(mktemp -d)
+mkdir "$home/.taskman"
+printf 'name: Kept\nstatus: Open\npriority: Low\ncreated: 2026-01-01 10:00:00\ndeadline:\n\nBody\n' > "$home/.taskman/TASK00001.txt"
+echo 1 > "$home/.taskman/.counter"
+out=$(cd / && printf '2\n\n3\n' | env -u PMB_TASK_DIR -u TASKMAN_DIR HOME=$home bash "$BIN" 2>&1)
+assert_contains "rename: the old ~/.taskman is moved to ~/.pmb-task, and the app says so" "$out" "Moved your tasks from $home/.taskman to $home/.pmb-task"
+assert_contains "rename: the moved tasks are listed" "$out" "TASK00001 | Kept"
+assert_eq "rename: only ~/.pmb-task is left" ".pmb-task" "$(ls -A "$home")"
+out=$(cd / && printf '3\n' | env -u PMB_TASK_DIR -u TASKMAN_DIR HOME=$home bash "$BIN" 2>&1)
+assert_not_contains "rename: the move happens only once" "$out" "Moved your tasks"
+mkdir "$home/.taskman"
+out=$(cd / && printf '3\n' | env -u PMB_TASK_DIR -u TASKMAN_DIR HOME=$home bash "$BIN" 2>&1)
+assert_contains "rename: with both folders present, the new one is used and the old one mentioned" "$out" "$home/.taskman still exists but is not used"
+rm -rf "$home"
+
+home=$(mktemp -d)
+dir=$(mktemp -d)
+res=$(env -u PMB_TASK_DIR TASKMAN_DIR=$dir HOME=$home bash -c 'source "$1"; storage_init; echo "$TASK_DIR"' _ "$LIB" 2>&1)
+assert_eq "rename: the old TASKMAN_DIR still works" "$dir" "$res"
+res=$(PMB_TASK_DIR=$dir TASKMAN_DIR=/nonexistent HOME=$home bash -c 'source "$1"; storage_init; echo "$TASK_DIR"' _ "$LIB" 2>&1)
+assert_eq "rename: PMB_TASK_DIR wins over TASKMAN_DIR" "$dir" "$res"
+assert_eq "rename: a set directory never moves or creates anything in HOME" "" "$(ls -A "$home")"
+rm -rf "$home" "$dir"
 
 dir=$(mktemp -d)
 printf 'Anna\n\n  Bo  \ntester\nAnna\nCarl' > "$dir/users" # blank line, spaces, me, duplicate, no final newline
-res=$(TASKMAN_DIR=$dir bash -c '
+res=$(PMB_TASK_DIR=$dir bash -c '
 	source "$1"; storage_init
 	load_users; printf "[%s]" "${KNOWN_USERS[@]}"; echo
 	add_user "Anna"; add_user "Dana"; add_user $'"'"'Eva\tE'"'"'; add_user "   "; echo "empty=$?"
@@ -393,7 +425,7 @@ Eva E" "$res"
 rm -rf "$dir"
 
 dir=$(mktemp -d)
-res=$(TASKMAN_DIR=$dir bash -c '
+res=$(PMB_TASK_DIR=$dir bash -c '
 	source "$1"; storage_init
 	add_task "Parent" "" Medium "" "" "Anna" PROJ0001
 	add_subtask TASK00001 "Inherits" "" Low ""
@@ -447,7 +479,7 @@ for mode in flock mkdir; do
 		continue
 	fi
 	dir=$(mktemp -d)
-	TASKMAN_LOCK=$([[ $mode == mkdir ]] && echo mkdir) TASKMAN_DIR=$dir bash -c '
+	PMB_TASK_LOCK=$([[ $mode == mkdir ]] && echo mkdir) PMB_TASK_DIR=$dir bash -c '
 		source "$1"; storage_init
 		for i in $(seq 1 30); do add_task "Task $i" d Low "" & done
 		wait
@@ -462,14 +494,14 @@ done
 dir=$(mktemp -d)
 mkdir "$dir/.counter.lock.d"
 echo 999999 > "$dir/.counter.lock.d/pid" # a process that no longer exists
-res=$(TASKMAN_LOCK=mkdir TASKMAN_DIR=$dir timeout 10 bash -c 'source "$1"; storage_init; generate_task_id' _ "$LIB" 2>&1)
+res=$(PMB_TASK_LOCK=mkdir PMB_TASK_DIR=$dir timeout 10 bash -c 'source "$1"; storage_init; generate_task_id' _ "$LIB" 2>&1)
 assert_eq "mkdir lock: a lock left by a dead process is taken over" "TASK00001" "$res"
 rm -rf "$dir"
 
 dir=$(mktemp -d)
 mkdir "$dir/.counter.lock.d"
 echo $$ > "$dir/.counter.lock.d/pid" # held by a live process (this test)
-res=$(TASKMAN_LOCK=mkdir TASKMAN_DIR=$dir timeout 10 bash -c 'source "$1"; LOCK_TIMEOUT=1; storage_init
+res=$(PMB_TASK_LOCK=mkdir PMB_TASK_DIR=$dir timeout 10 bash -c 'source "$1"; LOCK_TIMEOUT=1; storage_init
 	add_task "Blocked" d Low ""; echo "status=$?"; ls "$TASK_DIR"' _ "$LIB" 2>&1)
 assert_eq "mkdir lock: a held lock times out, and add_task fails without writing a task" "status=1" "$res"
 rm -rf "$dir"
@@ -477,21 +509,21 @@ rm -rf "$dir"
 dir=$(mktemp -d)
 printf 'name: Existing\nstatus: Open\npriority: Low\ncreated: 2026-01-01 10:00:00\ndeadline:\n\nKeep me\n' > "$dir/TASK00001.txt"
 echo 0 > "$dir/.counter" # counter reset or damaged
-res=$(TASKMAN_DIR=$dir bash -c 'source "$1"; storage_init; add_task "New" d Low ""; echo "$NEW_TASK_ID"' _ "$LIB" 2>&1)
+res=$(PMB_TASK_DIR=$dir bash -c 'source "$1"; storage_init; add_task "New" d Low ""; echo "$NEW_TASK_ID"' _ "$LIB" 2>&1)
 assert_eq "a reset counter skips IDs that are taken" "TASK00002" "$res"
 assert_contains "a reset counter never overwrites a task" "$(cat "$dir/TASK00001.txt")" "Keep me"
 echo "garbage" > "$dir/.counter"
-res=$(TASKMAN_DIR=$dir bash -c 'source "$1"; storage_init; generate_task_id' _ "$LIB" 2>&1)
+res=$(PMB_TASK_DIR=$dir bash -c 'source "$1"; storage_init; generate_task_id' _ "$LIB" 2>&1)
 assert_eq "a damaged counter still gives a free ID" "TASK00003" "$res"
 rm -rf "$dir"
 
 # ---------- 11. Launching ----------
 
 dir=$(mktemp -d)
-out=$(cd / && printf '3\n' | TASKMAN_DIR=$dir bash "$BIN" 2>&1)
+out=$(cd / && printf '3\n' | PMB_TASK_DIR=$dir bash "$BIN" 2>&1)
 assert_contains "works when started from another directory" "$out" "Goodbye!"
 
-printf '1\nHalf-typed task\n' | TASKMAN_DIR=$dir timeout 10 bash "$BIN" >/dev/null 2>&1
+printf '1\nHalf-typed task\n' | PMB_TASK_DIR=$dir timeout 10 bash "$BIN" >/dev/null 2>&1
 assert_eq "end of input (Ctrl-D) exits cleanly, no hang" "0" "$?"
 rm -rf "$dir"
 

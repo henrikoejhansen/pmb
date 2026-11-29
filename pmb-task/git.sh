@@ -1,3 +1,3 @@
 #!/usr/bin/env bash
 #
-# Bash Task v2: git-backed storage.
+# pmb-task v2: git-backed storage.

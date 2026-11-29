@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
-# Plan My Bash: an interactive task manager in plain Bash.
-# Tasks live as plain text files in ~/.taskman (override with TASKMAN_DIR).
+# pmb-task (Plan my Bash - Task): an interactive task manager in plain Bash.
+# Tasks live as plain text files in ~/.pmb-task (override with PMB_TASK_DIR).
 # This file is the menu and every screen. Reading and writing tasks lives in
 # lib/storage.sh.
 
@@ -955,6 +955,8 @@ storage_init || {
 	exit 1
 }
 ME=$(current_user)
+[[ -n $DIR_MOVED_FROM ]] && paintln "$C_BLUE" "Moved your tasks from $DIR_MOVED_FROM to $TASK_DIR (pmb-task is the new name)."
+[[ -n $OLD_DIR_LEFT ]] && paintln "$C_YELLOW" "Note: $OLD_DIR_LEFT still exists but is not used. Tasks are read from $TASK_DIR."
 ((MIGRATED_COUNT > 0)) && paintln "$C_BLUE" "Migrated $MIGRATED_COUNT task(s) to the new format."
 
 main_menu

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# lib/storage.sh: storage and rules for Plan My Bash.
+# lib/storage.sh: storage and rules for pmb-task (Plan my Bash - Task).
 #
 # Everything that reads or writes tasks, plus the date and deadline rules.
 # This file only defines functions: no output, no prompts and no exit, so the
@@ -96,7 +96,7 @@ deadline_level() {
 
 # ---------- Storage ----------
 #
-# One file per task: ~/.taskman/TASK00001.txt
+# One file per task: ~/.pmb-task/TASK00001.txt
 #
 #   name: Clean the living room
 #   status: Open
@@ -113,7 +113,7 @@ deadline_level() {
 # field means "none", so v1 files stay valid and unchanged. Header lines with a
 # key this version does not know are kept as they are when a task is rewritten.
 #
-# Event log: ~/.taskman/.history, append-only, one event per line, tab-separated:
+# Event log: ~/.pmb-task/.history, append-only, one event per line, tab-separated:
 #
 #   TIMESTAMP  TASK_ID  EVENT  OLD  NEW
 #   2026-11-29 14:05:12  TASK00003  status  Open  In progress
@@ -129,7 +129,7 @@ deadline_level() {
 # reads, changes and writes back shared state (the ID counter) holds a lock.
 # flock where available; otherwise (macOS) a lock directory, since mkdir is
 # atomic. A lock directory left behind by a process that died is removed.
-# TASKMAN_LOCK=mkdir forces the fallback, so the tests can cover it on Linux.
+# PMB_TASK_LOCK=mkdir forces the fallback, so the tests can cover it on Linux.
 
 LOCK_TIMEOUT=10 # seconds
 
@@ -138,7 +138,7 @@ LOCK_TIMEOUT=10 # seconds
 with_lock() {
 	local lock="$1"
 	shift
-	if [[ ${TASKMAN_LOCK:-} != "mkdir" ]] && command -v flock >/dev/null 2>&1; then
+	if [[ ${PMB_TASK_LOCK:-} != "mkdir" ]] && command -v flock >/dev/null 2>&1; then
 		(
 			flock -w "$LOCK_TIMEOUT" 9 || exit 1
 			"$@"
@@ -454,11 +454,11 @@ add_subtask() {
 # ---------- Users ----------
 #
 # Assignees are plain names, not OS accounts. Known names live in
-# ~/.taskman/users, one per line, so they can be picked instead of typed.
+# ~/.pmb-task/users, one per line, so they can be picked instead of typed.
 
-# current_user: TASKMAN_USER, else the login name
+# current_user: PMB_TASK_USER (or the old name TASKMAN_USER), else the login name
 current_user() {
-	local u=${TASKMAN_USER:-${USER:-}}
+	local u=${PMB_TASK_USER:-${TASKMAN_USER:-${USER:-}}}
 	[[ -n $u ]] || u=$(id -un 2>/dev/null)
 	one_line "$(trim "$u")"
 }
@@ -505,8 +505,27 @@ deadline_after() {
 
 # storage_init: set the paths, make sure the directory and counter exist, and
 # migrate old-format tasks (MIGRATED_COUNT says how many). Prints nothing.
+#
+# The directory is PMB_TASK_DIR, else TASKMAN_DIR (the name before the rename
+# to pmb-task), else ~/.pmb-task. If ~/.pmb-task does not exist yet but the old
+# ~/.taskman does, it is moved over once (DIR_MOVED_FROM is then set). If both
+# exist, the new one is used and OLD_DIR_LEFT names the old one.
 storage_init() {
-	TASK_DIR="${TASKMAN_DIR:-$HOME/.taskman}"
+	DIR_MOVED_FROM=""
+	OLD_DIR_LEFT=""
+	TASK_DIR=${PMB_TASK_DIR:-${TASKMAN_DIR:-}}
+	if [[ -z $TASK_DIR ]]; then
+		TASK_DIR=$HOME/.pmb-task
+		if [[ -d $HOME/.taskman && ! -L $HOME/.taskman ]]; then
+			if [[ -e $TASK_DIR || -L $TASK_DIR ]]; then
+				OLD_DIR_LEFT=$HOME/.taskman
+			elif mv "$HOME/.taskman" "$TASK_DIR" 2>/dev/null; then
+				DIR_MOVED_FROM=$HOME/.taskman
+			else
+				TASK_DIR=$HOME/.taskman # could not move it: keep using it where it is
+			fi
+		fi
+	fi
 	COUNTER_FILE="$TASK_DIR/.counter"
 	HISTORY_FILE="$TASK_DIR/.history"
 	USERS_FILE="$TASK_DIR/users"

@@ -1,23 +1,23 @@
 #!/usr/bin/env bash
 
-# Regression tests: run scripted sessions against taskman.sh and compare the
-# output with saved "golden" output. Nothing here touches your real ~/.taskman.
+# Regression tests: run scripted sessions against pmb-task.sh and compare the
+# output with saved "golden" output. Nothing here touches your real ~/.pmb-task.
 #
 #   tests/regression.sh            compare against tests/golden/
 #   tests/regression.sh --record   (re)write tests/golden/ from the current output
-#   TASKMAN_BIN=/path/to/taskman.sh tests/regression.sh   test another copy
+#   PMB_TASK_BIN=/path/to/pmb-task.sh tests/regression.sh   test another copy
 #
 # Dates are made relative to today ({D+3} = three days from now) and then
 # normalized, so the saved output does not go stale from one day to the next.
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-BIN=${TASKMAN_BIN:-$ROOT/taskman.sh}
+BIN=${PMB_TASK_BIN:-$ROOT/pmb-task.sh}
 HERE=$ROOT/tests
 RECORD=0
 [[ ${1:-} == "--record" ]] && RECORD=1
 FAILS=0
 
-export LANG=C.UTF-8 TERM=xterm TASKMAN_USER=tester
+export LANG=C.UTF-8 TERM=xterm PMB_TASK_USER=tester
 unset NO_COLOR
 
 # day N: the date N days from today (negative = past); works with GNU and BSD date
@@ -72,7 +72,7 @@ run_plain() {
 	out=$(mktemp)
 	[[ -n $setup ]] && "$setup" "$dir"
 	substitute_dates "$HERE/sessions/$session.in" |
-		TASKMAN_DIR=$dir COLUMNS=$cols bash "$BIN" 2>&1 | normalize > "$out"
+		PMB_TASK_DIR=$dir COLUMNS=$cols bash "$BIN" 2>&1 | normalize > "$out"
 	check "$name" "$out"
 	rm -rf "$dir" "$out"
 }
@@ -90,7 +90,7 @@ run_pty() {
 	substitute_dates "$HERE/sessions/$session.in" > "$in"
 	# The input is delayed one second so "stty -echo" has run before any keystroke
 	# arrives; otherwise the terminal would echo a random amount of it.
-	(sleep 1; cat "$in") | TASKMAN_DIR=$dir timeout 60 script -qec "stty -echo cols 100; bash '$BIN'" /dev/null \
+	(sleep 1; cat "$in") | PMB_TASK_DIR=$dir timeout 60 script -qec "stty -echo cols 100; bash '$BIN'" /dev/null \
 		2>&1 | tr -d '\r' | normalize > "$out"
 	check "$name" "$out"
 	rm -rf "$dir" "$in" "$out"
