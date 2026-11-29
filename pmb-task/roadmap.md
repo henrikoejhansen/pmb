@@ -56,10 +56,13 @@ The daemon and the report both need the same storage code as the menu, and the a
 - [x] Append-only event log `~/.taskman/.history`: timestamp, task ID, event, old value, new value. Written on create and on every change. The report view depends on it.
   - [x] `[h] History` in the open-task screen shows a task's timeline
   - [x] Changes that don't change anything are not logged; migrated tasks get no invented history
-- [ ] Locking around the ID counter and the event log: `flock` where available, with a `mkdir`-based lock as fallback (macOS has no `flock`)
+- [ ] Locking around the ID counter: `flock` where available, with a `mkdir`-based lock as fallback (macOS has no `flock`)
 - [x] Existing v1 tasks open, list and migrate without the new fields (checked by `tests/regression.sh`)
+  - [x] Expected output recorded from the V1 release (`d9c672b`), so the split is checked against real V1 behavior: a full session at 100 and 60 columns, and migration of old-format tasks
+  - [ ] Expected output for the color test (`color-pty`): needs the `script` command, and must be recorded from the current code, since the open-task prompt now includes `[h] History`
+- [x] `tests/events.sh`: event log and library tests, including 40 parallel log appends with no interleaved lines
 
-Still open in the groundwork: the new header fields (`parent`, `assignee`, `project`) and locking around the ID counter. Appending a single log line is safe without a lock; the counter is the one real race.
+Still open in the groundwork: the new header fields (`parent`, `assignee`, `project`) and locking around the ID counter. Appending a single log line is safe without a lock (covered by `tests/events.sh`); the counter is the one real race.
 
 ### 1. Tasks and subtasks
 A task with subtasks can only be completed when every subtask is `Complete` or `Cancelled`.
@@ -162,7 +165,7 @@ A real TUI on top of the same backend. No dependencies, only `tput` and ANSI esc
 - [ ] Non-interactive subcommands: `taskman add`, `taskman list --done`, `taskman done 3`, `--help`
 - [ ] `bashtask` launcher / install script
 - [ ] ShellCheck-clean
-- [ ] Tests with `bats`, using a temporary `TASKMAN_DIR`, including the subtask completion rule and the notification rules (with a fake clock)
+- [ ] Tests with `bats`, using a temporary `TASKMAN_DIR`, including the subtask completion rule and the notification rules (with a fake clock). The plain-Bash tests in `tests/` (v1.5) already use a temporary `TASKMAN_DIR` and can be ported.
 - [ ] README with demo
 
 ## Ideas for later
