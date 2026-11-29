@@ -9,8 +9,8 @@ Where Plan my Bash is heading. The detailed, checklist-level plan for pmb-task l
 
 | Product       | Now                         | Next                                              |
 |---------------|-----------------------------|---------------------------------------------------|
-| pmb-tui       | Groundwork: `pmb`, home screen, product discovery | Full-screen task screens; overview on the home screen |
-| pmb-task      | v1 done, v1.5 in progress   | Report view, notification daemon                  |
+| pmb-tui       | Home screen, product discovery, product screens, dialogs | Overview on the home screen; search |
+| pmb-task      | v1 and v3 (full screen) done, v1.5 in progress | Report view, notification daemon        |
 | pmb-project   | Planned                     | Define the project record and its states           |
 | pmb-calendar  | Planned                     | Decide view-only or editable                      |
 | pmb-user      | Planned                     | Decide names or IDs                               |
@@ -31,8 +31,10 @@ Where Plan my Bash is heading. The detailed, checklist-level plan for pmb-task l
 ### Groundwork (done)
 `pmb` command; full-screen ASCII home screen that fits and follows the terminal size; products discovered from `product.txt`; available products open, planned ones explain themselves; the terminal is always restored; `pmb PRODUCT`, `pmb --list`, `pmb --help`; tests including the interactive screen.
 
+### Product screens (done)
+Products can have a full screen of their own, opened inside pmb without leaving the full screen. Shared dialogs for choosing, typing, confirming and messages. pmb-task's full screen is the first.
+
 ### Next
-- **Full-screen task screens** inside the TUI, built on pmb-task's storage library (this was pmb-task's v3)
 - **An overview on the home screen:** overdue and due-soon tasks, active projects, using the shared deadline rule
 - **Search** across products
 - **Docs** attached to the selected product or record (with pmb-docs)
@@ -56,8 +58,8 @@ Menu; one file per task; IDs that are never reused; states; priority; validated 
 ### v2: Git-backed
 Data folder as a Git repository: a commit per change, undo, history per task, optional sync with a remote. With all data in `~/.pmb`, this can cover every tool at once.
 
-### v3: Full-screen client
-Moved to pmb-tui: the task screens become part of the Plan my Bash full screen, with `j`/`k` navigation, single-key commands, a detail pane and the subtask tree.
+### v3: Full-screen client (done)
+pmb-task's full screen, opened from the `pmb` home screen or with `pmb task`: the list with the subtask tree, a task's details and history, `j`/`k` navigation, single-key commands, and dialogs for every action, with the same rules as the line menu. The line menu stays, as `pmb-task.sh`.
 
 ### v4: Polish
 Non-interactive commands (`pmb-task add`, `pmb-task done 3`, `--help`), ShellCheck-clean code, tests ported to `bats`, a README with a demo.

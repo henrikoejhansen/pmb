@@ -4,7 +4,7 @@
 # Started by the "pmb" command at the root of the repository.
 #
 #   pmb              open the full-screen home screen
-#   pmb task         start a product directly (pmb-task)
+#   pmb task         start a product directly (pmb-task), full screen if it has one
 #   pmb --list       list the products, without the full screen
 #   pmb --help
 #
@@ -37,7 +37,8 @@ usage() {
 	Usage: pmb [PRODUCT | --list | --help]
 
 	  pmb            Open Plan my Bash, full screen
-	  pmb PRODUCT    Start a product directly, e.g. "pmb task"
+	  pmb PRODUCT    Start a product directly, e.g. "pmb task" (full screen
+	                 on a terminal when the product has one)
 	  pmb --list     List the products and whether they are available
 	  pmb --help     Show this help
 
@@ -63,7 +64,15 @@ run_product() {
 	bash "${P_ENTRY[i]}" "$@"
 }
 
-# open_product INDEX: leave the full screen, run the product, come back
+# run_screen INDEX: run a product's full screen in a child Bash, inside the
+# full screen pmb already has on. The child shares the terminal but not pmb's
+# variables, so a product can't break the home screen.
+run_screen() {
+	PMB_IN_TUI=1 PMB_TUI_LIB="$SCRIPT_DIR/lib" bash "${P_SCREEN[$1]}"
+}
+
+# open_product INDEX: open a product. One with a screen runs inside the full
+# screen; one without gets the normal terminal until it exits. Then back home.
 open_product() {
 	local i=$1
 	if ((!P_AVAILABLE[i])); then
@@ -74,13 +83,18 @@ open_product() {
 		fi
 		return
 	fi
-	term_leave
 	# Ctrl-C belongs to the product while it runs. A handler, not an ignore,
 	# so the child gets the normal Ctrl-C behaviour.
 	trap ':' INT
-	run_product "$i"
+	if [[ -n ${P_SCREEN[i]} ]]; then
+		run_screen "$i"
+		term_enter # whatever the product left behind, the home screen is set up again
+	else
+		term_leave
+		run_product "$i"
+		term_enter
+	fi
 	trap 'exit 130' INT
-	term_enter
 	MESSAGE="Back from ${P_NAME[i]}."
 }
 
@@ -163,7 +177,13 @@ main() {
 				exit 1
 			fi
 			shift
-			run_product "$FOUND" "$@"
+			# On a terminal, a product with a screen opens full screen. Otherwise,
+			# or with arguments, its entry script runs as usual.
+			if [[ -n ${P_SCREEN[FOUND]} && $# -eq 0 && -t 0 && -t 1 ]]; then
+				bash "${P_SCREEN[FOUND]}"
+			else
+				run_product "$FOUND" "$@"
+			fi
 			;;
 	esac
 }

@@ -70,6 +70,7 @@ title: Task
 summary: Tasks, subtasks, priorities, deadlines, assignees and history
 status: available
 entry: pmb-task.sh
+screen: tui.sh
 order: 1
 
 Break your work into tasks and subtasks. ...
@@ -82,6 +83,7 @@ Break your work into tasks and subtasks. ...
 | `summary` | One line about the product                                 | empty                  |
 | `status`  | `available` or `planned`                                   | `planned`              |
 | `entry`   | The script that starts it, relative to the product folder  | none                   |
+| `screen`  | Optional: its full screen, which pmb opens inside its own full screen | none (the entry runs in the normal terminal) |
 | `order`   | Its position in lists, lowest first                        | after the numbered ones|
 
 The body is the longer description shown in the details pane. A product is available when `status` is `available` and the `entry` script exists.

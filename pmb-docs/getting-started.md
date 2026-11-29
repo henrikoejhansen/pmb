@@ -49,82 +49,62 @@ The home screen fills the terminal and lists the products:
 +------------------------------------------------------------------------------+
 ```
 
-Task is selected. Press **Enter** to open it. (`pmb task` opens it directly, without the home screen.)
+Task is selected. Press **Enter** to open it. (`pmb task` opens it directly.)
 
 Your data is saved in `~/.pmb`. The folder is created on the first start. If you used pmb-task before, as `~/.pmb-task` or under its old name taskman (`~/.taskman`), your tasks are moved to `~/.pmb/task` automatically.
 
 ## Your first task
-pmb-task opens with its menu:
+pmb-task opens inside the same full screen, with an empty list. Press **n** for a new task. Each question appears in a box over the list; type the answer and press Enter:
 
 ```
-|======================|
-|===  Plan My Bash  ===|
-|=========Task=========|
-|=== 1.  Create     ===|
-|=== 2.   List      ===|
-|=== 3.   Exit      ===|
-|======================|
-Choose an option [1-3]:
++------------------------------------------+
+| New task                                 |
++------------------------------------------+
+| Name                                     |
+| > Decorate the Christmas tree_           |
+|                                          |
+| Enter accept  Esc cancel                 |
++------------------------------------------+
 ```
 
-Choose **1** and answer the questions. Press Enter to accept the default shown in brackets.
-
-```
-Task name: Decorate the Christmas tree
-Task description: The whole family helps.
-Priority
-  1) Low
-  2) Medium
-  3) High
-Choose [1-3] (Enter = 2):
-Deadline YYYY-MM-DD (Enter for none): 2026-12-20
-Assignee
-  1) henrik
-  2) Unassigned
-  3) Someone new
-Choose [1-3] (Enter = 1):
-Created TASK00001 - Decorate the Christmas tree
-```
+Then the description, the priority (press `2` or Enter for Medium), the deadline (`2026-12-20`) and who it is for (Enter keeps you). Esc at any question cancels.
 
 ## Break it down into subtasks
-Choose **2** to list your tasks, then type `1` (the row number) to open the task:
+With the task selected, press **a** twice to add "Buy lights" and "Find the decorations". The subtasks appear under their parent, and the parent shows its progress:
 
 ```
-ID:          TASK00001
-Name:        Decorate the Christmas tree
-Status:      Open
-Priority:    Medium
-Created:     2026-11-29 14:05:00
-Deadline:    2026-12-20 (in 21 days)
-Assignee:    henrik
-Description:
-  The whole family helps.
-
-[s] State  [p] Priority  [d] Deadline  [u] Assignee  [a] Add subtask  [h] History  [Enter] Back:
++------------------------------------------------------------------------------+
+| Plan my Bash > Task                                               2026-11-29 |
++------------------------------------------------------------------------------+
+| Showing 3 of 3 tasks | Filter: all except Archived, any priority | Sort: id  |
+|   ID         Name                          Status       Priority  Deadline   |
+| > TASK00001  Decorate the Christ... (0/2)  Open         Medium    2026-12-20 |
+|   TASK00002  └ Buy lights                  Open         Low       -          |
+|   TASK00003  └ Find the decorations        Open         Medium    -          |
+|                                                                              |
++------------------------------------------------------------------------------+
+| TASK00001 - Decorate the Christmas tree                                      |
+| Deadline: 2026-12-20 (in 21 days)   Assignee: henrik                         |
+| The whole family helps.                                                      |
+|                                                                              |
++------------------------------------------------------------------------------+
+| j/k move  Enter open  n new  s state  f filter  o sort  ? all keys  q back   |
++------------------------------------------------------------------------------+
 ```
 
-Press `a` and add "Buy lights", then `a` again for "Find the decorations". Press Enter to go back to the list:
-
-```
-+---+-----------+-----------------------------------+--------+----------+------------+----------+
-| # | ID        | Name                              | Status | Priority | Deadline   | Assignee |
-+---+-----------+-----------------------------------+--------+----------+------------+----------+
-| 1 | TASK00001 | Decorate the Christmas tree (0/2) | Open   | Medium   | 2026-12-20 | henrik   |
-| 2 | TASK00002 | └ Buy lights                      | Open   | Low      | -          | henrik   |
-| 3 | TASK00003 | └ Find the decorations            | Open   | Medium   | -          | henrik   |
-+---+-----------+-----------------------------------+--------+----------+------------+----------+
-```
+The box under the list shows the selected task. Wider terminals also show the Assignee and Created columns.
 
 ## Finish the work
-Open row `2`, press `s` and choose **Complete**. Do the same for row `3`. When the last subtask is done, pmb-task asks:
+Press **j** to select "Buy lights", then **s** and **3** to set it to Complete. Do the same for "Find the decorations". When the last subtask is done, pmb-task asks:
 
 ```
-All subtasks of TASK00001 - Decorate the Christmas tree are finished. Complete TASK00001 too? [y/N]:
+All subtasks of TASK00001 - Decorate the Christmas tree are finished.
+Complete TASK00001 too?
+
+y yes   n no
 ```
 
-Answer `y`. Open the task again and press `h` to see its history: when it was created and every change since.
-
-Choose **3. Exit** in pmb-task's menu to go back to the home screen, and press `q` to leave Plan my Bash.
+Press **y**. Then select the task and press **Enter** to see everything about it, including its history: when it was created and every change since. Press **q** to go back to the list, **q** again for the home screen, and **q** once more to leave Plan my Bash.
 
 ## Look at the files
 Everything you just did is plain text:
@@ -149,5 +129,5 @@ Every Plan my Bash file has this shape: a header of `key: value` lines, a blank 
 
 ## Next steps
 - The home screen and the `pmb` command: [pmb-tui](products/pmb-tui.md)
-- Everything pmb-task can do: [pmb-task user guide](products/pmb-task.md)
+- Every key and rule in pmb-task: [pmb-task user guide](products/pmb-task.md)
 - Settings such as a different data folder or no colors: [Configuration](reference/configuration.md)

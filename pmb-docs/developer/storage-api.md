@@ -182,6 +182,21 @@ Sets `KNOWN_USERS`: the current user first, then the users file in its own order
 ### `add_user NAME`
 Adds a name to the users file if it isn't there yet. Returns 1 for an empty name.
 
+## The view library: lib/view.sh
+`lib/view.sh` is how tasks are *shown*, shared by the line menu and the full screen. Like `storage.sh` it only defines functions. It reads the `C_*` color variables, which the caller sets (empty for no color).
+
+| Name | What it does |
+|------|--------------|
+| `FILTER_STATUS`, `FILTER_PRIORITY`, `FILTER_ASSIGNEE`, `FILTER_ASSIGNEE_NAME`, `SORT_KEY` | The view settings, with their defaults; the caller changes them |
+| `build_view` | From the `R_*` arrays (see `load_rows`), sets `VIEW` (row order, subtasks under their parent), `VIEW_KIND` (`top`, `sub` or `context`), and each parent's progress in `P_DONE`/`P_COUNT` |
+| `view_name ROW WIDTH` | A row's name as shown: `└ ` for subtasks, ` (2/5)` progress for parents, cut to `WIDTH` |
+| `filter_label` | The filter in words, e.g. `all except Archived, any priority, mine` |
+| `task_visible STATUS PRIORITY ASSIGNEE` | Whether a task matches the filter (needs `ME`, the current user) |
+| `deadline_info DEADLINE STATUS` | `DL_NOTE` (e.g. `due in 2 days`) and `DL_COLOR`, from `deadline_level` |
+| `status_color STATUS`, `priority_color PRIORITY STATUS` | The color for a state or priority, following the color design manual |
+| `name_of ID` | A task's name, without changing the caller's `T_*` |
+| `truncate TEXT WIDTH` | `TEXT` cut to `WIDTH`, ending in `...` |
+
 ## Text helpers
 
 | Function          | Prints                                               |

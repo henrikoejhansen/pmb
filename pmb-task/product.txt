@@ -3,6 +3,7 @@ title: Task
 summary: Tasks, subtasks, priorities, deadlines, assignees and history
 status: available
 entry: pmb-task.sh
+screen: tui.sh
 order: 1
 
 Break your work into tasks and subtasks. Give them a priority, a deadline

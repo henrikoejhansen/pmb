@@ -8,6 +8,7 @@ Every test suite is plain Bash, and none touches your real `~/.pmb`: every test 
 ```bash
 pmb-task/tests/events.sh        # pmb-task: library and behaviour tests
 pmb-task/tests/regression.sh    # pmb-task: scripted sessions compared with recorded output
+pmb-task/tests/tui.sh           # pmb-task's full screen
 pmb-tui/tests/tui.sh            # pmb-tui and the pmb command
 ```
 
@@ -96,6 +97,14 @@ Read the diff and check that it contains only the changes you intended before co
 ### The color test
 `color-pty` needs the `script` command (from util-linux) and is skipped without it. Its expected output has not been recorded yet; see the [roadmap](../roadmap.md).
 
+## pmb-task/tests/tui.sh
+Tests pmb-task's full screen.
+
+- **Drawing**, without a terminal: the test sources `tui.sh` (which then doesn't start) and calls `render_list` and `render_detail` at several sizes. Every frame must be exactly the requested size, and the content is checked: progress, indented subtasks, details, history, "more below", empty lists, too small.
+- **Using it**, in a pseudo-terminal: creating a task through every dialog (including a refused date), changing state, priority, assignee and deadline, Esc cancelling, adding a subtask for someone new, the completion rule, completing the parent when the last subtask is done, cascading a cancel to subtasks, filtering, sorting, the task view and help. Each test checks the task files and the event log, not just the screen.
+
+Tasks for a test are set up through the line menu, so both interfaces are exercised on the same files.
+
 ## pmb-tui/tests/tui.sh
 | Section | Covers                                                                     |
 |---------|----------------------------------------------------------------------------|
@@ -106,6 +115,8 @@ Read the diff and check that it contains only the changes you intended before co
 | 5       | The full screen in a pseudo-terminal: moving, help, opening a product and coming back, terminal restore |
 
 Section 5 runs `pmb` in a real pseudo-terminal through `tests/pty_drive.py`, typing keys into it. It needs `python3` and is skipped without it. The rest is plain Bash.
+
+`pty_drive.py` takes the keys as one string of steps separated by spaces: a key (`j`, `3`), a special key (`ENTER`, `ESC`, `UP`, `DOWN`, `BS`), `TYPE:text` to type text, `LINE:text` to type a line and press Enter, and `WAIT` for an extra pause. In text, `%20` is a space.
 
 To test drawing, source the libraries and call `render_home` with a size; no terminal is needed:
 

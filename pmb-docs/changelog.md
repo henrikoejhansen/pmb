@@ -8,6 +8,7 @@ attached: plan-my-bash
 ### Unreleased
 - **The `pmb` command** opens pmb-tui, the full-screen ASCII home of Plan my Bash. It lists every product, opens the available ones and explains the planned ones. `pmb PRODUCT` starts a product directly and `pmb --list` lists them.
 - **Products describe themselves** in a `product.txt` in their folder, so new products appear in the TUI by themselves.
+- **Product screens:** a product can have its own full screen, which opens inside pmb without leaving the full screen. Shared dialogs for choosing, typing, confirming and messages.
 - **All data in `~/.pmb`,** one subfolder per tool. `PMB_HOME` moves it.
 - **One record format** for every file, docs included: `key: value` header lines, a blank line, a body.
 - **One ID scheme:** a prefix and five digits for every record type, e.g. `TASK00001`, `PROJ00001`.
@@ -17,6 +18,8 @@ attached: plan-my-bash
 ## pmb-task
 
 ### Unreleased
+- **Full screen (v3):** pmb-task opens inside pmb, with the list and subtask tree, a task's details and history, single-key commands and dialogs for every action. `pmb task` opens it directly. The line menu stays, as `pmb-task.sh`.
+- The list logic (filter, sort, subtask tree) moved to `lib/view.sh`, shared by the line menu and the full screen.
 - Tasks now live in `~/.pmb/task`. Tasks in `~/.pmb-task`, or in `~/.taskman` from before the rename, are moved there on the first start.
 - Fixed: starting pmb-task through a symlink (e.g. `~/.local/bin/pmb-task`) failed with `Cannot load .../lib/storage.sh`. The script now follows symlinks to find its library.
 

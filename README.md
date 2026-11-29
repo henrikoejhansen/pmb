@@ -41,6 +41,7 @@ All documentation lives in **[pmb-docs](pmb-docs/README.md)**:
 ```bash
 pmb-task/tests/events.sh
 pmb-task/tests/regression.sh
+pmb-task/tests/tui.sh
 pmb-tui/tests/tui.sh
 ```
 

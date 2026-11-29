@@ -7,8 +7,12 @@ short pause, so the program has drawn its screen before the next key arrives:
 
     j  k  q  ?  3     the key itself
     ENTER  UP  DOWN   special keys
+    TYPE:text         "text" as typed, without Enter
     LINE:text         "text" followed by Enter (for line-based screens)
     WAIT              an extra pause
+
+In TYPE and LINE, %20 is a space (any %XX is decoded), since steps are
+separated by spaces.
 
 Prints everything the program wrote, then a last line "EXIT <status>".
 Used by tests/tui.sh; skipped when python3 is missing.
@@ -22,8 +26,9 @@ import struct
 import sys
 import termios
 import time
+import urllib.parse
 
-SPECIAL = {"ENTER": b"\r", "UP": b"\x1b[A", "DOWN": b"\x1b[B", "ESC": b"\x1b"}
+SPECIAL = {"ENTER": b"\r", "UP": b"\x1b[A", "DOWN": b"\x1b[B", "ESC": b"\x1b", "BS": b"\x7f"}
 
 
 def main():
@@ -56,7 +61,9 @@ def main():
             drain(1.0)
             continue
         if step.startswith("LINE:"):
-            data = step[5:].encode() + b"\r"
+            data = urllib.parse.unquote(step[5:]).encode() + b"\r"
+        elif step.startswith("TYPE:"):
+            data = urllib.parse.unquote(step[5:]).encode()
         else:
             data = SPECIAL.get(step, step.encode())
         os.write(fd, data)

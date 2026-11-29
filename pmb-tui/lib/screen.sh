@@ -15,10 +15,10 @@
 # init_colors: set the C_* variables (empty when colors are off)
 init_colors() {
 	if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then
-		C_YELLOW=$'\e[33m' C_GREEN=$'\e[32m' C_GREY=$'\e[90m'
+		C_RED=$'\e[31m' C_YELLOW=$'\e[33m' C_GREEN=$'\e[32m' C_GREY=$'\e[90m'
 		C_BLUE=$'\e[94m' C_PURPLE=$'\e[35m' C_REVERSE=$'\e[7m' C_RESET=$'\e[0m'
 	else
-		C_YELLOW="" C_GREEN="" C_GREY="" C_BLUE="" C_PURPLE="" C_REVERSE="" C_RESET=""
+		C_RED="" C_YELLOW="" C_GREEN="" C_GREY="" C_BLUE="" C_PURPLE="" C_REVERSE="" C_RESET=""
 	fi
 }
 
@@ -38,6 +38,21 @@ fit() {
 		if ((w > 3)); then s="${s:0:w-3}..."; else s=${s:0:w}; fi
 	fi
 	printf '%s%*s' "$s" $((w - ${#s})) ""
+}
+
+# fit_to VAR TEXT WIDTH: like fit, but into the variable VAR. No subshell, so
+# drawing many cells stays fast.
+fit_to() {
+	local -n _out=$1
+	local s="$2" w="$3"
+	if ((w <= 0)); then
+		_out=""
+		return
+	fi
+	if ((${#s} > w)); then
+		if ((w > 3)); then s="${s:0:w-3}..."; else s=${s:0:w}; fi
+	fi
+	printf -v _out '%s%*s' "$s" $((w - ${#s})) ""
 }
 
 # paint COLOR TEXT: TEXT in COLOR, reset after (nothing added when COLOR is empty)
@@ -218,6 +233,21 @@ term_leave() {
 	IN_SCREEN=0
 }
 
+# screen_start / screen_stop: for a product's full screen. Inside pmb (which
+# sets PMB_IN_TUI) the full screen is already on and stays on when the product
+# returns; started on its own, the product switches it on and off itself.
+screen_start() {
+	if [[ -n ${PMB_IN_TUI:-} ]]; then
+		printf '\e[?25l\e[2J'
+		stty -echo 2>/dev/null
+	else
+		term_enter
+	fi
+}
+screen_stop() {
+	[[ -n ${PMB_IN_TUI:-} ]] || term_leave
+}
+
 # read_key [TIMEOUT]: wait for one key and set KEY to it, or to UP, DOWN, ENTER
 # or ESC. Returns 1 on timeout, 2 at end of input.
 read_key() {
@@ -238,4 +268,175 @@ read_key() {
 		k=ENTER
 	fi
 	KEY=$k
+}
+
+# ---------- Dialogs ----------
+#
+# A dialog is a box drawn over the current screen, waiting for an answer:
+#
+#   dialog_choose   pick one of several options      (sets SELECTED, SELECTED_INDEX)
+#   dialog_input    type a line of text              (sets INPUT)
+#   dialog_confirm  answer yes or no
+#   dialog_message  read something, press any key
+#
+# Each returns 1 when cancelled with Esc (or at end of input). After a dialog,
+# the caller redraws its screen. DIALOG_BACKDROP may name a function that draws
+# the screen behind the dialog; it is called when the terminal is resized while
+# a dialog is open. Dialogs use TERM_COLS and TERM_ROWS (see term_size).
+
+DIALOG_BACKDROP=""
+
+# draw_box TITLE HIGHLIGHT LINE...: a box in the middle of the screen. Line
+# number HIGHLIGHT (0-based; -1 for none) is shown in reverse. Lines longer
+# than the screen allows are shortened; lines that don't fit are left out.
+draw_box() {
+	local title=$1 hl=$2 l i w=0 max top left inner row text
+	shift 2
+	local lines=("$@")
+	for l in "$title" "${lines[@]}"; do ((${#l} > w)) && w=${#l}; done
+	max=$((TERM_COLS - 6))
+	((max > 72)) && max=72
+	((w < 30)) && w=30
+	((w > max)) && w=$max
+	((${#lines[@]} > TERM_ROWS - 4)) && lines=("${lines[@]:0:TERM_ROWS-4}")
+	top=$(((TERM_ROWS - ${#lines[@]} - 4) / 2 + 1))
+	((top < 1)) && top=1
+	left=$(((TERM_COLS - w - 4) / 2 + 1))
+	((left < 1)) && left=1
+	local hr
+	hr="+$(repeat_char - $((w + 2)))+"
+
+	fit_to text "$title" "$w"
+	printf '\e[%d;%dH%s' "$top" "$left" "$hr"
+	printf '\e[%d;%dH| %s |' $((top + 1)) "$left" "$C_BLUE$text$C_RESET"
+	printf '\e[%d;%dH%s' $((top + 2)) "$left" "$hr"
+	row=$((top + 3))
+	for i in "${!lines[@]}"; do
+		fit_to text "${lines[i]}" "$w"
+		((i == hl)) && [[ -n $C_REVERSE ]] && text="$C_REVERSE$text$C_RESET"
+		printf '\e[%d;%dH| %s |' "$row" "$left" "$text"
+		row=$((row + 1))
+	done
+	printf '\e[%d;%dH%s' "$row" "$left" "$hr"
+}
+
+# dialog_wait: wait for a key for a dialog, redrawing the backdrop after a
+# resize. Sets KEY. Returns 1 if the dialog should redraw (timeout), 2 at end
+# of input, 0 for a key.
+dialog_wait() {
+	local before="$TERM_COLS x $TERM_ROWS" rc
+	read_key 1
+	rc=$?
+	if ((rc == 1)); then
+		term_size
+		if [[ $before != "$TERM_COLS x $TERM_ROWS" ]]; then
+			printf '\e[2J\e[H'
+			[[ -n $DIALOG_BACKDROP ]] && "$DIALOG_BACKDROP"
+		fi
+	fi
+	return "$rc"
+}
+
+# dialog_choose TITLE DEFAULT OPTION...: DEFAULT is the option selected at the
+# start (1-based; 0 means the first). j/k or arrows move, Enter chooses, a
+# number chooses that option, Esc or q cancels.
+dialog_choose() {
+	local title=$1 sel=$2 i rc mark
+	shift 2
+	local opts=("$@") lines n=$#
+	((sel >= 1 && sel <= n)) && sel=$((sel - 1)) || sel=0
+	while true; do
+		lines=()
+		for i in "${!opts[@]}"; do
+			mark="  "
+			((i == sel)) && mark="> "
+			if ((i < 9)); then lines+=("$mark$((i + 1))) ${opts[i]}"); else lines+=("$mark   ${opts[i]}"); fi
+		done
+		lines+=("" "Enter choose  Esc cancel")
+		draw_box "$title" "$sel" "${lines[@]}"
+		dialog_wait
+		rc=$?
+		((rc == 1)) && continue
+		((rc == 2)) && return 1
+		case $KEY in
+			j | DOWN) ((sel < n - 1)) && sel=$((sel + 1)) ;;
+			k | UP) ((sel > 0)) && sel=$((sel - 1)) ;;
+			ENTER | l) break ;;
+			[1-9])
+				if ((KEY <= n)); then
+					sel=$((KEY - 1))
+					break
+				fi
+				;;
+			ESC | q | Q) return 1 ;;
+		esac
+	done
+	SELECTED=${opts[sel]}
+	SELECTED_INDEX=$sel
+}
+
+# dialog_input TITLE PROMPT [DEFAULT [HINT]]: type a line, starting from
+# DEFAULT. Like selected text, DEFAULT is replaced by the first character typed;
+# Backspace edits it instead. Backspace deletes, Ctrl-U clears, Enter accepts,
+# Esc cancels. HINT is shown under the text, e.g. why the last answer was not
+# accepted.
+dialog_input() {
+	local title=$1 prompt=$2 text=${3:-} hint=${4:-} rc shown w fresh=0
+	[[ -n $text ]] && fresh=1
+	while true; do
+		w=$((TERM_COLS - 6))
+		((w > 72)) && w=72
+		shown="> $text"
+		((${#shown} + 1 > w)) && shown="> ...${text: -$((w - 6))}"
+		draw_box "$title" -1 "$prompt" "$shown"_ "${hint:-}" "Enter accept  Esc cancel"
+		dialog_wait
+		rc=$?
+		((rc == 1)) && continue
+		((rc == 2)) && return 1
+		case $KEY in
+			ENTER) break ;;
+			ESC) return 1 ;;
+			$'\x7f' | $'\b') text=${text%?}; fresh=0 ;;
+			$'\x15') text=""; fresh=0 ;;
+			UP | DOWN | OTHER) ;;
+			*)
+				[[ $KEY == [[:cntrl:]] ]] && continue
+				((fresh)) && text=""
+				fresh=0
+				text+=$KEY
+				;;
+		esac
+	done
+	INPUT=$text
+}
+
+# dialog_confirm TITLE QUESTION: true for y; n, Enter and Esc mean no
+dialog_confirm() {
+	local title=$1 rc
+	wrap "$2" 60
+	local lines=("${WRAPPED[@]}" "" "y yes   n no")
+	while true; do
+		draw_box "$title" -1 "${lines[@]}"
+		dialog_wait
+		rc=$?
+		((rc == 1)) && continue
+		((rc == 2)) && return 1
+		case $KEY in
+			y | Y) return 0 ;;
+			n | N | ENTER | ESC | q) return 1 ;;
+		esac
+	done
+}
+
+# dialog_message TITLE LINE...: show the lines until a key is pressed
+dialog_message() {
+	local title=$1 rc
+	shift
+	while true; do
+		draw_box "$title" -1 "$@" "" "Press any key"
+		dialog_wait
+		rc=$?
+		((rc == 1)) && continue
+		return 0
+	done
 }

@@ -188,15 +188,19 @@ Your tasks become a repository, with history and optional sync.
 
 The v1.5 event log keeps feeding the report view. Git history complements it with file-level history and undo.
 
-## v3: Full-screen client
-Moved to pmb-tui, the Plan my Bash full screen started by `pmb`: these become pmb-task's screens inside it. A real TUI on top of the same backend. No dependencies, only `tput` and ANSI escapes.
+## v3: Full-screen client (done)
+pmb-task's full screen (`tui.sh`), opened inside pmb-tui, the Plan my Bash full screen started by `pmb`, or with `pmb task`. A real TUI on top of the same backend. No dependencies, only `tput` and ANSI escapes.
 
-- [ ] `tui.sh`: alternate screen, task list, detail pane, status bar
-- [ ] Navigation with `j` / `k`
-- [ ] Single-key commands: `n` new, `e` edit, `d` done, `x` delete, `/` search, `q` quit
-- [ ] Colors by state and priority, reusing the v1 color manual
-- [ ] Subtask tree, assignee and project visible in the list and detail pane
-- [ ] Always restore the terminal on exit or Ctrl-C (`trap`)
+- [x] `tui.sh`: full screen, task list, detail pane for the selected task, message line, key line
+- [x] Navigation with `j` / `k` (and arrows, `g` / `G`); Enter opens a task with its subtasks and history
+- [x] Single-key commands: `n` new, `a` subtask, `s` state, `p` priority, `d` deadline, `u` assignee, `f` filter, `o` sort, `?` keys, `q` back
+- [x] Dialogs for every question, with the same rules as the line menu (completion rule, cascades, parent prompts, deadline warnings)
+- [x] Colors by state and priority, reusing the v1 color manual
+- [x] Subtask tree with progress, assignee and project visible in the list and task view
+- [x] Always restore the terminal on exit or Ctrl-C (`trap`); runs inside pmb without leaving its full screen
+- [x] List logic shared with the line menu (`lib/view.sh`), so the two can't drift apart
+- [ ] `e` edit name and description, `x` delete (both still "Ideas for later")
+- [ ] `/` search
 
 ## v4: Polish
 

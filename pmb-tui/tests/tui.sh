@@ -125,6 +125,19 @@ out=$("$PMB" --bogus 2>&1)
 assert_eq "pmb: an unknown option fails" "1" "$?"
 out=$("$PMB" nothing 2>&1)
 assert_contains "pmb: an unknown product is named" "$out" "No product called 'nothing'"
+root2=$(mktemp -d)
+mkdir "$root2/pmb-s"
+printf 'name: pmb-s\nstatus: available\nentry: run.sh\nscreen: screen.sh\n' > "$root2/pmb-s/product.txt"
+echo 'echo ran-entry' > "$root2/pmb-s/run.sh"
+echo 'echo ran-screen' > "$root2/pmb-s/screen.sh"
+out=$(PMB_ROOT=$root2 "$PMB" s </dev/null)
+assert_eq "pmb PRODUCT: without a terminal, the entry script runs, not the screen" "ran-entry" "$out"
+res=$(lib 'discover_products "$1"; echo "${P_SCREEN[0]##*/}"' "$root2")
+assert_eq "products: the screen is found" "screen.sh" "$res"
+rm -f "$root2/pmb-s/screen.sh"
+res=$(lib 'discover_products "$1"; echo "[${P_SCREEN[0]}]"' "$root2")
+assert_eq "products: a missing screen is ignored" "[]" "$res"
+rm -rf "$root2"
 out=$("$PMB" project 2>&1)
 assert_contains "pmb: a planned product cannot be started" "$out" "pmb-project is planned and not available yet."
 out=$("$PMB" </dev/null 2>&1)
@@ -169,12 +182,15 @@ else
 	assert_contains "screen: opening a planned product explains why not" "$(screen "$out")" "pmb-calendar is planned and not available yet."
 	assert_contains "screen: ? shows the keys" "$(screen "$out")" "j/k or arrows: move"
 
-	out=$(PMB_TASK_DIR=$dir drive 80 24 "DOWN UP ENTER LINE:3 WAIT q")
-	assert_contains "screen: Enter opens pmb-task" "$(screen "$out")" "Plan My Bash  ==="
-	assert_contains "screen: back on the home screen after the product exits" "$(screen "$out")" "Back from pmb-task."
+	out=$(PMB_TASK_DIR=$dir drive 80 24 "DOWN UP ENTER WAIT q q")
+	assert_contains "screen: Enter opens pmb-task's own full screen" "$(screen "$out")" "Plan my Bash > Task"
+	assert_not_contains "screen: without leaving the full screen for the line menu" "$(screen "$out")" "Plan My Bash  ==="
+	assert_eq "screen: the normal screen never comes back while the product runs (left once, at the end)" "1" \
+		"$(grep -o $'\e\[?1049l' <<< "$out" | wc -l | tr -d ' ')"
+	assert_contains "screen: back on the home screen after the product's q" "$(screen "$out")" "Back from pmb-task."
 	assert_contains "screen: then q still quits cleanly" "$out" "EXIT 0"
 
-	out=$(PMB_TASK_DIR=$dir drive 80 24 "1 LINE:3 WAIT 4 q")
+	out=$(PMB_TASK_DIR=$dir drive 80 24 "1 WAIT q 4 q")
 	assert_contains "screen: a number opens that product" "$(screen "$out")" "Back from pmb-task."
 	assert_contains "screen: a number of a planned product explains why not" "$(screen "$out")" "pmb-user is planned and not available yet."
 

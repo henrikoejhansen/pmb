@@ -5,15 +5,74 @@ attached: pmb-task
 
 **Plan my Bash - Task** is an interactive task manager for the terminal. It handles tasks and subtasks, priorities, deadlines, assignees and a full change history, and stores everything as plain text in `~/.pmb/task`.
 
-Open it from the `pmb` home screen, or directly with `pmb task` (or `pmb-task.sh`). New to pmb-task? Start with [Getting started](../getting-started.md).
+New to pmb-task? Start with [Getting started](../getting-started.md).
 
-## The main menu
+## Two ways to use it
+
+| How                                   | You get                                                       |
+|---------------------------------------|---------------------------------------------------------------|
+| Task on the `pmb` home screen, or `pmb task` | **The full screen**: the list, a task's details and every action, with dialogs |
+| `pmb-task.sh`                         | **The line menu**: numbered menus and typed answers, one screen after another. Works without a full-screen terminal and can be scripted. |
+
+Both do the same things, follow the same rules and work on the same files. Use whichever you like, even both at once.
+
+## The full screen
+
+```
++------------------------------------------------------------------------------+
+| Plan my Bash > Task                                               2026-11-29 |
++------------------------------------------------------------------------------+
+| Showing 3 of 3 tasks | Filter: all except Archived, any priority | Sort: id  |
+|   ID         Name                          Status       Priority  Deadline   |
+| > TASK00001  Decorate the Christ... (0/2)  Open         Medium    2026-12-20 |
+|   TASK00002  └ Buy lights                  Open         Low       -          |
+|   TASK00003  └ Find the decorations        Open         Medium    -          |
+|                                                                              |
++------------------------------------------------------------------------------+
+| TASK00001 - Decorate the Christmas tree                                      |
+| Deadline: 2026-12-20 (in 21 days)   Assignee: henrik                         |
+| The whole family helps.                                                      |
+| Created TASK00003 - Find the decorations (subtask of TASK00001)              |
++------------------------------------------------------------------------------+
+| j/k move  Enter open  n new  s state  f filter  o sort  ? all keys  q back   |
++------------------------------------------------------------------------------+
+```
+
+From top to bottom: the filter and sort in use, the list, the selected task, a message line saying what just happened, and the main keys.
+
+**The list.** Actions work on the selected task right away; there is no need to open it first.
+
+| Key            | Action                                              |
+|----------------|-----------------------------------------------------|
+| `j` / `k`, arrows | Move                                             |
+| `g` / `G`      | First / last task                                   |
+| Enter          | Open the selected task                              |
+| `n`            | New task                                            |
+| `a`            | Add a subtask to the selected task                  |
+| `s`            | Change the state                                    |
+| `p`            | Change the priority                                 |
+| `d`            | Set or remove the deadline (empty or `-` removes it) |
+| `u`            | Assign, reassign or unassign                        |
+| `f`            | Filter                                              |
+| `o`            | Sort                                                |
+| `?`            | Show every key                                      |
+| `q` / Esc      | Back to the home screen                             |
+
+**A task.** Enter shows everything about the task: its fields, description, subtasks and full history. `j`/`k` scroll; `s`, `p`, `d`, `u` and `a` work here too; `q` goes back to the list.
+
+**Dialogs.** Questions open in a box over the screen. Choose with `j`/`k` and Enter, or press an option's number. Type text and press Enter; a value that is already filled in is replaced by what you type, or edited with Backspace. Esc cancels the whole action, and nothing is changed.
+
+**Columns** adapt to the terminal: Name gets the room first; Assignee and Created appear on wider terminals. The full screen needs at least 64 by 16 characters.
+
+## The line menu
+
+Start it with `pmb-task.sh`.
 
 | Option     | What it does                                   |
 |------------|------------------------------------------------|
 | 1. Create  | Create a new task                              |
 | 2. List    | Show your tasks; open one from here            |
-| 3. Exit    | Quit, back to the `pmb` home screen if you came from there. Ctrl-D quits from anywhere as well. |
+| 3. Exit    | Quit. Ctrl-D quits from anywhere as well.      |
 
 ## Tasks
 A task has:
@@ -30,9 +89,11 @@ A task has:
 | Created     | The date and time the task was created. Set automatically.                       |
 
 ### Creating a task
-Choose **1. Create** and answer each question. Press Enter to take the default. A blank name cancels.
+Press **n** in the full screen, or choose **1. Create** in the line menu, and answer each question. Enter takes the default. An empty name is not accepted; Esc (full screen) or a blank name (line menu) cancels.
 
 ## The task list
+> The full screen always shows the list (see [above](#the-full-screen)). This section shows the line menu's version; filtering, sorting and the subtask tree work the same in both.
+
 Choose **2. List** to see your tasks in a table:
 
 ```
@@ -64,7 +125,7 @@ Good to know:
 - **The table fits your terminal.** Long names are shortened with `...`. On narrow terminals the Created column is dropped first, then Assignee. The Assignee column only appears once any task has an assignee.
 
 ### Filtering
-Press `f`. You are asked three questions in turn; Enter leaves each one as it is.
+Press `f`. You are asked three questions in turn. In the full screen each starts on the current choice; in the line menu Enter leaves it as it is.
 
 1. **State:** Everything except Archived (default), All states, or one state
 2. **Priority:** Any priority, or one priority
@@ -73,7 +134,7 @@ Press `f`. You are asked three questions in turn; Enter leaves each one as it is
 The line above the table always says which filter is active. When a filter matches a subtask but not its parent, the parent is still shown in grey so you can see where the subtask belongs.
 
 ### Sorting
-Press `s` and choose:
+Press `o` in the full screen, or `s` in the line menu's list, and choose:
 
 | Sort by                 | Order                                                   |
 |-------------------------|---------------------------------------------------------|
@@ -87,6 +148,8 @@ Press `s` and choose:
 Subtasks always stay under their parent and are sorted among themselves the same way. Tasks with the same sort value are ordered by ID.
 
 ## Working with a task
+> In the full screen, these keys work on the selected task in the list as well as in the task itself, and the task shows its history without pressing `h`.
+
 Open a task from the list to see all its details:
 
 ```

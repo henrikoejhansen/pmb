@@ -3,7 +3,7 @@ attached: pmb-tui
 
 # pmb-tui
 
-> **Status: groundwork.** The home screen, the `pmb` command and product discovery work today. Products open in their own screens; full-screen product screens come later.
+> **Status: available.** The home screen, the `pmb` command, product discovery and product screens work today. pmb-task is the first product with its own full screen.
 
 **Plan my Bash - TUI** is the full-screen home of Plan my Bash. Type `pmb` in a terminal: it fills the screen, shows the products that are installed, and opens the one you pick. It is drawn in plain ASCII, with nothing but Bash and ANSI escape codes.
 
@@ -12,7 +12,7 @@ attached: pmb-tui
 | Command            | What it does                                                    |
 |--------------------|-----------------------------------------------------------------|
 | `pmb`              | Open the full-screen home screen                                |
-| `pmb PRODUCT`      | Start a product directly, e.g. `pmb task`. Extra arguments are passed on. |
+| `pmb PRODUCT`      | Start a product directly, e.g. `pmb task`: its full screen on a terminal, otherwise its entry script. Extra arguments go to the entry script. |
 | `pmb --list`       | List the products and whether they are available                |
 | `pmb --help`       | Show help, the data folder and where the docs are               |
 
@@ -65,7 +65,7 @@ From top to bottom: the title and today's date; the products; details about the 
 | `?`                 | Show the keys on the message line          |
 | `q` / Esc           | Quit                                       |
 
-- **Available** products open on Enter. When the product exits, you are back on the home screen.
+- **Available** products open on Enter. A product with its own full screen (like pmb-task) opens inside pmb, without leaving the full screen; one without gets the normal terminal until it exits. Either way, you come back to the home screen.
 - **Planned** products are shown in grey. Opening one explains that it isn't available yet.
 - **The screen fits the terminal** and redraws when it is resized. Long summaries are shortened with `...`, and the details pane shows as much as fits. Below 40 columns, or too few rows for the list, it asks you to make the terminal bigger.
 - **Your terminal is always restored**: on quit, when a product starts, and after Ctrl-C. While a product runs, Ctrl-C belongs to the product.
@@ -87,10 +87,31 @@ and someone to do them, filter and sort the list, and see every change in
 each task's history.
 ```
 
-A product is **available** when its status is `available` and its entry script exists. Adding a product to Plan my Bash means adding its folder with a `product.txt`: the TUI picks it up without being changed. See the [data format](../reference/data-format.md#product-descriptions) for every field.
+A product is **available** when its status is `available` and its entry script exists. A product with `screen: tui.sh` has a full screen of its own, which pmb opens inside its full screen. Adding a product to Plan my Bash means adding its folder with a `product.txt`: the TUI picks it up without being changed. See the [data format](../reference/data-format.md#product-descriptions) for every field.
+
+## Product screens
+A product's screen is a Bash script that pmb runs as a child process, with the full screen still on. Because it is a separate process, a product can't disturb pmb's state, and pmb sets the screen up again when the product returns.
+
+pmb tells the screen it is running inside it through two variables:
+
+| Variable       | Meaning                                                            |
+|----------------|--------------------------------------------------------------------|
+| `PMB_IN_TUI`   | Set to `1`: the full screen is already on; don't switch it off     |
+| `PMB_TUI_LIB`  | Where pmb-tui's libraries are, to source `screen.sh`               |
+
+The screen sources `pmb-tui/lib/screen.sh` and uses `screen_start` and `screen_stop`, which do the right thing inside pmb and when the screen is started on its own. From the same library it gets the drawing helpers and the dialogs:
+
+| Dialog             | For                                             |
+|--------------------|-------------------------------------------------|
+| `dialog_choose`    | Pick one of several options                     |
+| `dialog_input`     | Type a line of text                             |
+| `dialog_confirm`   | Yes or no                                       |
+| `dialog_message`   | Show something until a key is pressed           |
+
+See the [architecture](../developer/architecture.md#product-screens) for how pmb-task's screen is built.
 
 ## Where it is heading
-- Full-screen product screens inside the TUI, starting with tasks (pmb-task v3)
+- Full screens for the other products as they arrive
 - An overview on the home screen: tasks due soon, overdue work, active projects
 - Search across products
 - Opening the docs attached to the selected product or record (pmb-docs)

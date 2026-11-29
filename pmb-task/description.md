@@ -4,9 +4,9 @@
 pmb-task is part of Plan my Bash. Projects get their own tool, [pmb-project](#plan-my-bash), which works on the same task files.
 
 ## How to
-Launch with `pmb task`, from the `pmb` home screen, or with `./pmb-task.sh`.
+Open it from the `pmb` home screen or with `pmb task` for the full screen: the list, a task's details and history, single keys for every action, and dialogs for the questions. `./pmb-task.sh` starts the line menu described below, which does the same with numbered menus and typed answers.
 
-Select one of 3 options:
+The full screen is described in the Plan my Bash documentation (`../pmb-docs/products/pmb-task.md`). The line menu has 3 options:
 1. Create Task
 2. List Tasks
 3. Exit
@@ -114,7 +114,9 @@ Colors only appear in a terminal, and never when `NO_COLOR` is set.
 | `tests/regression.sh` | Scripted sessions compared with saved output | v1.5, done |
 | `tests/events.sh` | Event log and library tests                      | v1.5, done         |
 | `git.sh`      | Git-backed storage (commit on every change)          | v2, planned        |
-| `tui.sh`      | Full-screen task screens for pmb-tui                 | v3, planned        |
+| `tui.sh`      | The full screen, opened inside pmb-tui                | v3, done           |
+| `lib/view.sh` | Filter, sort and the subtask tree, shared by both screens | v3, done       |
+| `tests/tui.sh`| Tests for the full screen                            | v3, done           |
 | `product.txt` | How pmb-tui shows pmb-task                           | done               |
 
 See `roadmap.md` for the plan.
