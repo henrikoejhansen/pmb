@@ -18,6 +18,7 @@ Plan my Bash is configured with environment variables. Set them in your shell, o
 | Variable    | Default                         | Effect                                                     |
 |-------------|---------------------------------|------------------------------------------------------------|
 | `PMB_ROOT`  | The folder holding `pmb`        | Where pmb-tui looks for product folders (`pmb-*/product.txt`). Meant for testing. |
+| `PMB_NO_SPLASH` | not set                     | When set to anything, `pmb` opens the home screen without the [splash screen](../products/pmb-tui.md#the-splash-screen) |
 
 ## pmb-task
 
@@ -63,6 +64,12 @@ NO_COLOR=1 pmb
 ```
 
 Colors are also off automatically whenever the output is not a terminal.
+
+Skip the splash screen every time:
+
+```bash
+export PMB_NO_SPLASH=1
+```
 
 ## Planned settings
 The notification daemon (pmb-task v1.5) will read settings from `~/.pmb/task/config`: how often to check, and how many days ahead to warn about deadlines.

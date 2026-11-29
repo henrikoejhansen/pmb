@@ -34,12 +34,14 @@ Where Plan my Bash is heading. Every planned item has a [feature](features/READM
 ### Product screens (done)
 Products can have a full screen of their own, opened inside pmb without leaving the full screen. Shared dialogs for choosing, typing, confirming and messages. pmb-task's full screen is the first.
 
+### Splash screen (done)
+`pmb` opens with "Plan my Bash" fading in on a field of stars; any key skips it, `PMB_NO_SPLASH=1` turns it off ([FEAT00001](features/FEAT00001.md)).
+
 ### Next
 - **An overview on the home screen:** overdue and due-soon tasks, active projects, using the shared deadline rule ([FEAT00005](features/FEAT00005.md))
 - **Search** across products ([FEAT00015](features/FEAT00015.md))
 - **Docs** attached to the selected product or record (with pmb-docs) ([FEAT00011](features/FEAT00011.md))
 - **Help screen** instead of the one-line key list ([FEAT00013](features/FEAT00013.md))
-- **Splash screen** when `pmb` starts ([FEAT00001](features/FEAT00001.md), in progress)
 
 ## pmb-task
 

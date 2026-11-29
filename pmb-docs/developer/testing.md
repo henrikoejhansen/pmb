@@ -111,19 +111,23 @@ Tasks for a test are set up through the line menu, so both interfaces are exerci
 | 1       | Reading records: values with colons, empty values, the body               |
 | 2       | Finding products: order, defaults, available or not, by short or full name |
 | 3       | Drawing: every frame is exactly the requested size, at narrow, normal, wide and too-small sizes |
+| 3b      | Drawing the splash: frame sizes, the art complete and centred, letters fading in, stars rare, twinkling and away from the letters, colors |
 | 4       | The `pmb` command: `--list`, `--help`, errors, starting a product, symlinks, `PMB_HOME` |
-| 5       | The full screen in a pseudo-terminal: moving, help, opening a product and coming back, terminal restore |
+| 5       | The full screen in a pseudo-terminal: moving, help, opening a product and coming back, terminal restore; the splash playing, skipped by a key (which is swallowed), Ctrl-C, `NO_COLOR`, `PMB_NO_SPLASH` and too small |
 
 Section 5 runs `pmb` in a real pseudo-terminal through `tests/pty_drive.py`, typing keys into it. It needs `python3` and is skipped without it. The rest is plain Bash.
 
-`pty_drive.py` takes the keys as one string of steps separated by spaces: a key (`j`, `3`), a special key (`ENTER`, `ESC`, `UP`, `DOWN`, `BS`), `TYPE:text` to type text, `LINE:text` to type a line and press Enter, and `WAIT` for an extra pause. In text, `%20` is a space.
+The suite sets `PMB_NO_SPLASH=1`, so the home screen is there at once and the splash doesn't eat the first keys. The splash tests unset it. `pty_drive.py` waits a second before the first key and the splash lasts about two, so their first key arrives while the splash plays.
+
+`pty_drive.py` takes the keys as one string of steps separated by spaces: a key (`j`, `3`), a special key (`ENTER`, `ESC`, `UP`, `DOWN`, `BS`, `CTRL-C`), `TYPE:text` to type text, `LINE:text` to type a line and press Enter, and `WAIT` for an extra pause. In text, `%20` is a space.
 
 To test drawing, source the libraries and call `render_home` with a size; no terminal is needed:
 
 ```bash
-for l in records products screen; do source pmb-tui/lib/$l.sh; done
+for l in records products screen splash; do source pmb-tui/lib/$l.sh; done
 discover_products .
 render_home 80 24 0 "A message"
+render_splash 80 24 10   # the splash halfway through its fade
 ```
 
 ## Conventions

@@ -6,7 +6,7 @@ KEYS is a sequence of steps separated by spaces. Each step is sent after a
 short pause, so the program has drawn its screen before the next key arrives:
 
     j  k  q  ?  3     the key itself
-    ENTER  UP  DOWN   special keys
+    ENTER  UP  DOWN   special keys (also ESC, BS and CTRL-C)
     TYPE:text         "text" as typed, without Enter
     LINE:text         "text" followed by Enter (for line-based screens)
     WAIT              an extra pause
@@ -28,7 +28,7 @@ import termios
 import time
 import urllib.parse
 
-SPECIAL = {"ENTER": b"\r", "UP": b"\x1b[A", "DOWN": b"\x1b[B", "ESC": b"\x1b", "BS": b"\x7f"}
+SPECIAL = {"ENTER": b"\r", "UP": b"\x1b[A", "DOWN": b"\x1b[B", "ESC": b"\x1b", "BS": b"\x7f", "CTRL-C": b"\x03"}
 
 
 def main():

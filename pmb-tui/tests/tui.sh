@@ -16,7 +16,8 @@ PASS=0
 FAIL=0
 SKIP=0
 
-export LANG=C.UTF-8 TERM=xterm PMB_TASK_USER=tester
+# No splash screen, except in the tests for it, which unset PMB_NO_SPLASH
+export LANG=C.UTF-8 TERM=xterm PMB_TASK_USER=tester PMB_NO_SPLASH=1
 unset NO_COLOR PMB_ROOT
 
 pass() { PASS=$((PASS + 1)); echo "PASS  $1"; }
@@ -236,6 +237,7 @@ else
 	}
 	# screen OUT: OUT without escape codes
 	screen() { printf '%s' "$1" | sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g'; }
+	C_BLUE_CODE=$'\e[94m'
 
 	dir=$(mktemp -d)
 	out=$(PMB_TASK_DIR=$dir drive 80 24 "q")
@@ -263,6 +265,37 @@ else
 	out=$(PMB_TASK_DIR=$dir drive 30 8 "q")
 	assert_contains "screen: a tiny terminal gets a message, and q still quits" "$(screen "$out")" "Terminal too small."
 	assert_contains "screen: tiny terminal exit status" "$out" "EXIT 0"
+
+	# The splash screen. The driver waits a second before the first key, and
+	# the splash lasts about two, so a key sent first arrives during it.
+	art=$(lib 'printf "%s\n" "${SPLASH_ART[@]}"')
+	splash() { (unset PMB_NO_SPLASH; PMB_TASK_DIR=$dir drive "$@"); }
+	out=$(splash 80 24 "WAIT WAIT q")
+	assert_contains "splash: plays when pmb opens" "$(screen "$out")" "$(sed -n 4p <<< "$art")"
+	assert_contains "splash: then the home screen opens" "$(screen "${out#*$'\e[2J'*$'\e[2J'}")" "| > 1  Task"
+	assert_contains "splash: and q quits" "$out" "EXIT 0"
+	assert_contains "splash: with colors, letters are blue" "$out" "$C_BLUE_CODE|_|"
+
+	out=$(splash 80 24 "j q")
+	assert_contains "splash: a key skips it, and q then quits from the home screen" "$out" "EXIT 0"
+	assert_contains "splash: the key is swallowed, not passed on (j would select Project)" "$(screen "$out")" "| > 1  Task"
+	assert_not_contains "splash: so Project is never selected" "$(screen "$out")" "| > 2  Project"
+
+	out=$(splash 80 24 "CTRL-C")
+	assert_contains "splash: Ctrl-C exits with status 130" "$out" "EXIT 130"
+	assert_contains "splash: Ctrl-C restores the normal screen" "$out" $'\e[?1049l'
+	assert_contains "splash: Ctrl-C shows the cursor again" "$out" $'\e[?25h'
+
+	out=$(NO_COLOR=1 splash 80 24 "WAIT WAIT q")
+	assert_contains "splash: plays without colors under NO_COLOR" "$out" "$(sed -n 4p <<< "$art")"
+	assert_not_contains "splash: and uses no colors" "$out" $'\e[9'
+
+	out=$(PMB_TASK_DIR=$dir drive 80 24 "q")
+	assert_not_contains "splash: PMB_NO_SPLASH=1 turns it off" "$out" "$(sed -n 4p <<< "$art")"
+	out=$(splash 61 24 "q")
+	assert_not_contains "splash: left out when the terminal is too narrow for it" "$(screen "$out")" "$(sed -n 4p <<< "$art")"
+	assert_contains "splash: the home screen opens straight away instead" "$(screen "$out")" "| > 1  Task"
+	assert_contains "splash: too narrow, q quits" "$out" "EXIT 0"
 	rm -rf "$dir"
 fi
 

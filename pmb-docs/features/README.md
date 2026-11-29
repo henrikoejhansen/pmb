@@ -11,7 +11,6 @@ Each feature is a record in the shared Plan my Bash format, in this folder: `FEA
 
 | ID                                | Title                                         | Product            | Type     | Status      | Priority |
 |-----------------------------------|-----------------------------------------------|--------------------|----------|-------------|----------|
-| [FEAT00001](FEAT00001.md)         | Splash screen when pmb starts                 | pmb-tui            | Addition | In progress | Low      |
 | [FEAT00002](FEAT00002.md)         | Install script that puts pmb on the PATH | plan-my-bash, pmb-tui | Addition | Planned     | Medium |
 | [FEAT00003](FEAT00003.md)         | Report view in pmb-task | pmb-task | Addition | Planned     | High |
 | [FEAT00004](FEAT00004.md)         | Deadline notifications for pmb-task | pmb-task | Addition | Planned     | Medium |
@@ -37,6 +36,7 @@ Each feature is a record in the shared Plan my Bash format, in this folder: `FEA
 
 | ID                                | Title                                         | Product            | Type     | Done       |
 |-----------------------------------|-----------------------------------------------|--------------------|----------|------------|
+| [FEAT00001](FEAT00001.md)         | Splash screen when pmb starts                 | pmb-tui            | Addition | 2026-11-29 |
 
 ## Feature or issue?
 - **Something is wrong** (it crashes, gives the wrong result, or does not do what the docs say): an [issue](../issues/README.md).

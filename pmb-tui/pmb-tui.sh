@@ -21,7 +21,7 @@ done
 SCRIPT_DIR=$(cd -P "$(dirname "$SCRIPT_PATH")" && pwd)
 PMB_ROOT=${PMB_ROOT:-$(dirname "$SCRIPT_DIR")}
 
-for lib in records products screen; do
+for lib in records products screen splash; do
 	# shellcheck source=/dev/null
 	source "$SCRIPT_DIR/lib/$lib.sh" || {
 		echo "Cannot load $SCRIPT_DIR/lib/$lib.sh" >&2
@@ -98,6 +98,28 @@ open_product() {
 	MESSAGE="Back from ${P_NAME[i]}."
 }
 
+# play_splash: play the splash screen (FEAT00001) in the full screen. Any key
+# ends it, and is swallowed. Left out with PMB_NO_SPLASH, or when the terminal
+# is too small for it; it stops if the terminal is resized to too small.
+play_splash() {
+	local step last_size=""
+	[[ -z ${PMB_NO_SPLASH:-} ]] || return 0
+	for ((step = 0; step < SPLASH_LENGTH; step++)); do
+		term_size
+		splash_fits "$TERM_COLS" "$TERM_ROWS" || return 0
+		if [[ $last_size != "${TERM_COLS}x$TERM_ROWS" ]]; then
+			printf '\e[2J'
+			last_size="${TERM_COLS}x$TERM_ROWS"
+		fi
+		printf '\e[H'
+		render_splash "$TERM_COLS" "$TERM_ROWS" "$step"
+		# The wait between frames is also the wait for a key: only a timeout
+		# goes on; a key, or the end of input, ends the splash
+		read_key "$SPLASH_DELAY"
+		(($? == 1)) || return 0
+	done
+}
+
 home_screen() {
 	local sel=0 n=${#P_NAME[@]} i rc last_size=""
 	for i in "${!P_AVAILABLE[@]}"; do
@@ -111,6 +133,7 @@ home_screen() {
 	trap 'RESIZED=1' WINCH
 	init_colors
 	term_enter
+	play_splash
 
 	while true; do
 		term_size

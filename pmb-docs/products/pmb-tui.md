@@ -3,7 +3,7 @@ attached: pmb-tui
 
 # pmb-tui
 
-> **Status: available.** The home screen, the `pmb` command, product discovery and product screens work today. pmb-task is the first product with its own full screen.
+> **Status: available.** The splash screen, the home screen, the `pmb` command, product discovery and product screens work today. pmb-task is the first product with its own full screen.
 
 **Plan my Bash - TUI** is the full-screen home of Plan my Bash. Type `pmb` in a terminal: it fills the screen, shows the products that are installed, and opens the one you pick. It is drawn in plain ASCII, with nothing but Bash and ANSI escape codes.
 
@@ -28,6 +28,32 @@ docs      planned    Documentation attached to any pmb record or product
 ```
 
 The full screen needs a terminal. When the output is a pipe or a file, `pmb` says so and exits with status 2; `pmb --list` and `pmb PRODUCT` work anywhere.
+
+## The splash screen
+When `pmb` opens, a short splash comes first: "Plan my Bash" in large ASCII letters fades in on a field of stars, and after about two seconds the home screen opens. This is how it ends, on a 72x13 terminal:
+
+```
+                 +                               .
+
+                                                           +
+
+        ___  _                               ___            _
+       | _ \| | __ _  _ _     _ __   _  _   | _ ) __ _  ___| |_
+       |  _/| |/ _` || ' \   | '  \ | || |  | _ \/ _` |(_-<| ' \
+       |_|  |_|\__,_||_||_|  |_|_|_| \_, |  |___/\__,_|/__/|_||_|
+                                     |__/
+
+.                                      +
+        .                         .                                 *
+    .                                                         .
+```
+
+- **The letters and stars appear a few at a time**, in random order. Each letter fades in as `.`, then `:`, then itself, and the stars twinkle (`*`, `+`, `.`). The picture is the same every time for the same terminal size.
+- **Any key skips it.** The key only skips: it is not passed on to the home screen.
+- **Colors:** letters are grey while they fade in and blue once they are in; stars are grey, and white when they twinkle brightest. With `NO_COLOR` the same animation plays without colors.
+- **It is left out** when the terminal is smaller than the art with a margin of 2 (62x9), or becomes that small during the splash. The home screen then opens straight away.
+- **`PMB_NO_SPLASH=1` turns it off** (see [configuration](../reference/configuration.md)). [pmb-settings](../features/FEAT00012.md) will get a setting for it.
+- Only `pmb` with no arguments shows it: `pmb PRODUCT`, `pmb --list` and `pmb --help` start straight away. Ctrl-C during the splash quits and restores the terminal.
 
 ## The home screen
 

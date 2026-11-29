@@ -5,8 +5,8 @@
 # "Plan my Bash" in ASCII art fades in on a field of twinkling stars. This file
 # only draws frames: render_splash builds the frame for a given size and step
 # and prints it, so it can be tested without a terminal. Playing the frames is
-# up to the caller. Only defines functions and settings; it needs screen.sh
-# (for the C_* colors).
+# up to the caller (play_splash in pmb-tui.sh). Only defines functions and
+# settings; it needs screen.sh (for the C_* colors).
 #
 # The picture is the same every time for a given size: where the stars are,
 # and when each letter and star appears, come from a hash of its position, not
@@ -26,6 +26,8 @@ SPLASH_FADE=3       # steps a letter takes to fade in: ".", ":", then grey
 SPLASH_STEPS=20     # the step from which the picture is complete
 SPLASH_STAR_RARITY=37 # about one cell in this many, outside the art, is a star
 SPLASH_TWINKLE=6    # steps in one twinkle: "*", "+", ".", ".", ".", "+"
+SPLASH_LENGTH=28    # steps the splash plays: the fade, then a short twinkle
+SPLASH_DELAY=0.07   # seconds per step, so the splash lasts about two seconds
 
 # splash_fits COLS ROWS: true when the art fits, with a margin of 2 all round
 splash_fits() {

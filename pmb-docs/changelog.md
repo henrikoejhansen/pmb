@@ -6,6 +6,7 @@ attached: plan-my-bash
 ## Plan my Bash
 
 ### Unreleased
+- **Splash screen:** `pmb` opens with "Plan my Bash" in ASCII art fading in on a field of twinkling stars, for about two seconds. Any key skips it; `PMB_NO_SPLASH=1` turns it off ([FEAT00001](features/FEAT00001.md)).
 - **The `pmb` command** opens pmb-tui, the full-screen ASCII home of Plan my Bash. It lists every product, opens the available ones and explains the planned ones. `pmb PRODUCT` starts a product directly and `pmb --list` lists them.
 - **Products describe themselves** in a `product.txt` in their folder, so new products appear in the TUI by themselves.
 - **Product screens:** a product can have its own full screen, which opens inside pmb without leaving the full screen. Shared dialogs for choosing, typing, confirming and messages.
