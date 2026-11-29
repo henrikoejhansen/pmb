@@ -54,7 +54,7 @@ Filing it is not the same as fixing it now: an error outside what you're doing s
 3. **Make the fix.**
 4. **Test it.** Add or update a test that fails without the fix, and run every suite (see [Tests](#tests)).
 5. **Update the docs** in the same commit: the pages in [pmb-docs](pmb-docs/README.md) the fix affects, and an entry under *Unreleased* in the [changelog](pmb-docs/changelog.md).
-6. **Close the issue** in the same commit: `status: Closed`, a `closed:` date, a **Fix** section in the issue (see [Closing an issue](#closing-an-issue)), and the issue moved to `pmb-docs/issues/archive/`, with every link to and from it updated (see [Moving to the archive](pmb-docs/issues/README.md#moving-to-the-archive)).
+6. **Close the issue** in the same commit: `status: Closed`, a `closed:` date, a **Fix** section in the issue (see [Closing an issue](#closing-an-issue)), and the issue moved to `pmb-docs/issues/archive/`, with the navigation pages that link it updated (see [Moving to the archive](pmb-docs/issues/README.md#moving-to-the-archive)).
 7. **Commit** (see [Commits](#commits)). The message ends with "Closes ISSUE0000N".
 8. **Record the commit** in the issue, in a second small commit (see below).
 
@@ -89,13 +89,13 @@ A finished feature documents itself, so anyone can later see what was built, why
 - **Tests:** what now checks it.
 - **Built in:** every commit of the feature.
 
-The last step's commit sets `status: Done`, adds a `done:` date and adds the **Done** section, with "Built in" still saying `PENDING`, and moves the feature to `pmb-docs/features/archive/`, with every link to and from it updated (see [Moving to the archive](pmb-docs/features/README.md#moving-to-the-archive)). Right after, **"Record the commits for FEAT0000N"** replaces `PENDING` with the short hash and subject of each commit, and does nothing else.
+The last step's commit sets `status: Done`, adds a `done:` date and adds the **Done** section, with "Built in" still saying `PENDING`, and moves the feature to `pmb-docs/features/archive/`, with the navigation pages that link it updated (see [Moving to the archive](pmb-docs/features/README.md#moving-to-the-archive)). Right after, **"Record the commits for FEAT0000N"** replaces `PENDING` with the short hash and subject of each commit, and does nothing else.
 
 ### Cancelling an issue or a feature
 An issue that won't be fixed, or a feature that won't be built, is cancelled, not deleted, so the reason stays on record.
 
 1. **Agree on it** first: cancelling is a decision, like a scope.
-2. **Cancel it** in one commit: `status: Cancelled`, a `cancelled:` date, and a **Cancelled** section saying why (see [Issues](pmb-docs/issues/README.md#the-life-of-an-issue) and [Features](pmb-docs/features/README.md#the-life-of-a-feature)). Move it to the `archive` folder next to it, and update every link to and from it. Update or remove links that call it open or planned, such as a roadmap item. The message ends with "Cancels ISSUE0000N" or "Cancels FEAT0000N".
+2. **Cancel it** in one commit: `status: Cancelled`, a `cancelled:` date, and a **Cancelled** section saying why (see [Issues](pmb-docs/issues/README.md#the-life-of-an-issue) and [Features](pmb-docs/features/README.md#the-life-of-a-feature)). Move it to the `archive` folder next to it, and update or remove links that call it open or planned, such as a roadmap item. The message ends with "Cancels ISSUE0000N" or "Cancels FEAT0000N".
 
 No code changes, so there is no hash to record afterwards.
 
@@ -138,5 +138,6 @@ These hold across all of Plan my Bash. The [architecture](pmb-docs/developer/arc
 
 ## Docs
 - Every page in `pmb-docs` starts with a header in the shared format: `title:` and `attached:` (the products it belongs to).
+- **Issues and features name, they don't link:** another record by its ID ("see FEAT00010"), a file by its path from the repository root in backticks (`pmb-docs/reference/colors.md`). Records move to the archive, and relative links would break. The navigation pages (READMEs, roadmap, changelog, this file) do link. See [Naming other records and files](pmb-docs/issues/README.md#naming-other-records-and-files).
 - Write for everyone: plain words, short sentences, examples taken from real output.
 - The docs describe what the code does now. Plans go in the [roadmap](pmb-docs/roadmap.md), not on the product pages. Every planned roadmap item has a [feature](pmb-docs/features/README.md), linked from the roadmap.
