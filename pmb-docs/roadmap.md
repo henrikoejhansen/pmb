@@ -42,6 +42,7 @@ Products can have a full screen of their own, opened inside pmb without leaving 
 - **Search** across products ([FEAT00015](features/FEAT00015.md))
 - **Docs** attached to the selected product or record (with pmb-docs) ([FEAT00011](features/FEAT00011.md))
 - **Help screen** instead of the one-line key list ([FEAT00013](features/FEAT00013.md))
+- **A longer splash screen:** 5 seconds, with a slower fade ([FEAT00022](features/FEAT00022.md))
 
 ## pmb-task
 

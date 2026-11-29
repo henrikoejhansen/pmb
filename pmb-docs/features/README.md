@@ -31,6 +31,7 @@ Each feature is a record in the shared Plan my Bash format, in this folder: `FEA
 | [FEAT00019](FEAT00019.md)         | Non-interactive pmb-task commands | pmb-task | Addition | Planned     | Low |
 | [FEAT00020](FEAT00020.md)         | ShellCheck-clean code | plan-my-bash | Change | Planned     | Low |
 | [FEAT00021](FEAT00021.md)         | README with a demo | plan-my-bash | Addition | Planned     | Low |
+| [FEAT00022](FEAT00022.md)         | Extend the splash screen to 5 seconds | pmb-tui | Change | Planned     | Low |
 
 ## Done
 
