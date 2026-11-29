@@ -11,12 +11,16 @@ Each issue is a record in the shared Plan my Bash format, in this folder: `ISSUE
 
 | ID                                | Title                                         | Product            | Type | Priority |
 |-----------------------------------|-----------------------------------------------|--------------------|------|----------|
+| [ISSUE00005](ISSUE00005.md)       | Splash tests don't catch stars everywhere or letters appearing at once | pmb-tui | Bug  | Medium   |
 
 ## Closed
 
 | ID                                | Title                                         | Product            | Type | Closed     |
 |-----------------------------------|-----------------------------------------------|--------------------|------|------------|
 | [ISSUE00001](ISSUE00001.md)       | Task list flickers when moving through it     | pmb-task, pmb-tui  | Bug  | 2026-11-29 |
+| [ISSUE00002](ISSUE00002.md)       | Splash screen: every cell is a star, all appearing at once | pmb-tui | Bug  | 2026-11-29 |
+| [ISSUE00003](ISSUE00003.md)       | Splash margin test reads the art as a tr character range | pmb-tui | Bug  | 2026-11-29 |
+| [ISSUE00004](ISSUE00004.md)       | Splash color test expects a color reset that never comes | pmb-tui | Bug  | 2026-11-29 |
 
 ## Adding an issue
 1. Take the next free number: one higher than the highest `ISSUE` file here. Numbers are never reused.
@@ -39,6 +43,7 @@ created: 2026-11-29
 ```
 
 3. Add it to the table above.
+
 
 | Field      | Values                                                        |
 |------------|---------------------------------------------------------------|
