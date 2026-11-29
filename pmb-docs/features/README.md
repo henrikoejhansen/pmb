@@ -32,6 +32,7 @@ Each feature is a record in the shared Plan my Bash format, in this folder: `FEA
 | [FEAT00020](FEAT00020.md)         | ShellCheck-clean code | plan-my-bash | Change | Planned     | Low |
 | [FEAT00021](FEAT00021.md)         | README with a demo | plan-my-bash | Addition | Planned     | Low |
 | [FEAT00022](FEAT00022.md)         | Extend the splash screen to 5 seconds | pmb-tui | Change | Planned     | Low |
+| [FEAT00023](FEAT00023.md)         | Issue and feature READMEs explain the records instead of listing them | plan-my-bash | Change | Planned     | Medium |
 
 ## Done
 
