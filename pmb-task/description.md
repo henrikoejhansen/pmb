@@ -17,21 +17,10 @@ Set `TASKMAN_DIR` to use a different directory.
 ### Create Task
 - Asks for name of task (required)
 - Asks for description of task
-    - Multi-line, with arrow keys and line editing
-    - Finish with an empty line
 - Asks for priority
     - Low
     - Medium
     - High
-
-### Open Task
-- Asks for Task number, or `l` to show the list of tasks
-- List of Tasks is same as "See Tasks"
-- Shows the task, then offers:
-    - `e` edit the task file in `$EDITOR` (falls back to vim)
-    - `d` mark done / reopen
-    - `x` delete (asks for confirmation)
-    - `b` back
 
 ### See Tasks
 - Shows lists of Tasks
@@ -51,8 +40,6 @@ priority: Medium
 status: open
 created: 2026-11-28 14:05:00
 
-Free-form, multi-line description goes here.
-Everything after the first blank line is the body.
 ```
 
 - IDs are never typed by hand in the filename, so task names can contain any characters.
