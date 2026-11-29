@@ -11,6 +11,7 @@ Each feature is a record in the shared Plan my Bash format, in this folder: `FEA
 
 | ID                                | Title                                         | Product            | Type     | Status      | Priority |
 |-----------------------------------|-----------------------------------------------|--------------------|----------|-------------|----------|
+| [FEAT00001](FEAT00001.md)         | Splash screen when pmb starts                 | pmb-tui            | Addition | Planned     | Low      |
 
 ## Done
 
