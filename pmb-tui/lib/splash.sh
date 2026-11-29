@@ -23,11 +23,12 @@ SPLASH_ART=(
 )
 SPLASH_ART_WIDTH=58
 SPLASH_FADE=3       # steps a letter takes to fade in: ".", ":", then grey
-SPLASH_STEPS=20     # the step from which the picture is complete
+SPLASH_STEPS=40     # the step from which the picture is complete: about 3 seconds
 SPLASH_STAR_RARITY=37 # about one cell in this many, outside the art, is a star
 SPLASH_TWINKLE=6    # steps in one twinkle: "*", "+", ".", ".", ".", "+"
-SPLASH_LENGTH=28    # steps the splash plays: the fade, then a short twinkle
-SPLASH_DELAY=0.07   # seconds per step, so the splash lasts about two seconds
+SPLASH_LENGTH=66    # steps the splash plays: the fade, then about 2 seconds of twinkle
+SPLASH_DELAY=0.07   # seconds between steps; with drawing, a step takes about 0.075,
+                    # so the splash lasts about five seconds (FEAT00022)
 
 # splash_fits COLS ROWS: true when the art fits, with a margin of 2 all round
 splash_fits() {

@@ -30,12 +30,12 @@ docs      planned    Documentation attached to any pmb record or product
 The full screen needs a terminal. When the output is a pipe or a file, `pmb` says so and exits with status 2; `pmb --list` and `pmb PRODUCT` work anywhere.
 
 ## The splash screen
-When `pmb` opens, a short splash comes first: "Plan my Bash" in large ASCII letters fades in on a field of stars, and after about two seconds the home screen opens. This is how it ends, on a 72x13 terminal:
+When `pmb` opens, a short splash comes first: "Plan my Bash" in large ASCII letters fades in on a field of stars over about three seconds, the stars twinkle for about two more, and then the home screen opens. This is how it ends, on a 72x13 terminal:
 
 ```
-                 +                               .
+                 *                               +
 
-                                                           +
+                                                           *
 
         ___  _                               ___            _
        | _ \| | __ _  _ _     _ __   _  _   | _ ) __ _  ___| |_
@@ -43,8 +43,8 @@ When `pmb` opens, a short splash comes first: "Plan my Bash" in large ASCII lett
        |_|  |_|\__,_||_||_|  |_|_|_| \_, |  |___/\__,_|/__/|_||_|
                                      |__/
 
-.                                      +
-        .                         .                                 *
+.                                      *
+        +                         .                                 +
     .                                                         .
 ```
 

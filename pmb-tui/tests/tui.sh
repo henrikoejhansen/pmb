@@ -181,6 +181,12 @@ assert_not_contains "splash colors: no letter is blue while fading in" "${res%%-
 assert_contains "splash colors: letters are blue once in" "${res#*---}" "<b>___"
 assert_contains "splash colors: stars are grey" "${res#*---}" "<g>.</>"
 
+# The length: the steps times the delay, without the drawing time on top
+res=$(lib 'awk -v s="$SPLASH_STEPS" -v l="$SPLASH_LENGTH" -v d="$SPLASH_DELAY" "BEGIN { printf \"%.1f %.1f\", s * d, l * d }"')
+read -r fade total <<< "$res"
+if awk -v f="$fade" 'BEGIN { exit !(f >= 2.5 && f <= 3.5) }'; then pass "splash: the fade takes about 3 seconds ($fade)"; else fail "splash: the fade takes about 3 seconds" "got $fade"; fi
+if awk -v t="$total" 'BEGIN { exit !(t >= 4.5 && t <= 5.5) }'; then pass "splash: it lasts about 5 seconds ($total)"; else fail "splash: it lasts about 5 seconds" "got $total"; fi
+
 # ---------- 4. The pmb command ----------
 
 out=$("$PMB" --list)
@@ -267,10 +273,11 @@ else
 	assert_contains "screen: tiny terminal exit status" "$out" "EXIT 0"
 
 	# The splash screen. The driver waits a second before the first key, and
-	# the splash lasts about two, so a key sent first arrives during it.
+	# each WAIT is another second; the splash lasts about five, so a key sent
+	# first arrives during it, and six WAITs let it play to the end.
 	art=$(lib 'printf "%s\n" "${SPLASH_ART[@]}"')
 	splash() { (unset PMB_NO_SPLASH; PMB_TASK_DIR=$dir drive "$@"); }
-	out=$(splash 80 24 "WAIT WAIT q")
+	out=$(splash 80 24 "WAIT WAIT WAIT WAIT WAIT WAIT q")
 	assert_contains "splash: plays when pmb opens" "$(screen "$out")" "$(sed -n 4p <<< "$art")"
 	assert_contains "splash: then the home screen opens" "$(screen "${out#*$'\e[2J'*$'\e[2J'}")" "| > 1  Task"
 	assert_contains "splash: and q quits" "$out" "EXIT 0"
@@ -281,12 +288,16 @@ else
 	assert_contains "splash: the key is swallowed, not passed on (j would select Project)" "$(screen "$out")" "| > 1  Task"
 	assert_not_contains "splash: so Project is never selected" "$(screen "$out")" "| > 2  Project"
 
+	out=$(splash 80 24 "WAIT WAIT j q")
+	assert_not_contains "splash: still playing after 3 seconds, so j is swallowed (Project is never selected)" "$(screen "$out")" "| > 2  Project"
+	assert_contains "splash: after 3 seconds, the key skips it and q quits" "$out" "EXIT 0"
+
 	out=$(splash 80 24 "CTRL-C")
 	assert_contains "splash: Ctrl-C exits with status 130" "$out" "EXIT 130"
 	assert_contains "splash: Ctrl-C restores the normal screen" "$out" $'\e[?1049l'
 	assert_contains "splash: Ctrl-C shows the cursor again" "$out" $'\e[?25h'
 
-	out=$(NO_COLOR=1 splash 80 24 "WAIT WAIT q")
+	out=$(NO_COLOR=1 splash 80 24 "WAIT WAIT WAIT WAIT WAIT WAIT q")
 	assert_contains "splash: plays without colors under NO_COLOR" "$out" "$(sed -n 4p <<< "$art")"
 	assert_not_contains "splash: and uses no colors" "$out" $'\e[9'
 

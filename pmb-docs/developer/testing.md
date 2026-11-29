@@ -117,7 +117,7 @@ Tasks for a test are set up through the line menu, so both interfaces are exerci
 
 Section 5 runs `pmb` in a real pseudo-terminal through `tests/pty_drive.py`, typing keys into it. It needs `python3` and is skipped without it. The rest is plain Bash.
 
-The suite sets `PMB_NO_SPLASH=1`, so the home screen is there at once and the splash doesn't eat the first keys. The splash tests unset it. `pty_drive.py` waits a second before the first key and the splash lasts about two, so their first key arrives while the splash plays.
+The suite sets `PMB_NO_SPLASH=1`, so the home screen is there at once and the splash doesn't eat the first keys. The splash tests unset it. `pty_drive.py` waits a second before the first key and each `WAIT` is another second; the splash lasts about five, so a first key arrives while the splash plays, and the tests that watch it end send six `WAIT`s first.
 
 `pty_drive.py` takes the keys as one string of steps separated by spaces: a key (`j`, `3`), a special key (`ENTER`, `ESC`, `UP`, `DOWN`, `BS`, `CTRL-C`), `TYPE:text` to type text, `LINE:text` to type a line and press Enter, and `WAIT` for an extra pause. In text, `%20` is a space.
 
@@ -127,7 +127,7 @@ To test drawing, source the libraries and call `render_home` with a size; no ter
 for l in records products screen splash; do source pmb-tui/lib/$l.sh; done
 discover_products .
 render_home 80 24 0 "A message"
-render_splash 80 24 10   # the splash halfway through its fade
+render_splash 80 24 20   # the splash halfway through its fade
 ```
 
 ## Conventions
