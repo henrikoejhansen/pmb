@@ -69,6 +69,7 @@ Plays recorded input sessions (`tests/sessions/*.in`) and compares the output wi
 | `subtasks-60`   | `subtasks`  | 60    | The same on a narrow terminal          |
 | `assign-100`    | `assign`    | 100   | Assignees, filter and sort             |
 | `assign-60`     | `assign`    | 60    | The same on a narrow terminal          |
+| `edit-100`      | `edit`      | 100   | Renaming a task and changing its description |
 | `color-pty`     | `color`     | 100   | Colors, run in a pseudo-terminal       |
 
 ### Dates

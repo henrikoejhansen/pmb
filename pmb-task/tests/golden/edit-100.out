@@ -1,0 +1,127 @@
+|======================|
+|===  Plan My Bash  ===|
+|=========Task=========|
+|=== 1.  Create     ===|
+|=== 2.   List      ===|
+|=== 3.   Exit      ===|
+|======================|
+Priority
+  1) Low
+  2) Medium
+  3) High
+Assignee
+  1) tester
+  2) Unassigned
+  3) Someone new
+Created TASK00001 - Kob mælk
+|======================|
+|===  Plan My Bash  ===|
+|=========Task=========|
+|=== 1.  Create     ===|
+|=== 2.   List      ===|
+|=== 3.   Exit      ===|
+|======================|
+
+Showing 1 of 1 tasks | Filter: all except Archived, any priority | Sort: id
++---+-----------+----------+-------------+----------+------------+----------+
+| # | ID        | Name     | Status      | Priority | Deadline   | Assignee |
++---+-----------+----------+-------------+----------+------------+----------+
+| 1 | TASK00001 | Kob mælk | Open        | Medium   | -          | tester   |
++---+-----------+----------+-------------+----------+------------+----------+
+
+
+ID:          TASK00001
+Name:        Kob mælk
+Status:      Open
+Priority:    Medium
+Created:     <TS>
+Deadline:    none
+Assignee:    tester
+Description:
+  Sødmælk
+
+Renamed to Køb mælk og smør.
+Description changed.
+
+ID:          TASK00001
+Name:        Køb mælk og smør
+Status:      Open
+Priority:    Medium
+Created:     <TS>
+Deadline:    none
+Assignee:    tester
+Description:
+  Letmælk, to liter
+
+Nothing changed.
+
+ID:          TASK00001
+Name:        Køb mælk og smør
+Status:      Open
+Priority:    Medium
+Created:     <TS>
+Deadline:    none
+Assignee:    tester
+Description:
+  Letmælk, to liter
+
+Description changed.
+
+ID:          TASK00001
+Name:        Køb mælk og smør
+Status:      Open
+Priority:    Medium
+Created:     <TS>
+Deadline:    none
+Assignee:    tester
+Description:
+  
+
+Nothing changed.
+
+ID:          TASK00001
+Name:        Køb mælk og smør
+Status:      Open
+Priority:    Medium
+Created:     <TS>
+Deadline:    none
+Assignee:    tester
+Description:
+  
+
+
+History:
+  <TS>  Created: Kob mælk
+  <TS>  priority set to Medium
+  <TS>  assignee set to tester
+  <TS>  name: Kob mælk -> Køb mælk og smør
+  <TS>  description changed
+  <TS>  description changed
+
+
+ID:          TASK00001
+Name:        Køb mælk og smør
+Status:      Open
+Priority:    Medium
+Created:     <TS>
+Deadline:    none
+Assignee:    tester
+Description:
+  
+
+
+Showing 1 of 1 tasks | Filter: all except Archived, any priority | Sort: id
++---+-----------+------------------+-------------+----------+------------+----------+
+| # | ID        | Name             | Status      | Priority | Deadline   | Assignee |
++---+-----------+------------------+-------------+----------+------------+----------+
+| 1 | TASK00001 | Køb mælk og smør | Open        | Medium   | -          | tester   |
++---+-----------+------------------+-------------+----------+------------+----------+
+
+|======================|
+|===  Plan My Bash  ===|
+|=========Task=========|
+|=== 1.  Create     ===|
+|=== 2.   List      ===|
+|=== 3.   Exit      ===|
+|======================|
+Goodbye!

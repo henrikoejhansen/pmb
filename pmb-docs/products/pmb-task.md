@@ -168,11 +168,12 @@ Subtasks: 1/3 complete
   TASK00004  Open         Find the decorations
   TASK00005  Open         Put the star on top
 
-[s] State  [p] Priority  [d] Deadline  [u] Assignee  [a] Add subtask  [h] History  [Enter] Back:
+[e] Edit  [s] State  [p] Priority  [d] Deadline  [u] Assignee  [a] Add subtask  [h] History  [Enter] Back:
 ```
 
 | Key   | Action                                                                     |
 |-------|----------------------------------------------------------------------------|
+| `e`   | Change the name and the description. See [Editing a task](#editing-a-task). |
 | `s`   | Change the state                                                           |
 | `p`   | Change the priority                                                        |
 | `d`   | Set a new deadline. Type `-` to remove it, or press Enter to keep it.      |
@@ -182,6 +183,16 @@ Subtasks: 1/3 complete
 | Enter | Back to the list                                                           |
 
 A subtask shows a `Parent:` line instead of a subtask list.
+
+### Editing a task
+`e` asks for a new name first. Press Enter to keep the name; a new one is trimmed, as when you create a task.
+
+Then the description:
+
+- **With `$EDITOR` set,** pmb-task asks whether to edit it in your editor, and opens the current description there. Save and quit to keep your changes. If the editor fails, the description stays as it was.
+- **Without `$EDITOR`,** type the new description on one line. Press Enter to keep it, or type `-` to remove it.
+
+Both changes go into the history: the name as `name: old -> new`, the description as `description changed`.
 
 ## States
 

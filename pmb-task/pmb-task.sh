@@ -429,6 +429,60 @@ change_assignee() {
 	fi
 }
 
+# edit_task FILE: change the name, then the description (in $EDITOR when set)
+edit_task() {
+	local file="$1" name old_name description tmp changed=0
+	load_task "$file"
+	old_name=$T_NAME
+	read -rp "New name (Enter to keep \"$old_name\"): " name || return
+	name=$(trim "$name")
+	if [[ -n $name ]]; then
+		update_task "$file" name "$name" || {
+			paintln "$C_RED" "Could not save the name."
+			return
+		}
+		load_task "$file"
+		if [[ $T_NAME != "$old_name" ]]; then
+			changed=1
+			paintln "$C_GREEN" "Renamed to $T_NAME."
+		fi
+	fi
+
+	if [[ -n ${EDITOR:-} ]]; then
+		ask_yes_no "Edit the description in $EDITOR?" || { ((changed)) || echo "Nothing changed."; return; }
+		tmp=$(mktemp "${TMPDIR:-/tmp}/pmb-task.XXXXXX") || {
+			paintln "$C_RED" "Could not create a temporary file for the editor."
+			return
+		}
+		task_body "$file" > "$tmp"
+		# $EDITOR may hold options ("code --wait"), so it is split on purpose
+		# shellcheck disable=SC2086
+		if ! $EDITOR "$tmp"; then
+			rm -f "$tmp"
+			paintln "$C_YELLOW" "The editor failed; the description is unchanged."
+			return
+		fi
+		description=$(<"$tmp")
+		rm -f "$tmp"
+	else
+		read -rp "New description (Enter to keep, '-' to remove): " description || return
+		case $description in
+			"")  ((changed)) || echo "Nothing changed."; return ;;
+			"-") description="" ;;
+		esac
+	fi
+
+	if [[ $description == "$(task_body "$file")" ]]; then
+		((changed)) || echo "Nothing changed."
+		return
+	fi
+	update_task "$file" description "$description" || {
+		paintln "$C_RED" "Could not save the description."
+		return
+	}
+	paintln "$C_GREEN" "Description changed."
+}
+
 # deadline_warnings FILE DEADLINE: a subtask due after its parent is only a warning
 deadline_warnings() {
 	local file="$1" deadline="$2" id parent pdl i late=()
@@ -469,6 +523,8 @@ show_history() {
 		parse_event "$line"
 		if [[ $EV_EVENT == "created" ]]; then
 			text="Created: $EV_NEW"
+		elif [[ $EV_EVENT == "description" ]]; then
+			text="description changed"
 		elif [[ -z $EV_OLD ]]; then
 			text="$EV_EVENT set to $EV_NEW"
 		elif [[ -z $EV_NEW ]]; then
@@ -496,12 +552,13 @@ open_task() {
 		load_task "$file"
 		is_sub=0
 		[[ -n $T_PARENT ]] && is_sub=1
-		prompt="[s] State  [p] Priority  [d] Deadline  [u] Assignee  "
+		prompt="[e] Edit  [s] State  [p] Priority  [d] Deadline  [u] Assignee  "
 		((is_sub)) || prompt+="[a] Add subtask  "
 		prompt+="[h] History  [Enter] Back: "
 		read -rp "$(paint "$C_BLUE" "$prompt")" action || return
 		case $action in
 			"")        return ;;
+			e | E)     edit_task "$file" ;;
 			s | S)     change_state "$file" ;;
 			p | P)     change_priority "$file" ;;
 			d | D)     change_deadline "$file" ;;

@@ -18,7 +18,7 @@ RECORD=0
 FAILS=0
 
 export LANG=C.UTF-8 TERM=xterm PMB_TASK_USER=tester
-unset NO_COLOR
+unset NO_COLOR EDITOR
 
 # day N: the date N days from today (negative = past); works with GNU and BSD date
 day() {
@@ -103,6 +103,7 @@ run_plain subtasks-100 subtasks 100
 run_plain subtasks-60 subtasks 60
 run_plain assign-100 assign 100
 run_plain assign-60 assign 60
+run_plain edit-100 edit 100
 run_pty color-pty color
 
 if ((RECORD)); then

@@ -14,7 +14,7 @@ FAIL=0
 TAB=$'\t'
 
 export LANG=C.UTF-8 TERM=xterm PMB_TASK_USER=tester
-unset NO_COLOR
+unset NO_COLOR EDITOR
 
 # ---------- Helpers ----------
 
@@ -315,6 +315,24 @@ assert_eq "description: clearing it leaves an empty body, logged with an empty N
 [New name][]
 description${TAB}First line Second line${TAB}" "$res"
 rm -rf "$dir"
+
+# The line menu's [e] Edit with $EDITOR set: a stand-in editor rewrites the file
+dir=$(mktemp -d)
+bindir=$(mktemp -d)
+printf '#!/usr/bin/env bash\n[[ $(<"$1") == "Old body" ]] || exit 1\nprintf "Line one\\nLine two\\n" > "$1"\n' > "$bindir/fake-editor"
+printf '#!/usr/bin/env bash\nexit 1\n' > "$bindir/broken-editor"
+chmod +x "$bindir/fake-editor" "$bindir/broken-editor"
+run_app "$dir" 1 "Edit me" "Old body" 2 "" "" 3 >/dev/null
+out=$(EDITOR="$bindir/broken-editor" run_app "$dir" 2 1 e "" y "" "" 3)
+assert_contains "editor: a failing editor leaves the description alone" "$out" "The editor failed; the description is unchanged."
+out=$(EDITOR="$bindir/fake-editor" run_app "$dir" 2 1 e "" n "" "" 3)
+assert_contains "editor: saying no to the editor changes nothing" "$out" "Nothing changed."
+out=$(EDITOR="$bindir/fake-editor" run_app "$dir" 2 1 e "" y "" "" 3)
+assert_contains "editor: the edited text becomes the description" "$out" "Description changed."
+assert_eq "editor: lines kept, trailing newline dropped" "Line one
+Line two" "$(PMB_TASK_DIR=$dir bash -c 'source "$1"; storage_init; task_body "$TASK_DIR/TASK00001.txt"' _ "$LIB")"
+assert_eq "editor: logged once" "1" "$(awk -F'\t' '$3 == "description"' "$dir/.history" | wc -l | tr -d ' ')"
+rm -rf "$dir" "$bindir"
 
 dir=$(mktemp -d)
 res=$(PMB_TASK_DIR=$dir bash -c '
