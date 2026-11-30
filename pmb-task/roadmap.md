@@ -1,5 +1,5 @@
 # pmb-task roadmap
-Each open item below has a feature in [pmb-docs/features](../pmb-docs/features/README.md): the report is FEAT00003, notifications FEAT00004, projects in tasks FEAT00007, search FEAT00014, editing FEAT00016, deleting FEAT00017, Git FEAT00018, subcommands FEAT00019, ShellCheck FEAT00020, the README demo FEAT00021 and the install script FEAT00002.
+Each open item below has a feature in [pmb-docs/features](../pmb-docs/features/README.md): the report is FEAT00003, notifications FEAT00004, projects in tasks FEAT00007, search FEAT00014, deleting FEAT00017, Git FEAT00018, subcommands FEAT00019, ShellCheck FEAT00020, the README demo FEAT00021 and the install script FEAT00002.
 
 pmb-task (Plan my Bash - Task) was called taskman until v1.5. The script is now `pmb-task.sh`, tasks live in `~/.pmb/task`, inside the shared Plan my Bash data folder (tasks in `~/.pmb-task` or `~/.taskman` are moved there on first start), and the variables are `PMB_TASK_DIR` and `PMB_TASK_USER` (the old `TASKMAN_*` names still work). Projects are a separate tool, pmb-project; see section 5 of v1.5.
 
@@ -201,7 +201,8 @@ pmb-task's full screen (`tui.sh`), opened inside pmb-tui, the Plan my Bash full 
 - [x] Subtask tree with progress, assignee and project visible in the list and task view
 - [x] Always restore the terminal on exit or Ctrl-C (`trap`); runs inside pmb without leaving its full screen
 - [x] List logic shared with the line menu (`lib/view.sh`), so the two can't drift apart
-- [ ] `e` edit name and description, `x` delete (both still "Ideas for later")
+- [x] `e` edit name and description, in the full screen and the line menu (FEAT00016)
+- [ ] `x` delete (still "Ideas for later")
 - [ ] `/` search
 
 ## v4: Polish
@@ -212,7 +213,6 @@ pmb-task's full screen (`tui.sh`), opened inside pmb-tui, the Plan my Bash full 
 - [ ] README with demo
 
 ## Ideas for later
-- Edit name and description from inside the app
 - Delete a task for good (today: set it to `Archived` or `Cancelled`)
 - "Due soon" view
 - Tags

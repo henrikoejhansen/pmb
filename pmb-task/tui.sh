@@ -308,6 +308,7 @@ detail_lines() {
 		while IFS= read -r line; do
 			parse_event "$line"
 			if [[ $EV_EVENT == created ]]; then text="Created: $EV_NEW"
+			elif [[ $EV_EVENT == description ]]; then text="description changed"
 			elif [[ -z $EV_OLD ]]; then text="$EV_EVENT set to $EV_NEW"
 			elif [[ -z $EV_NEW ]]; then text="$EV_EVENT removed (was $EV_OLD)"
 			else text="$EV_EVENT: $EV_OLD -> $EV_NEW"; fi
@@ -352,7 +353,7 @@ render_detail() {
 			frame_row "$text" "${DL_COLORS[i]}"
 		fi
 	done
-	frame_bottom "j/k scroll  s state  p priority  d deadline  u assignee  a subtask  q back"
+	frame_bottom "j/k scroll  e edit  s state  p priority  d deadline  ? all keys  q back"
 }
 
 render() {
@@ -623,6 +624,77 @@ act_deadline() {
 	fi
 }
 
+# run_editor FILE: open FILE in $EDITOR, outside the full screen, and come back.
+# Works both on its own and inside pmb, whose full screen is already on.
+run_editor() {
+	local saved rc
+	saved=$(stty -g 2>/dev/null)
+	printf '\e[?25h\e[?1049l'
+	stty sane 2>/dev/null
+	# $EDITOR may hold options ("code --wait"), so it is split on purpose
+	# shellcheck disable=SC2086
+	$EDITOR "$1"
+	rc=$?
+	[[ -n $saved ]] && stty "$saved" 2>/dev/null
+	printf '\e[?1049h\e[?25l\e[2J\e[H'
+	return "$rc"
+}
+
+# act_edit ID: change the name, then the description (in $EDITOR when set)
+act_edit() {
+	local id=$1 file="$TASK_DIR/$1.txt" name old_name desc tmp hint="" changed=""
+	load_task "$file"
+	old_name=$T_NAME
+	INPUT=$old_name
+	while true; do
+		dialog_input "Edit $id" "Name" "$INPUT" "$hint" || return
+		name=$(trim "$INPUT")
+		[[ -n $name ]] && break
+		hint="Task name cannot be empty."
+	done
+	update_task "$file" name "$name" || { say "$C_RED" "Could not save the name."; return; }
+	load_task "$file"
+	[[ $T_NAME != "$old_name" ]] && changed="Renamed to $T_NAME."
+	draw
+
+	if [[ -n ${EDITOR:-} ]]; then
+		if ! dialog_confirm "Edit $id" "Edit the description in $EDITOR?"; then
+			say "$C_GREEN" "${changed:-Nothing changed.}"
+			return
+		fi
+		tmp=$(mktemp "${TMPDIR:-/tmp}/pmb-task.XXXXXX") || {
+			say "$C_RED" "Could not create a temporary file for the editor."
+			return
+		}
+		task_body "$file" > "$tmp"
+		if ! run_editor "$tmp"; then
+			rm -f "$tmp"
+			say "$C_YELLOW" "${changed:+$changed }The editor failed; the description is unchanged."
+			return
+		fi
+		desc=$(<"$tmp")
+		rm -f "$tmp"
+	else
+		dialog_input "Edit $id" "Description: empty keeps it, - removes it" "" || {
+			say "$C_GREEN" "${changed:-Nothing changed.}"
+			return
+		}
+		desc=$INPUT
+		if [[ -z $desc ]]; then
+			say "$C_GREEN" "${changed:-Nothing changed.}"
+			return
+		fi
+		[[ $desc == "-" ]] && desc=""
+	fi
+
+	if [[ $desc == "$(task_body "$file")" ]]; then
+		say "$C_GREEN" "${changed:-Nothing changed.}"
+		return
+	fi
+	update_task "$file" description "$desc" || { say "$C_RED" "Could not save the description."; return; }
+	say "$C_GREEN" "${changed:+$changed }Description changed."
+}
+
 act_assignee() {
 	local file="$TASK_DIR/$1.txt"
 	load_task "$file"
@@ -692,6 +764,7 @@ act_help() {
 		"Enter           open the selected task" \
 		"n               new task" \
 		"a               add a subtask" \
+		"e               edit the name and description" \
 		"s               change the state" \
 		"p               change the priority" \
 		"d               set or remove the deadline" \
@@ -744,10 +817,11 @@ handle_key() {
 		esac
 	fi
 	[[ -n $id ]] || {
-		case $KEY in s | p | d | u | a) say "$C_YELLOW" "No task selected. Press n to create one." ;; esac
+		case $KEY in e | s | p | d | u | a) say "$C_YELLOW" "No task selected. Press n to create one." ;; esac
 		return 0
 	}
 	case $KEY in
+		e) act_edit "$id" ;;
 		s) act_state "$id" ;;
 		p) act_priority "$id" ;;
 		d) act_deadline "$id" ;;

@@ -18,7 +18,7 @@ FAIL=0
 SKIP=0
 
 export LANG=C.UTF-8 TERM=xterm PMB_TASK_USER=tester
-unset NO_COLOR PMB_IN_TUI PMB_TUI_LIB
+unset NO_COLOR PMB_IN_TUI PMB_TUI_LIB EDITOR
 
 pass() { PASS=$((PASS + 1)); echo "PASS  $1"; }
 fail() {
@@ -194,6 +194,50 @@ last_frame() { plain "${1##*$'\e[H'}"; }
 out=$(drive "$dir" "n ESC s ESC q")
 assert_not_contains "no flicker: a closed dialog leaves nothing behind" "$(last_frame "$out")" "Esc cancel"
 assert_contains "no flicker: the last frame is the full list" "$(last_frame "$out")" "j/k move  Enter open"
+rm -rf "$dir"
+
+# ---------- 3. Editing a task's name and description ----------
+
+dir=$(mktemp -d)
+classic "$dir" 1 "Old name" "Old body" 2 "" "" 3
+f=$dir/TASK00001.txt
+
+out=$(drive "$dir" "e TYPE:New%20name ENTER TYPE:New%20body ENTER q")
+assert_eq "edit: typing replaces the name" "New name" "$(field "$f" name)"
+assert_eq "edit: the typed description" "New body" "$(sed '1,/^$/d' "$f")"
+assert_contains "edit: both changes confirmed" "$(plain "$out")" "Renamed to New name. Description changed."
+
+out=$(drive "$dir" "e TYPE:%15 ENTER WAIT ESC q")
+assert_contains "edit: an empty name is refused" "$(plain "$out")" "Task name cannot be empty."
+assert_eq "edit: and Esc keeps the old one" "New name" "$(field "$f" name)"
+
+out=$(drive "$dir" "e ENTER ENTER q")
+assert_contains "edit: Enter twice changes nothing" "$(plain "$out")" "Nothing changed."
+
+out=$(drive "$dir" "e ENTER TYPE:- ENTER q")
+assert_eq "edit: - removes the description" "" "$(sed '1,/^$/d' "$f")"
+
+bindir=$(mktemp -d)
+printf '#!/usr/bin/env bash\nprintf "Line one\\nLine two\\n" > "$1"\n' > "$bindir/fake-editor"
+printf '#!/usr/bin/env bash\nexit 1\n' > "$bindir/broken-editor"
+chmod +x "$bindir/fake-editor" "$bindir/broken-editor"
+out=$(EDITOR="$bindir/broken-editor" drive "$dir" "e ENTER y WAIT q")
+assert_contains "edit: a failing editor is reported" "$(plain "$out")" "The editor failed; the description is unchanged."
+out=$(EDITOR="$bindir/fake-editor" drive "$dir" "e ENTER n q")
+assert_contains "edit: saying no to the editor changes nothing" "$(plain "$out")" "Nothing changed."
+out=$(EDITOR="$bindir/fake-editor" drive "$dir" "e ENTER y WAIT q")
+assert_eq "edit: the editor's text becomes the description" "Line one
+Line two" "$(sed '1,/^$/d' "$f")"
+assert_contains "edit: the screen is left for the editor" "$out" $'\e[?1049l'
+assert_contains "edit: and the last frame is the list again" "$(last_frame "$out")" "j/k move  Enter open"
+assert_contains "edit: still leaves with status 0" "$out" "EXIT 0"
+rm -rf "$bindir"
+
+out=$(drive "$dir" "ENTER G q q")
+assert_contains "edit: the history shows a renamed task" "$(plain "$out")" "name: Old name -> New name"
+assert_contains "edit: and a changed description in a few words" "$(plain "$out")" "description changed"
+assert_eq "edit: no history line holds the description's text" "" \
+	"$(plain "$out" | grep -E 'description(:| removed| set to)')"
 rm -rf "$dir"
 
 # ---------- Result ----------

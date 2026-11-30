@@ -49,6 +49,7 @@ From top to bottom: the filter and sort in use, the list, the selected task, a m
 | Enter          | Open the selected task                              |
 | `n`            | New task                                            |
 | `a`            | Add a subtask to the selected task                  |
+| `e`            | Edit the name and the description (see [Editing a task](#editing-a-task)) |
 | `s`            | Change the state                                    |
 | `p`            | Change the priority                                 |
 | `d`            | Set or remove the deadline (empty or `-` removes it) |
@@ -58,7 +59,7 @@ From top to bottom: the filter and sort in use, the list, the selected task, a m
 | `?`            | Show every key                                      |
 | `q` / Esc      | Back to the home screen                             |
 
-**A task.** Enter shows everything about the task: its fields, description, subtasks and full history. `j`/`k` scroll; `s`, `p`, `d`, `u` and `a` work here too; `q` goes back to the list.
+**A task.** Enter shows everything about the task: its fields, description, subtasks and full history. `j`/`k` scroll; `e`, `s`, `p`, `d`, `u` and `a` work here too; `q` goes back to the list.
 
 **Dialogs.** Questions open in a box over the screen. Choose with `j`/`k` and Enter, or press an option's number. Type text and press Enter; a value that is already filled in is replaced by what you type, or edited with Backspace. Esc cancels the whole action, and nothing is changed.
 
@@ -185,11 +186,11 @@ Subtasks: 1/3 complete
 A subtask shows a `Parent:` line instead of a subtask list.
 
 ### Editing a task
-`e` asks for a new name first. Press Enter to keep the name; a new one is trimmed, as when you create a task.
+`e` asks for a new name first. Press Enter to keep the name; a new one is trimmed, as when you create a task. In the full screen, the dialog starts with the current name: type to replace it, or edit it with Backspace.
 
 Then the description:
 
-- **With `$EDITOR` set,** pmb-task asks whether to edit it in your editor, and opens the current description there. Save and quit to keep your changes. If the editor fails, the description stays as it was.
+- **With `$EDITOR` set,** pmb-task asks whether to edit it in your editor, and opens the current description there. Save and quit to keep your changes. If the editor fails, the description stays as it was. The full screen steps aside while the editor runs and comes back afterwards.
 - **Without `$EDITOR`,** type the new description on one line. Press Enter to keep it, or type `-` to remove it.
 
 Both changes go into the history: the name as `name: old -> new`, the description as `description changed`.

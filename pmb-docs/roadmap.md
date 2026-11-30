@@ -62,13 +62,13 @@ Menu; one file per task; IDs that are never reused; states; priority; validated 
 Data folder as a Git repository: a commit per change, undo, history per task, optional sync with a remote. With all data in `~/.pmb`, this can cover every tool at once. [FEAT00018](features/FEAT00018.md).
 
 ### v3: Full-screen client (done)
-pmb-task's full screen, opened from the `pmb` home screen or with `pmb task`: the list with the subtask tree, a task's details and history, `j`/`k` navigation, single-key commands, and dialogs for every action, with the same rules as the line menu. The line menu stays, as `pmb-task.sh`.
+pmb-task's full screen, opened from the `pmb` home screen or with `pmb task`: the list with the subtask tree, a task's details and history, `j`/`k` navigation, single-key commands, and dialogs for every action, with the same rules as the line menu. Editing a task's name and description, in both clients, is done ([FEAT00016](features/archive/FEAT00016.md)). The line menu stays, as `pmb-task.sh`.
 
 ### v4: Polish
 Non-interactive commands (`pmb-task add`, `pmb-task done 3`, `--help`: [FEAT00019](features/FEAT00019.md)), ShellCheck-clean code ([FEAT00020](features/FEAT00020.md)), a README with a demo ([FEAT00021](features/FEAT00021.md)). The install script is [FEAT00002](features/FEAT00002.md).
 
 ### Ideas for later
-Edit name and description in the app ([FEAT00016](features/FEAT00016.md)); delete tasks ([FEAT00017](features/FEAT00017.md)); search in the full screen ([FEAT00014](features/FEAT00014.md)); a "due soon" view; tags; deeper subtask nesting; tests ported to `bats` (a dependency, so not planned).
+Delete tasks ([FEAT00017](features/FEAT00017.md)); search in the full screen ([FEAT00014](features/FEAT00014.md)); a "due soon" view; tags; deeper subtask nesting; tests ported to `bats` (a dependency, so not planned).
 
 ## Decisions
 ### Made
