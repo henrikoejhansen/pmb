@@ -26,6 +26,7 @@ attached: plan-my-bash
 ## pmb-task
 
 ### Unreleased
+- **Renaming a task and changing its description** in the storage library: `update_task` takes `name` and `description`, and logs both. The name is trimmed and never empty. The line menu and the full screen follow ([FEAT00016](features/FEAT00016.md)).
 - **Full screen (v3):** pmb-task opens inside pmb, with the list and subtask tree, a task's details and history, single-key commands and dialogs for every action. `pmb task` opens it directly. The line menu stays, as `pmb-task.sh`.
 - The list logic (filter, sort, subtask tree) moved to `lib/view.sh`, shared by the line menu and the full screen.
 - Fixed: the color regression test (`color-pty`) had no expected output, so it failed wherever the `script` command was installed. Its output is now recorded and checked ([ISSUE00006](issues/archive/ISSUE00006.md)).

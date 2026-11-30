@@ -264,6 +264,58 @@ PMB_TASK_DIR=$dir bash -c 'source "$1"; storage_init; update_task "$TASK_DIR/TAS
 assert_contains "unknown header lines are kept when a task is rewritten" "$(cat "$dir/TASK00001.txt")" "color: teal"
 rm -rf "$dir"
 
+# ---------- 7b. Editing a task's name and description ----------
+
+dir=$(mktemp -d)
+printf 'name: Old name\nstatus: Open\npriority: Low\ncreated: 2026-01-01 10:00:00\ndeadline: 2026-02-01\nassignee: Anna\ncolor: teal\n\nOld body\n' > "$dir/TASK00001.txt"
+echo 1 > "$dir/.counter"
+res=$(PMB_TASK_DIR=$dir bash -c '
+	source "$1"; storage_init
+	f=$TASK_DIR/TASK00001.txt
+	update_task "$f" name $'"'"'  New\tname  '"'"'; echo "rename: $?"
+	update_task "$f" name "New name"; echo "same name: $?"
+	update_task "$f" name "   "; echo "blank name: $?"
+	update_task "$f" name ""; echo "empty name: $?"
+	update_task "$f" description $'"'"'First line\nSecond line\n\n'"'"'; echo "description: $?"
+	update_task "$f" description $'"'"'First line\nSecond line'"'"'; echo "same description: $?"
+	cat "$f"
+	echo ---
+	task_history TASK00001 | cut -f3-5
+' _ "$LIB" 2>&1)
+assert_eq "name and description: trimmed, never empty, kept the rest, logged once" \
+	"rename: 0
+same name: 0
+blank name: 3
+empty name: 3
+description: 0
+same description: 0
+name: New name
+status: Open
+priority: Low
+created: 2026-01-01 10:00:00
+deadline: 2026-02-01
+assignee: Anna
+color: teal
+
+First line
+Second line
+---
+name${TAB}Old name${TAB}New name
+description${TAB}Old body${TAB}First line Second line" "$res"
+
+res=$(PMB_TASK_DIR=$dir bash -c '
+	source "$1"; storage_init
+	f=$TASK_DIR/TASK00001.txt
+	update_task "$f" description ""; echo "cleared: $?"
+	load_task "$f"; echo "[$T_NAME][$(task_body "$f")]"
+	task_history TASK00001 | tail -1 | cut -f3-5
+' _ "$LIB" 2>&1)
+assert_eq "description: clearing it leaves an empty body, logged with an empty NEW" \
+	"cleared: 0
+[New name][]
+description${TAB}First line Second line${TAB}" "$res"
+rm -rf "$dir"
+
 dir=$(mktemp -d)
 res=$(PMB_TASK_DIR=$dir bash -c '
 	source "$1"; storage_init

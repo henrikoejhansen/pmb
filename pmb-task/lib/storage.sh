@@ -266,14 +266,26 @@ task_body() {
 }
 
 # update_task FILE KEY VALUE
-# KEY: status | priority | deadline | parent | assignee | project (empty VALUE clears it).
+# KEY: status | priority | deadline | parent | assignee | project (empty VALUE
+# clears it) | name | description.
 # Writes the change and logs it; every other field, and the body, is kept.
 # Setting the value a task already has does nothing.
+# name is trimmed, like a new task's name; description is the body, kept as
+# typed (lines included).
 # Returns 2, and changes nothing, when VALUE is Complete for a task that still
 # has open subtasks; BLOCKERS then holds their IDs (the completion rule).
+# Returns 3, and changes nothing, when the name would be empty.
 update_task() {
 	local file="$1" key="$2" value body old="" id
-	value=$(one_line "$3")
+	if [[ $key == description ]]; then
+		value=$3
+	else
+		value=$(one_line "$3")
+	fi
+	if [[ $key == name ]]; then
+		value=$(trim "${value//$'\t'/ }")
+		[[ -n $value ]] || return 3
+	fi
 	id=${file##*/}
 	id=${id%.txt}
 	BLOCKERS=()
@@ -293,6 +305,11 @@ update_task() {
 		parent)   old=$T_PARENT;   T_PARENT=$value ;;
 		assignee) old=$T_ASSIGNEE; T_ASSIGNEE=$value ;;
 		project)  old=$T_PROJECT;  T_PROJECT=$value ;;
+		name)     old=$T_NAME;     T_NAME=$value ;;
+		description)
+			# The file keeps the body without trailing newlines ($(...) drops them)
+			value=$(printf '%s' "$value")
+			old=$body; body=$value ;;
 		*) return 1 ;;
 	esac
 	[[ $old == "$value" ]] && return 0

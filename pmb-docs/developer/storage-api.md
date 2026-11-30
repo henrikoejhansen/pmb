@@ -20,7 +20,7 @@ update_task "$TASK_DIR/$NEW_TASK_ID.txt" status "In progress"
 - **`load_task` overwrites `T_*`.** So do the functions that call it: `update_task`, `load_subtasks`, `add_subtask`. Copy values you need to keep into locals first, or call it in a subshell.
 - **Files are paths, tasks are IDs.** Functions that take `FILE` want `$TASK_DIR/TASK00001.txt`; functions that take an ID want `TASK00001`.
 - **Return codes.** `0` is success. Other codes are documented per function.
-- **Values are not validated.** `update_task` stores what you give it. Check values against `STATUSES` and `PRIORITIES`, and dates with `valid_date`, before calling it.
+- **Values are not validated.** `update_task` stores what you give it, except that a name is trimmed and never empty. Check values against `STATUSES` and `PRIORITIES`, and dates with `valid_date`, before calling it.
 
 ## Constants
 
@@ -80,13 +80,17 @@ Creates a subtask. It inherits the parent's project, and the parent's assignee u
 ## Changing tasks
 
 ### `update_task FILE KEY VALUE`
-Changes one header field, keeps everything else (including unknown header lines and the body), and logs the change. `KEY` is `status`, `priority`, `deadline`, `parent`, `assignee` or `project`. An empty `VALUE` clears the field. Setting the value the field already has does nothing and logs nothing.
+Changes one field of a task, keeps everything else (including unknown header lines), and logs the change. `KEY` is `status`, `priority`, `deadline`, `parent`, `assignee`, `project`, `name` or `description`. An empty `VALUE` clears the field. Setting the value the field already has does nothing and logs nothing.
+
+- **`name`** is trimmed, and tabs and newlines become spaces, as when a task is created. A name that is empty after trimming is refused.
+- **`description`** replaces the body, and is kept as given, lines included; trailing newlines are dropped. An empty `VALUE` leaves the body empty.
 
 | Returns | Meaning                                                                         |
 |---------|---------------------------------------------------------------------------------|
 | 0       | Changed, or nothing to change                                                   |
 | 1       | Unknown `KEY`, or the file could not be saved                                   |
 | 2       | Refused: `VALUE` is `Complete` and the task still has open subtasks. `BLOCKERS` holds their IDs. Nothing is changed or logged. |
+| 3       | Refused: `KEY` is `name` and `VALUE` is empty after trimming. Nothing is changed or logged. |
 
 `update_task` enforces the completion rule only. Cascading a cancel or archive to subtasks, and completing a parent when its last subtask is done, are up to the caller.
 

@@ -152,6 +152,8 @@ TIMESTAMP            TASK_ID    EVENT     OLD   NEW
 | `parent`   | the old parent  | the new parent        |
 | `assignee` | the old name    | the new name          |
 | `project`  | the old project | the new project       |
+| `name`     | the old name    | the new name          |
+| `description` | the old description | the new description |
 
 - An empty OLD means the field was set for the first time. An empty NEW means it was removed.
 - **A new task** logs `created`, then its starting `priority`, plus `deadline`, `parent`, `assignee` and `project` if set, all with the creation timestamp and an empty OLD. Its starting state is always `Open` and is not logged.
