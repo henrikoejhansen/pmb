@@ -14,6 +14,7 @@ No dependencies, no database: if you have Bash, it runs.
 | [pmb-calendar](pmb-calendar/)   | An overview of your active projects and tasks over time              | Planned   |
 | [pmb-user](pmb-user/)           | Manage everyone who uses Plan my Bash                                | Planned   |
 | [pmb-docs](pmb-docs/)           | Documentation attached to any pmb record or product                  | Planned   |
+| [pmb-test](pmb-test/)           | Write and run tests for Plan my Bash and any Bash script             | Planned   |
 
 ## Quick start
 

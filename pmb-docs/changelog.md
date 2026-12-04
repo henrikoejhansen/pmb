@@ -6,6 +6,8 @@ attached: plan-my-bash
 ## Plan my Bash
 
 ### Unreleased
+- **pmb-test, planned:** a test library and runner for Plan my Bash and any Bash script. It is on the home screen and in `pmb --list` as a planned product, with a [product page](products/pmb-test.md) ([FEAT00026](features/FEAT00026.md)).
+- Fixed: the narrow home screen test fitted exactly five products, so a sixth broke it ([ISSUE00018](issues/archive/ISSUE00018.md)).
 - **A longer splash screen:** about five seconds instead of two. The letters fade in over about three seconds, then the stars twinkle for about two more ([FEAT00022](features/archive/FEAT00022.md)).
 - **Splash screen:** `pmb` opens with "Plan my Bash" in ASCII art fading in on a field of twinkling stars, for about two seconds. Any key skips it; `PMB_NO_SPLASH=1` turns it off ([FEAT00001](features/archive/FEAT00001.md)).
 - **The `pmb` command** opens pmb-tui, the full-screen ASCII home of Plan my Bash. It lists every product, opens the available ones and explains the planned ones. `pmb PRODUCT` starts a product directly and `pmb --list` lists them.

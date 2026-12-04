@@ -33,6 +33,7 @@ Type `pmb` and a full-screen home screen shows every product. Every tool is writ
 | [pmb-calendar](products/pmb-calendar.md)  | An overview of your active projects and tasks through a calendar                        | Planned   |
 | [pmb-user](products/pmb-user.md)          | A Bash way to manage everyone who uses Plan my Bash                                     | Planned   |
 | [pmb-docs](products/pmb-docs.md)          | Documentation integrated across Plan my Bash. Any record or product can have several docs attached. | Planned |
+| [pmb-test](products/pmb-test.md)          | A Bash library and runner for testing Plan my Bash and any other Bash script            | Planned   |
 
 ## How the tools fit together
 
@@ -60,6 +61,7 @@ Type `pmb` and a full-screen home screen shows every product. Every tool is writ
 - **pmb-calendar** will read tasks and projects and lay them out by date. It does not need records of its own to show your plan.
 - **pmb-user** will own the list of people that tasks and projects can be assigned to.
 - **pmb-docs** will attach documents to products and to individual records.
+- **pmb-test** will test every product, and any other Bash script. It keeps no data in `~/.pmb`, so it is not in the picture above.
 
 pmb-tui and pmb-task exist today; the rest shows where the family is going. What is already in place is the groundwork that makes it possible: the shared record format, the shared `~/.pmb` folder, product descriptions that the TUI picks up by itself, the `project:` field on tasks, the rule that unknown header lines are kept, and a [storage library](developer/storage-api.md) that other tools can source.
 

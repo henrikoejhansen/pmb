@@ -37,7 +37,7 @@ The home screen fills the terminal and lists the products:
 |   3  Calendar  An overview of your active projects and tasks o...  planned   |
 |   4  User      Manage everyone who uses Plan my Bash               planned   |
 |   5  Docs      Documentation attached to any pmb record or pro...  planned   |
-|                                                                              |
+|   6  Test      Write and run tests for Plan my Bash and any Ba...  planned   |
 +------------------------------------------------------------------------------+
 | Task (pmb-task)                                                              |
 | Break your work into tasks and subtasks. Give them a priority, a deadline    |

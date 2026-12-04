@@ -28,6 +28,7 @@ These pages are written for everyone. Start at the top and stop when you have wh
 | [pmb-calendar](products/pmb-calendar.md)  | An overview of your active projects and tasks over time         | Planned   |
 | [pmb-user](products/pmb-user.md)          | Manage everyone who uses Plan my Bash                           | Planned   |
 | [pmb-docs](products/pmb-docs.md)          | Documentation attached to any pmb record or product             | Planned   |
+| [pmb-test](products/pmb-test.md)          | Write and run tests for Plan my Bash and any Bash script        | Planned   |
 
 ## Reference
 - [Configuration](reference/configuration.md): environment variables and settings

@@ -25,6 +25,7 @@ project   planned    Projects for work and daily life, linked to every pmb tool
 calendar  planned    An overview of your active projects and tasks over time
 user      planned    Manage everyone who uses Plan my Bash
 docs      planned    Documentation attached to any pmb record or product
+test      planned    Write and run tests for Plan my Bash and any Bash script
 ```
 
 The full screen needs a terminal. When the output is a pipe or a file, `pmb` says so and exits with status 2; `pmb --list` and `pmb PRODUCT` work anywhere.
@@ -67,7 +68,7 @@ When `pmb` opens, a short splash comes first: "Plan my Bash" in large ASCII lett
 |   3  Calendar  An overview of your active projects and tasks o...  planned   |
 |   4  User      Manage everyone who uses Plan my Bash               planned   |
 |   5  Docs      Documentation attached to any pmb record or pro...  planned   |
-|                                                                              |
+|   6  Test      Write and run tests for Plan my Bash and any Ba...  planned   |
 +------------------------------------------------------------------------------+
 | Task (pmb-task)                                                              |
 | Break your work into tasks and subtasks. Give them a priority, a deadline    |

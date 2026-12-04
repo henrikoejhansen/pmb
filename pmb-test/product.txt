@@ -1,0 +1,10 @@
+name: pmb-test
+title: Test
+summary: Write and run tests for Plan my Bash and any Bash script
+status: planned
+entry:
+order: 6
+
+A small Bash library for writing tests, and a runner for running them:
+assertions, temporary folders, recorded output and full screens driven
+by keys, with nothing but Bash.

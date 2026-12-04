@@ -68,7 +68,8 @@ assert_eq "products: the repository's products, in order, only pmb-task availabl
 project planned 0
 calendar planned 0
 user planned 0
-docs planned 0" "$res"
+docs planned 0
+test planned 0" "$res"
 
 root=$(mktemp -d)
 mkdir "$root/pmb-b" "$root/pmb-a" "$root/pmb-gone" "$root/pmb-bare" "$root/pmb-nofile" "$root/other"
@@ -106,7 +107,7 @@ assert_contains "draw: planned products are listed" "$FRAME" "|   2  Project"
 assert_contains "draw: details of the selected product" "$FRAME" "| Task (pmb-task)"
 assert_contains "draw: the message line" "$FRAME" "| A message"
 assert_contains "draw: the keys" "$FRAME" "| j/k move  Enter open  ? help  q quit"
-check_frame "draw narrow" 40 17 4
+check_frame "draw narrow" 40 18 4
 assert_contains "draw narrow: selection follows" "$FRAME" "| > 5  Docs"
 check_frame "draw wide" 200 50 1
 check_frame "draw too small" 30 8 0

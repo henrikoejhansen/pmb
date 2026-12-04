@@ -15,6 +15,7 @@ Where Plan my Bash is heading. Every planned item has a [feature](features/READM
 | pmb-calendar  | Planned                     | Decide view-only or editable                      |
 | pmb-user      | Planned                     | Decide names or IDs                               |
 | pmb-docs      | Planned; this folder is its first use | Decide doc IDs and which side holds the link |
+| pmb-test      | Planned                     | The test library and runner, then every suite moved to it: [FEAT00026](features/FEAT00026.md) |
 
 ## Shared groundwork
 | Part                                                   | Status |
@@ -43,6 +44,9 @@ Products can have a full screen of their own, opened inside pmb without leaving 
 - **Docs** attached to the selected product or record (with pmb-docs) ([FEAT00011](features/FEAT00011.md))
 - **Help screen** instead of the one-line key list ([FEAT00013](features/FEAT00013.md))
 
+## pmb-test
+A Bash library for writing tests and a runner for running them, for Plan my Bash and any Bash script, in plain Bash: assertions, temporary folders, typed input, recorded output, relative dates, and full screens driven through `script` instead of Python. `pmb test` runs every suite. Every existing suite moves to it, and work on pmb becomes test-driven ([FEAT00026](features/FEAT00026.md)). Next, before pmb-report ([FEAT00003](features/FEAT00003.md)), so the report is built test-first.
+
 ## pmb-task
 
 ### v1: Local and plain text (done)
@@ -68,7 +72,7 @@ pmb-task's full screen, opened from the `pmb` home screen or with `pmb task`: th
 Non-interactive commands (`pmb-task add`, `pmb-task done 3`, `--help`: [FEAT00019](features/FEAT00019.md)), ShellCheck-clean code ([FEAT00020](features/FEAT00020.md)), a README with a demo ([FEAT00021](features/FEAT00021.md)). The install script is [FEAT00002](features/FEAT00002.md).
 
 ### Ideas for later
-Delete tasks ([FEAT00017](features/FEAT00017.md)); search in the full screen ([FEAT00014](features/FEAT00014.md)); a "due soon" view; tags; deeper subtask nesting; tests ported to `bats` (a dependency, so not planned).
+Delete tasks ([FEAT00017](features/FEAT00017.md)); search in the full screen ([FEAT00014](features/FEAT00014.md)); a "due soon" view; tags; deeper subtask nesting; tests ported to `bats` (a dependency, so not planned; pmb-test is the home-grown answer, [FEAT00026](features/FEAT00026.md)).
 
 ## Decisions
 ### Made
